@@ -3144,8 +3144,12 @@ New Delhi~0|Central~0|South East~0|North~0|West~0|South~0|Shahdara~0|North West~
     var api=window.EF_API;
     var viaUs=api?tmo(fetch(api+'?action=pin&pin='+pin).then(function(x){return x.json()})).then(function(j){if(!j.ok||!j.areas||!j.areas.length)throw 0;return j.areas}):Promise.reject(0);
     return viaUs.catch(function(){return tmo(fetch('https://api.postalpincode.in/pincode/'+pin).then(function(x){return x.json()})).then(function(j){return((j&&j[0]&&j[0].PostOffice)||[]).map(function(p){return p.Name})})}).then(done).catch(function(){return base})}
-  function locate(){return new Promise(function(res,rej){if(!navigator.geolocation)return rej(new Error('Location is not supported on this device.'));
-    navigator.geolocation.getCurrentPosition(function(p){var r=near(p.coords.latitude,p.coords.longitude);r?res(r):rej(new Error('Could not find a PIN code near you.'))},function(e){rej(new Error(e.code===1?'Location permission was denied. Please type your PIN code.':'Could not get your location. Please type your PIN code.'))},{enableHighAccuracy:true,timeout:12000,maximumAge:300000})})}
+  function geo(o){return new Promise(function(res,rej){navigator.geolocation.getCurrentPosition(res,rej,o)})}
+  function ipLoc(){return fetch('https://ipapi.co/json/').then(function(r){return r.json()}).then(function(j){if(!j||j.latitude==null)throw 0;var r=near(+j.latitude,+j.longitude);if(!r)throw 0;r.approx=true;return r})}
+  function locate(){var denied=false;
+    var g=navigator.geolocation?geo({enableHighAccuracy:true,timeout:9000,maximumAge:600000}).catch(function(e){if(e&&e.code===1){denied=true;throw e}return geo({enableHighAccuracy:false,timeout:15000,maximumAge:1800000})}):Promise.reject({code:2});
+    return g.then(function(p){var r=near(p.coords.latitude,p.coords.longitude);if(!r)throw {code:2};return r}).catch(function(e){
+      return ipLoc().catch(function(){throw new Error(denied?'Location is blocked for this site. Allow it from the lock icon in the address bar, or type your PIN code.':'Could not detect your location. Please type your PIN code.')})})}
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function save(pin){try{localStorage.setItem('ef-pin',pin);}catch(e){}chip()}
   function saved(){try{return localStorage.getItem('ef-pin')||''}catch(e){return ''}}
@@ -3161,7 +3165,8 @@ New Delhi~0|Central~0|South East~0|North~0|West~0|South~0|Shahdara~0|North West~
     try{f.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}}
   document.addEventListener('input',function(e){var t=e.target;if(t.name==='pincode'&&t.form){t.value=t.value.replace(/\D/g,'').slice(0,6);fill(t,true)}});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-locate]');if(!b)return;e.preventDefault();var f=b.closest('form'),inp=f&&f.elements.pincode,tx=b.innerHTML;b.disabled=true;b.innerHTML='Locating…';
-    locate().then(function(r){b.disabled=false;b.innerHTML=tx;if(inp){inp.value=r.pin;fill(inp,true)}else{save(r.pin);document.dispatchEvent(new CustomEvent('ef-pin',{detail:r}))}}).catch(function(x){b.disabled=false;b.innerHTML=tx;alert(x.message)})});
+    locate().then(function(r){b.disabled=false;b.innerHTML=tx;locMsg(b,r.approx?'Approximate location used — please check the PIN code.':'');if(inp){inp.value=r.pin;fill(inp,true)}else{save(r.pin);document.dispatchEvent(new CustomEvent('ef-pin',{detail:r}))}}).catch(function(x){b.disabled=false;b.innerHTML=tx;locMsg(b,x.message,1);var pi=f&&f.elements.pincode;if(pi)pi.focus()})});
+  function locMsg(b,t,err){var m=b.parentNode.querySelector('.loc-msg');if(!m){m=document.createElement('small');m.className='loc-msg';m.style.cssText='display:block;margin-top:6px;font-size:.82rem';b.insertAdjacentElement('afterend',m)}m.textContent=t||'';m.style.color=err?'#C62828':'var(--mute,#5b6b80)'}
   function refresh(root){[].forEach.call((root||document).querySelectorAll('input[name=pincode]'),function(i){if(i.form)fill(i,false)})}
   /* "Deliver to" chip on the shop page */
   function chip(){var c=document.getElementById('locChip');if(!c)return;var r=lookup(saved());c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'+(r?'<span>Deliver to <b>'+esc(r.city)+' '+r.pin+'</b> · Standard by <b>'+fmt(range('ship',r.pin).b)+'</b>'+(sameDay(r.pin)?' · ⚡ Same-day available':'')+'</span>':'<span>Enter your PIN code to see delivery dates</span>')+'<em>Change</em>'}
