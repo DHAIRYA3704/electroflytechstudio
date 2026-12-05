@@ -3219,5 +3219,17 @@ document.addEventListener('ef-pin',function(e){var i=document.getElementById('pd
   window.addEventListener('resize',soon);window.addEventListener('hashchange',function(){y=0;soon();});
 })();
 </script>
+
+<script>
+/* Team: loaded from the dashboard ("Our team"). The cards already in the page are shown until this loads, and stay if it fails. */
+(function(){
+  var box=document.querySelector('#v-about .team');if(!box||!window.EF_API)return;
+  function e(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  fetch(window.EF_API+'?action=team').then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.ok||!d.team||!d.team.length)return;
+    box.innerHTML=d.team.map(function(m){return '<article class="tm">'+(m.image?'<img src="'+e(m.image)+'" alt="'+e(m.name)+(m.role?', '+e(m.role):'')+' at Electrofly Tech Studio" width="640" height="640" loading="lazy">':'<img alt="" width="640" height="640">')+'<div><b>'+e(m.name)+'</b>'+(m.role?'<i>'+e(m.role)+'</i>':'')+(m.bio?'<p>'+e(m.bio)+'</p>':'')+'</div></article>'}).join('');
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
