@@ -3195,5 +3195,28 @@ New Delhi~0|Central~0|South East~0|North~0|West~0|South~0|Shahdara~0|North West~
 })();
 document.addEventListener('ef-pin',function(e){var i=document.getElementById('pdPin');if(i&&e.detail){i.value=e.detail.pin;var b=document.querySelector('[data-pd-pin]');if(b)b.click()}});
 </script>
+
+<style id="ef-scroll-lock">.drawer,.drawer-bg,.mwrap,.mnav,.pin-ask,.qe-bd,.shop-side,.drawer *,.mwrap *,.shop-side *,.qe-bd *{overscroll-behavior:contain}html.ef-lock,html.ef-lock body{overflow:hidden!important}</style>
+<script>
+/* Scroll lock: while any pop-up, drawer, filter panel or menu is open, the page behind it does not scroll */
+(function(){
+  var SEL='.drawer-bg,.mwrap,.mnav,.pin-ask,.qe-bd,.shop-side,.drawer';
+  var locked=false,y=0,b=document.body;
+  function open(el){
+    var cs=getComputedStyle(el);
+    if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)<0.05)return false;
+    var r=el.getBoundingClientRect();
+    return r.width>0&&r.height>0&&r.right>4&&r.left<innerWidth-4&&r.bottom>4&&r.top<innerHeight-4;
+  }
+  function check(){
+    var any=[].some.call(document.querySelectorAll(SEL),open);
+    if(any&&!locked){locked=true;y=window.scrollY||0;document.documentElement.classList.add('ef-lock');b.style.position='fixed';b.style.top=(-y)+'px';b.style.left='0';b.style.right='0';b.style.width='100%';}
+    else if(!any&&locked){locked=false;document.documentElement.classList.remove('ef-lock');b.style.position='';b.style.top='';b.style.left='';b.style.right='';b.style.width='';window.scrollTo(0,y);}
+  }
+  var q=0;function soon(){if(q)return;q=requestAnimationFrame(function(){q=0;check();setTimeout(check,350);});}
+  new MutationObserver(soon).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class','style','hidden','open']});
+  window.addEventListener('resize',soon);window.addEventListener('hashchange',function(){y=0;soon();});
+})();
+</script>
 </body>
 </html>
