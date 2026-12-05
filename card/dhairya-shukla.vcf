@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Shukla;Dhairya;;;
+FN:Dhairya Shukla
+ORG:Electrofly Tech Studio
+TITLE:Founder & CEO
+TEL;TYPE=CELL,VOICE:+918511259399
+TEL;TYPE=WORK,VOICE:+918511029399
+EMAIL;TYPE=WORK:founder@electroflytechstudio.in
+EMAIL;TYPE=WORK:info@electroflytechstudio.in
+URL:https://electroflytechstudio.in
+NOTE:Robotics · AI · STEM · 3D Printing · Projects
+END:VCARD
