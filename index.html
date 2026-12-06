@@ -3234,19 +3234,19 @@ document.addEventListener('ef-pin',function(e){var i=document.getElementById('pd
 <style id="ef-ai-css">
 .aiw-fab,.aiw,.ai-band{display:none}
 html.ai-on .aiw-fab{display:flex}html.ai-on .ai-band{display:flex}
-.aiw-fab{position:fixed;left:18px;bottom:18px;z-index:61;height:58px;min-width:58px;border-radius:29px;border:0;cursor:pointer;align-items:center;justify-content:center;gap:8px;padding:0 4px;color:#fff;font:700 15px var(--body,system-ui);background:linear-gradient(135deg,#0DA9D1,#6D5BFF 60%,#B44CFF);box-shadow:0 10px 28px rgba(77,70,255,.45);transition:transform .2s,padding .3s}
+.aiw-fab{position:fixed;left:18px;bottom:18px;z-index:61;height:60px;min-width:60px;border-radius:30px;border:2px solid rgba(13,169,209,.9);cursor:pointer;align-items:center;justify-content:center;gap:8px;padding:0 4px;color:#fff;font:700 15px var(--body,system-ui);background:linear-gradient(145deg,#0E3566,#051A37 70%);box-shadow:0 0 0 4px rgba(13,169,209,.18),0 12px 30px rgba(5,26,55,.45);transition:transform .2s,padding .3s}
 .aiw-fab:hover{transform:translateY(-2px) scale(1.03)}
-.aiw-fab svg{width:34px;height:34px;flex:none;margin:0 12px}
+.aiw-fab svg{width:34px;height:34px;flex:none;margin:0 11px}.aiw-fab::before{content:'AI';position:absolute;left:38px;top:-7px;font:900 10px/1 var(--body,system-ui);letter-spacing:.04em;color:#fff;padding:4px 6px;border-radius:99px;background:linear-gradient(135deg,#0DA9D1,#7C5CFF);border:2px solid #fff;box-shadow:0 3px 8px rgba(5,26,55,.3)}
 .aiw-fab span{display:none;margin:0 18px 0 -8px;white-space:nowrap}
 .aiw-fab.hi span{display:inline}
-.aiw-fab::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid rgba(124,92,255,.55);animation:aiPulse 2.4s infinite;pointer-events:none}
-@keyframes aiBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes aiAnt{50%{opacity:.35}}.aibot .aib-eye{transform-origin:16px 16.3px;animation:aiBlink 4s infinite}.aibot .aib-ant{animation:aiAnt 1.6s infinite}
+.aiw-fab::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid rgba(13,169,209,.6);animation:aiPulse 2.4s infinite;pointer-events:none}
+@keyframes aiGrip{0%,70%,100%{transform:none}80%{transform:translate(-14px,6px) rotate(-6deg)}90%{transform:translate(4px,-2px)}}.aiE .grip{transform-box:fill-box;transform-origin:left center;animation:aiGrip 3.2s infinite}
 @keyframes aiPulse{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.25)}}
 body.has-bar .aiw-fab{bottom:86px}@media (min-width:961px){body.has-bar .aiw-fab{bottom:18px}.aiw-fab span{display:inline}}
 html.aiw-open .aiw-fab{display:none}
 .ai-band{align-items:center;gap:16px;margin:22px 0 4px;padding:18px 20px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#051A37 0%,#123E73 55%,#4B3FD8 100%);box-shadow:0 14px 34px rgba(5,26,55,.22);position:relative;overflow:hidden}
 .ai-band::before{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(13,169,209,.55),transparent 70%)}
-.ai-band .ab-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#0DA9D1,#8B5CFF);position:relative}
+.ai-band .ab-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#0E3566,#051A37 70%);border:1.5px solid rgba(13,169,209,.9);position:relative}
 .ai-band .ab-ic svg{width:34px;height:34px}
 .ai-band div{flex:1;position:relative}.ai-band b{display:block;font:700 1.05rem var(--display,system-ui);letter-spacing:-.01em}.ai-band small{display:block;opacity:.82;margin-top:4px;font-size:.9rem;line-height:1.4}
 .ai-band button{position:relative;flex:none;border:0;border-radius:99px;padding:12px 18px;font:800 .92rem var(--body,system-ui);color:#051A37;background:#fff;cursor:pointer;white-space:nowrap}
@@ -3258,7 +3258,7 @@ html.aiw-open .aiw-fab{display:none}
 @media (max-width:700px),(pointer:coarse) and (max-width:1100px){.aix,.aic,.aio{margin-left:0!important}.aiw{inset:0;width:auto;height:auto;border-radius:0;height:100%}}
 .aiw *{box-sizing:border-box}.aiw button{letter-spacing:normal;text-transform:none;min-height:0;margin:0}.aiw ul,.aiw ol{max-width:none}.aiw img{max-width:100%}
 .aiw-h{flex:none;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;color:#fff;background:linear-gradient(120deg,#051A37,#173F78 70%,#3F35C9)}
-.aiw-av{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#0DA9D1,#8B5CFF);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.aiw-av{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#0E3566,#051A37 70%);border:1.5px solid rgba(13,169,209,.8);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
 .aiw-av svg{width:28px;height:28px}
 .aiw-h .aiw-tt{flex:1;min-width:0}.aiw-h b{display:block;font:700 1rem var(--display,system-ui)}.aiw-h small{display:flex;align-items:center;gap:6px;font-size:.78rem;opacity:.8}
 .aiw-h small i{width:7px;height:7px;border-radius:50%;background:#3EE38B;box-shadow:0 0 0 3px rgba(62,227,139,.25)}
@@ -3266,8 +3266,8 @@ html.aiw-open .aiw-fab{display:none}
 .aiw-h button:hover{background:rgba(255,255,255,.2)}.aiw-h button svg{width:19px;height:19px}
 .aiw-b{flex:1;overflow-y:auto;padding:16px 14px 8px;overscroll-behavior:contain;scroll-behavior:smooth}
 .aiw-wel{text-align:center;padding:10px 4px 6px}
-.aiw-wel .big{width:72px;height:72px;margin:6px auto 12px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#0DA9D1,#7C5CFF 60%,#B44CFF);box-shadow:0 14px 30px rgba(109,91,255,.35);animation:aiFloat 3s ease-in-out infinite}
-.aiw-wel .big svg{width:48px;height:48px}
+.aiw-wel .big{width:72px;height:72px;margin:6px auto 12px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#0E3566,#051A37 70%);border:2px solid #0DA9D1;box-shadow:0 0 0 6px rgba(13,169,209,.14),0 14px 30px rgba(5,26,55,.35);animation:aiFloat 3s ease-in-out infinite}
+.aiw-wel .big svg{width:46px;height:46px}
 @keyframes aiFloat{50%{transform:translateY(-5px)}}
 .aiw-wel h3{margin:0 0 6px;font:700 1.25rem var(--display,system-ui);color:#051A37}.aiw-wel p{margin:0 auto 16px;max-width:320px;color:#4A5A70;font-size:.92rem}
 .aiw-st{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
@@ -3280,7 +3280,7 @@ html.aiw-open .aiw-fab{display:none}
 .aim .bb{max-width:86%;padding:10px 14px;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(5,26,55,.06);word-wrap:break-word;overflow-wrap:anywhere}
 .aim.u .bb{background:linear-gradient(135deg,#0B8FC0,#4F46E5);color:#fff;border-bottom-right-radius:6px}
 .aim.b .bb{border-bottom-left-radius:6px}
-.aim.b .mini{flex:none;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#0DA9D1,#8B5CFF)}.aim.b .mini svg{width:20px;height:20px}
+.aim.b .mini{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#0E3566,#051A37 70%);border:1px solid rgba(13,169,209,.7)}.aim.b .mini svg{width:19px;height:19px}
 .aim .bb img.up{display:block;max-width:180px;border-radius:12px;margin-bottom:6px}
 .bb p{margin:0 0 8px}.bb p:last-child,.bb ul:last-child,.bb ol:last-child{margin-bottom:0}.bb ul,.bb ol{margin:4px 0 8px;padding-left:20px}.bb li{margin:2px 0}.bb h4{margin:8px 0 4px;font-size:.98rem}
 .bb code{background:#EEF3F9;border-radius:6px;padding:1px 5px;font-size:.86em}
@@ -3353,7 +3353,7 @@ html.aiw-open .aiw-fab{display:none}
 (function(){
   var API=window.EF_API;if(!API)return;
   var WA='918511259399',KEY='ef-ai-v1',name='Electrofly',greet='';
-  var SPARK='<svg viewBox="0 0 32 32" class="aibot"><path d="M16 4.5V8" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle class="aib-ant" cx="16" cy="3.6" r="2.2" fill="#FFE27A"/><path d="M4.2 15v4.5M27.8 15v4.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="6.5" y="8.5" width="19" height="16.5" rx="6" fill="#fff"/><rect x="9.3" y="12" width="13.4" height="8.6" rx="4.3" fill="#0B1E3F"/><g class="aib-eye"><circle cx="13" cy="16.3" r="1.9" fill="#3BE3FF"/><circle cx="19" cy="16.3" r="1.9" fill="#3BE3FF"/></g><path d="M13.5 22.4h5" stroke="#9AA9C2" stroke-width="1.4" stroke-linecap="round"/><path d="M26.6 4.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#FFE27A"/></svg>';
+  var SPARK='<svg viewBox="-12 14 610 616" class="aiE"><path d="M126 90H386V174H238Z" fill="#fff"/><line x1="58" y1="134" x2="262" y2="282" stroke="#fff" stroke-width="118"/><circle cx="58" cy="134" r="59" fill="#fff"/><circle cx="58" cy="134" r="34" fill="#1BA9DA" stroke="#051A37" stroke-width="7"/><path d="M105 528a100 100 0 0 1 200 0Z" fill="#fff"/><path d="M145 528a60 60 0 0 1 120 0Z" fill="#051A37"/><path d="M159 528a46 46 0 0 1 92 0Z" fill="#1BA9DA"/><g stroke="#051A37" stroke-width="12" stroke-linejoin="round"><path d="M160 436H300L380.6 358L291.4 278Z" fill="#fff"/><circle cx="336" cy="318" r="60" fill="#fff"/></g><path d="M160 436H300L380.6 358L291.4 278Z" fill="#fff"/><circle cx="336" cy="318" r="34" fill="#1BA9DA" stroke="#051A37" stroke-width="7"/><rect x="68" y="545" width="514" height="74" rx="16" fill="#fff"/><path class="grip" d="M398 86L496 30L584 72L562 100L500 74L472 100V166L500 190L562 164L584 192L496 232L398 180Z" fill="#1BA9DA"/></svg>';
   var STARTERS=[['🚗','RC car','I want to build an RC car'],['🤖','Line follower','I want to make a line follower robot'],['🚧','Obstacle avoider','Build an obstacle avoiding robot'],['🏠','Smart home','I want to make a smart home automation project'],['🌱','Plant watering','Automatic plant watering system'],['🦾','Robotic arm','I want to build a robotic arm'],['🚁','Drone','I want to build a drone'],['🎓','School expo idea','Suggest a science exhibition project for school'],['🌦️','Weather station','IoT weather station with phone app'],['📷','Photo of an idea','__photo']];
   var S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(!S||!S.sid)S={sid:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),msgs:[]};
