@@ -3234,31 +3234,32 @@ document.addEventListener('ef-pin',function(e){var i=document.getElementById('pd
 <style id="ef-ai-css">
 .aiw-fab,.aiw,.ai-band{display:none}
 html.ai-on .aiw-fab{display:flex}html.ai-on .ai-band{display:flex}
-.aiw-fab{position:fixed;right:18px;bottom:88px;z-index:61;height:58px;min-width:58px;border-radius:29px;border:0;cursor:pointer;align-items:center;justify-content:center;gap:8px;padding:0 4px;color:#fff;font:700 15px var(--body,system-ui);background:linear-gradient(135deg,#0DA9D1,#6D5BFF 60%,#B44CFF);box-shadow:0 10px 28px rgba(77,70,255,.45);transition:transform .2s,padding .3s}
+.aiw-fab{position:fixed;left:18px;bottom:18px;z-index:61;height:58px;min-width:58px;border-radius:29px;border:0;cursor:pointer;align-items:center;justify-content:center;gap:8px;padding:0 4px;color:#fff;font:700 15px var(--body,system-ui);background:linear-gradient(135deg,#0DA9D1,#6D5BFF 60%,#B44CFF);box-shadow:0 10px 28px rgba(77,70,255,.45);transition:transform .2s,padding .3s}
 .aiw-fab:hover{transform:translateY(-2px) scale(1.03)}
-.aiw-fab svg{width:28px;height:28px;flex:none;margin:0 11px}
-.aiw-fab span{display:none;margin:0 16px 0 -12px;white-space:nowrap}
+.aiw-fab svg{width:34px;height:34px;flex:none;margin:0 12px}
+.aiw-fab span{display:none;margin:0 18px 0 -8px;white-space:nowrap}
 .aiw-fab.hi span{display:inline}
 .aiw-fab::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid rgba(124,92,255,.55);animation:aiPulse 2.4s infinite;pointer-events:none}
+@keyframes aiBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes aiAnt{50%{opacity:.35}}.aibot .aib-eye{transform-origin:16px 16.3px;animation:aiBlink 4s infinite}.aibot .aib-ant{animation:aiAnt 1.6s infinite}
 @keyframes aiPulse{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.25)}}
-body.has-bar .aiw-fab{bottom:156px}@media (min-width:961px){body.has-bar .aiw-fab{bottom:88px}.aiw-fab span{display:inline}}
+body.has-bar .aiw-fab{bottom:86px}@media (min-width:961px){body.has-bar .aiw-fab{bottom:18px}.aiw-fab span{display:inline}}
 html.aiw-open .aiw-fab{display:none}
 .ai-band{align-items:center;gap:16px;margin:22px 0 4px;padding:18px 20px;border-radius:20px;color:#fff;background:linear-gradient(120deg,#051A37 0%,#123E73 55%,#4B3FD8 100%);box-shadow:0 14px 34px rgba(5,26,55,.22);position:relative;overflow:hidden}
 .ai-band::before{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(13,169,209,.55),transparent 70%)}
 .ai-band .ab-ic{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#0DA9D1,#8B5CFF);position:relative}
-.ai-band .ab-ic svg{width:28px;height:28px}
+.ai-band .ab-ic svg{width:34px;height:34px}
 .ai-band div{flex:1;position:relative}.ai-band b{display:block;font:700 1.05rem var(--display,system-ui);letter-spacing:-.01em}.ai-band small{display:block;opacity:.82;margin-top:4px;font-size:.9rem;line-height:1.4}
 .ai-band button{position:relative;flex:none;border:0;border-radius:99px;padding:12px 18px;font:800 .92rem var(--body,system-ui);color:#051A37;background:#fff;cursor:pointer;white-space:nowrap}
 @media (max-width:640px){.ai-band{flex-wrap:wrap}.ai-band button{width:100%}}
 
-.aiw{position:fixed;z-index:95;right:20px;bottom:20px;width:420px;height:min(700px,calc(100vh - 40px));flex-direction:column;background:#F4F7FB;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(5,26,55,.35),0 0 0 1px rgba(5,26,55,.06);font:15px/1.5 var(--body,system-ui);color:#0E1F36;transform-origin:bottom right;animation:aiIn .25s ease}
+.aiw{position:fixed;z-index:95;left:20px;bottom:20px;width:420px;height:min(700px,calc(100vh - 40px));flex-direction:column;background:#F4F7FB;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(5,26,55,.35),0 0 0 1px rgba(5,26,55,.06);font:15px/1.5 var(--body,system-ui);color:#0E1F36;transform-origin:bottom left;animation:aiIn .25s ease}
 .aiw.open{display:flex}
 @keyframes aiIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
-@media (max-width:700px){.aix,.aic,.aio{margin-left:0!important}.aiw{inset:0;width:auto;height:auto;border-radius:0;height:100%}}
+@media (max-width:700px),(pointer:coarse) and (max-width:1100px){.aix,.aic,.aio{margin-left:0!important}.aiw{inset:0;width:auto;height:auto;border-radius:0;height:100%}}
 .aiw *{box-sizing:border-box}.aiw button{letter-spacing:normal;text-transform:none;min-height:0;margin:0}.aiw ul,.aiw ol{max-width:none}.aiw img{max-width:100%}
 .aiw-h{flex:none;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;color:#fff;background:linear-gradient(120deg,#051A37,#173F78 70%,#3F35C9)}
 .aiw-av{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#0DA9D1,#8B5CFF);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
-.aiw-av svg{width:22px;height:22px}
+.aiw-av svg{width:28px;height:28px}
 .aiw-h .aiw-tt{flex:1;min-width:0}.aiw-h b{display:block;font:700 1rem var(--display,system-ui)}.aiw-h small{display:flex;align-items:center;gap:6px;font-size:.78rem;opacity:.8}
 .aiw-h small i{width:7px;height:7px;border-radius:50%;background:#3EE38B;box-shadow:0 0 0 3px rgba(62,227,139,.25)}
 .aiw-h button{flex:none;width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;display:grid;place-items:center}
@@ -3266,7 +3267,7 @@ html.aiw-open .aiw-fab{display:none}
 .aiw-b{flex:1;overflow-y:auto;padding:16px 14px 8px;overscroll-behavior:contain;scroll-behavior:smooth}
 .aiw-wel{text-align:center;padding:10px 4px 6px}
 .aiw-wel .big{width:72px;height:72px;margin:6px auto 12px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#0DA9D1,#7C5CFF 60%,#B44CFF);box-shadow:0 14px 30px rgba(109,91,255,.35);animation:aiFloat 3s ease-in-out infinite}
-.aiw-wel .big svg{width:38px;height:38px}
+.aiw-wel .big svg{width:48px;height:48px}
 @keyframes aiFloat{50%{transform:translateY(-5px)}}
 .aiw-wel h3{margin:0 0 6px;font:700 1.25rem var(--display,system-ui);color:#051A37}.aiw-wel p{margin:0 auto 16px;max-width:320px;color:#4A5A70;font-size:.92rem}
 .aiw-st{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
@@ -3279,7 +3280,7 @@ html.aiw-open .aiw-fab{display:none}
 .aim .bb{max-width:86%;padding:10px 14px;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(5,26,55,.06);word-wrap:break-word;overflow-wrap:anywhere}
 .aim.u .bb{background:linear-gradient(135deg,#0B8FC0,#4F46E5);color:#fff;border-bottom-right-radius:6px}
 .aim.b .bb{border-bottom-left-radius:6px}
-.aim.b .mini{flex:none;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#0DA9D1,#8B5CFF)}.aim.b .mini svg{width:15px;height:15px}
+.aim.b .mini{flex:none;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#0DA9D1,#8B5CFF)}.aim.b .mini svg{width:20px;height:20px}
 .aim .bb img.up{display:block;max-width:180px;border-radius:12px;margin-bottom:6px}
 .bb p{margin:0 0 8px}.bb p:last-child,.bb ul:last-child,.bb ol:last-child{margin-bottom:0}.bb ul,.bb ol{margin:4px 0 8px;padding-left:20px}.bb li{margin:2px 0}.bb h4{margin:8px 0 4px;font-size:.98rem}
 .bb code{background:#EEF3F9;border-radius:6px;padding:1px 5px;font-size:.86em}
@@ -3351,8 +3352,8 @@ html.aiw-open .aiw-fab{display:none}
 /* Electrofly AI project assistant — chat bot that turns ideas into parts kits from our shop */
 (function(){
   var API=window.EF_API;if(!API)return;
-  var WA='918511259399',KEY='ef-ai-v1',name='Electro',greet='';
-  var SPARK='<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.5l2.1 5.4 5.4 2.1-5.4 2.1L12 17.5l-2.1-5.4L4.5 10l5.4-2.1z"/><path d="M19 14.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" opacity=".85"/><path d="M5 15.5l.6 1.4 1.4.6-1.4.6L5 19.5l-.6-1.4-1.4-.6 1.4-.6z" opacity=".7"/></svg>';
+  var WA='918511259399',KEY='ef-ai-v1',name='Electrofly',greet='';
+  var SPARK='<svg viewBox="0 0 32 32" class="aibot"><path d="M16 4.5V8" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle class="aib-ant" cx="16" cy="3.6" r="2.2" fill="#FFE27A"/><path d="M4.2 15v4.5M27.8 15v4.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="6.5" y="8.5" width="19" height="16.5" rx="6" fill="#fff"/><rect x="9.3" y="12" width="13.4" height="8.6" rx="4.3" fill="#0B1E3F"/><g class="aib-eye"><circle cx="13" cy="16.3" r="1.9" fill="#3BE3FF"/><circle cx="19" cy="16.3" r="1.9" fill="#3BE3FF"/></g><path d="M13.5 22.4h5" stroke="#9AA9C2" stroke-width="1.4" stroke-linecap="round"/><path d="M26.6 4.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#FFE27A"/></svg>';
   var STARTERS=[['🚗','RC car','I want to build an RC car'],['🤖','Line follower','I want to make a line follower robot'],['🚧','Obstacle avoider','Build an obstacle avoiding robot'],['🏠','Smart home','I want to make a smart home automation project'],['🌱','Plant watering','Automatic plant watering system'],['🦾','Robotic arm','I want to build a robotic arm'],['🚁','Drone','I want to build a drone'],['🎓','School expo idea','Suggest a science exhibition project for school'],['🌦️','Weather station','IoT weather station with phone app'],['📷','Photo of an idea','__photo']];
   var S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(!S||!S.sid)S={sid:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),msgs:[]};
@@ -3380,7 +3381,7 @@ html.aiw-open .aiw-fab{display:none}
   /* ---------- DOM ---------- */
   var fab=document.createElement('button');fab.type='button';fab.className='aiw-fab';fab.setAttribute('aria-label','Ask our AI project assistant');fab.innerHTML=SPARK+'<span>Ask AI</span>';
   var W=document.createElement('div');W.className='aiw';W.setAttribute('role','dialog');W.setAttribute('aria-label','AI project assistant');
-  W.innerHTML='<div class="aiw-h"><div class="aiw-av">'+SPARK+'</div><div class="aiw-tt"><b class="aiw-nm">Electro</b><small><i></i>AI project builder · Electrofly</small></div>'+
+  W.innerHTML='<div class="aiw-h"><div class="aiw-av">'+SPARK+'</div><div class="aiw-tt"><b class="aiw-nm">Electrofly</b><small><i></i>AI project builder · online</small></div>'+
     '<button type="button" data-ai-new title="New chat" aria-label="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>'+
     '<button type="button" data-ai-x title="Close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+
     '<div class="aiw-b" id="aiwB"></div>'+
@@ -3395,7 +3396,7 @@ html.aiw-open .aiw-fab{display:none}
   var busy=false,pending=null,lastErr=null;
 
   /* ---------- open / close ---------- */
-  function mob(){return innerWidth<=700}
+  function mob(){return innerWidth<=700||(matchMedia('(pointer:coarse)').matches&&innerWidth<=1100)}
   function open(prefill){W.classList.add('open');document.documentElement.classList.add('aiw-open');if(mob())W.classList.add('aiw-m');render();if(prefill){T.value=prefill;send()}else if(!mob())setTimeout(function(){T.focus()},60)}
   function close(){W.classList.remove('open','aiw-m');document.documentElement.classList.remove('aiw-open')}
   window.efAI={open:open,close:close,ask:function(t){open(t)}};
@@ -3563,7 +3564,7 @@ html.aiw-open .aiw-fab{display:none}
   }
 
   /* ---------- start ---------- */
-  function on(info){name=info.name||'Electro';greet=info.greeting||'';W.querySelector('.aiw-nm').textContent=name;document.documentElement.classList.add('ai-on');bands();
+  function on(info){name=(info.name&&info.name!=='Electro')?info.name:'Electrofly';greet=info.greeting||'';W.querySelector('.aiw-nm').textContent=name;document.documentElement.classList.add('ai-on');bands();
     setTimeout(function(){fab.classList.add('hi');setTimeout(function(){fab.classList.remove('hi')},6000)},2500);
     if(/[?&]ai(=|&|$)/.test(location.search))open();}
   var c=null;try{c=JSON.parse(sessionStorage.getItem('ef-ai-info')||'null')}catch(x){}
