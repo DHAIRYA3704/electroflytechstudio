@@ -2392,7 +2392,7 @@ body.has-bar .fab{bottom:86px}@media (min-width:961px){.cart-bar{display:none!im
     function stlFast(buf){
       var dv=new DataView(buf),n=buf.byteLength>84?dv.getUint32(80,true):0;
       if(!n||84+n*50!==buf.byteLength)return null;
-      var mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],vol=0,area=0,step=Math.max(1,Math.ceil(n/5000)),S=[],P=[0,0,0,0,0,0,0,0,0];
+      var mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],vol=0,area=0,step=Math.max(1,Math.ceil(n/300000)),S=[],P=[0,0,0,0,0,0,0,0,0];
       for(var i=0;i<n;i++){var o=84+i*50+12;
         for(var j=0;j<9;j++){var q=dv.getFloat32(o+j*4,true),k=j%3;P[j]=q;if(q<mn[k])mn[k]=q;if(q>mx[k])mx[k]=q}
         var ax=P[0],ay=P[1],az=P[2],bx=P[3],by=P[4],bz=P[5],cx=P[6],cy=P[7],cz=P[8];
