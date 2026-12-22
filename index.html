@@ -2545,7 +2545,7 @@ body.has-bar .fab{bottom:86px}@media (min-width:961px){.cart-bar{display:none!im
       var req={action:'printQuote',via:viaWa?'WhatsApp':'Website',website:form.elements.website.value,name:v('p3Name'),phone:v('p3Phone'),email:v('p3Email'),city:v('p3City'),
         material:v('p3Mat'),color:v('p3Col'),quality:v('p3Q'),infill:v('p3Inf'),qty:v('p3Qty')||'1',needBy:v('p3Need'),notes:v('p3Notes'),
         size:meta?meta.sz.map(function(x){return x.toFixed(1)}).join(' × ')+' mm':'',volume:meta?meta.vol.toFixed(1)+' cm³':'',
-        estimate:est?Math.round(est.total):'',weight:est?est.grams.toFixed(1)+' g':'',delivery:delivery()==='ship'?'Delivery':'Pickup',address:v('p3Address'),pincode:v('p3Pin')};
+        estimate:est?Math.round(est.total):'',weight:est?est.grams.toFixed(1)+' g':'',unitPrice:est?Math.round(est.unit*100)/100:'',setupFee:est?CFG.setup:'',shipFee:est?est.ship:'',subTotal:est?Math.round(est.sub*100)/100:'',delivery:delivery()==='ship'?'Delivery':'Pickup',address:v('p3Address'),pincode:v('p3Pin')};
       function send(upOk){fetch(ENQUIRY_URL,{method:'POST',body:JSON.stringify(req)}).then(function(r){return r.json()}).then(function(res){if(!res.ok)throw new Error(res.error||'');finish(res.id,upOk,viaWa)}).catch(function(){finish('',false,true)})}
       if(file)upload(file,function(p){sb.textContent='Uploading your file… '+Math.floor(p*100)+'%'}).then(function(key){req.uploadKey=key;sb.textContent='Sending…';send(true)})
         .catch(function(){req.notes=(req.notes?req.notes+'\n':'')+'(File upload failed: '+file.name+' — customer will send it on WhatsApp)';send(false)});
