@@ -1055,6 +1055,15 @@ body.pbdrag,body.pbdrag *{cursor:col-resize!important;user-select:none!important
 .efa-f .btn{width:100%;margin-top:12px;padding:13px;font-size:15px;justify-content:center}.efa-code{letter-spacing:.5em;text-align:center;font-size:22px!important}
 .efa-to{font-size:13.5px;color:#36475e;text-align:center}.efa-links{text-align:center;margin-top:10px;font-size:13px}.efa-links a{color:#0B6E8C;font-weight:700}
 .efa-err{color:#b42318;font-size:13px;min-height:16px;margin:8px 0 0;text-align:center}.efa-guest{display:block;margin:6px auto 0;background:none;border:0;color:#36475e;font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
+#stunudge{position:fixed;right:18px;bottom:18px;z-index:9950;display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #0DA9D1;border-radius:16px;padding:12px 14px;box-shadow:0 14px 40px rgba(5,26,55,.25);max-width:min(440px,calc(100vw - 36px));animation:pgIn .3s ease}
+#stunudge .sn-i{font-size:28px}#stunudge b{display:block;color:#051A37;font-size:16px}#stunudge span{font-size:13px;color:#5b6070}#stunudge .btn{white-space:nowrap}
+#stunudge .sn-x{border:0;background:none;font-size:22px;color:#9aa3b5;cursor:pointer;padding:0 4px}
+.stu-m{width:min(720px,96vw)!important;max-width:none!important}.stu-p{margin:0 0 12px;color:#36475e;font-size:14px}
+.stu-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stu-g label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:12.5px;color:#36475e}.stu-g .w2{grid-column:1/-1}
+.stu-h{font-weight:800;font-size:12.5px;color:#36475e;margin:12px 0 6px}.stu-int{display:flex;flex-wrap:wrap;gap:6px}
+.stu-int label{display:flex;gap:6px;align-items:center;border:1.5px solid #d7dde6;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;cursor:pointer}
+.stu-c{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:12.5px;color:#36475e}.stu-c input{margin-top:3px}.stu-err{color:#b42318;font-size:13px;min-height:16px;margin:8px 0 0}
+@media (max-width:560px){.stu-g{grid-template-columns:1fr}}
 @media (max-width:1100px){#pbm .pbm-b{padding:8px 7px;font-size:13px}.pbtitle{display:none}}
 </style>
 </head>
@@ -21538,7 +21547,7 @@ XT.header = () => {
   const nav = h('<nav id="pbm"></nav>');
   const boardBtn = h(`<div class="pbm-dd"><button class="pbm-b" id="pbboard">Board</button></div>`); $('button', boardBtn).onclick = e => { e.stopPropagation(); close(); XT.boardPicker(); };
   nav.append(
-    mk('File', [['New project', () => showHome()], ['Open from computer…', clk('bopen')], ['Save to computer', clk('bsave')], ['-'], ['My projects', () => ACCT.historyPage?.()]]),
+    mk('File', [['New project', () => showHome()], ['Open from computer…', clk('bopen')], ['Save to computer', clk('bsave')], ['-'], ['My projects', () => ACCT.historyPage?.()], ['My student details (+100 XP)', () => (ACCT.user && ACCT.user.efAccount) ? STUD.form() : ACCT.authScreen()]]),
     mk('Edit', [['Undo', () => APP.ws?.undo(false)], ['Redo', () => APP.ws?.undo(true)], ['Tidy up blocks', () => APP.ws?.cleanUp()], ['-'], ['Paint a sprite', () => XT.paint()], ['Screen recorder', () => XT.rec()]]),
     mk('Learn', [['Samples & games', clk('bex')], ['Game Lab', () => ACCT.gameLab?.()], ['Progress & quizzes', () => ACCT.progressPage?.()], ['Community', clk('bcomm')], ['-'], ['About Electrofly Verse', clk('babout')]]),
     boardBtn,
@@ -21666,6 +21675,62 @@ const EFSYNC = {
     if (a && a.token) { if (!ACCT.user || ACCT.user.id !== EFSYNC.id(a.email)) EFSYNC.enter(a.email, a.token); }
     else if (ACCT.user && ACCT.user.efAccount) { store.set('session', null); location.reload(); } });
 })();
+
+/* ---------- student details: +100 XP for filling them once (saved in the Electrofly backend) ---------- */
+const STUD = { XP: 100, shown: false,
+  STATES: ['Gujarat', 'Maharashtra', 'Rajasthan', 'Madhya Pradesh', 'Delhi', 'Karnataka', 'Tamil Nadu', 'Telangana', 'Uttar Pradesh', 'West Bengal', 'Kerala', 'Punjab', 'Haryana', 'Bihar', 'Goa', 'Andhra Pradesh', 'Odisha', 'Assam', 'Jharkhand', 'Chhattisgarh', 'Uttarakhand', 'Himachal Pradesh', 'Jammu & Kashmir', 'Other'],
+  INTERESTS: ['Robotics', 'Coding', 'Artificial Intelligence', 'Drones', '3D printing', 'Electronics', 'IoT', 'Game making', 'Science projects'],
+  async check() { const a = EFSYNC.get(); if (!a || !a.token || !ACCT.user || !ACCT.user.efAccount) return;
+    let j; try { j = await EFSYNC.post({ action: 'studentGet', token: a.token }); } catch (e) { return; }
+    if (!j || !j.ok) return; STUD.last = j; if (j.student && j.student.xpGiven) return;
+    if (!STUD.shown) { STUD.shown = true; STUD.nudge(); } },
+  nudge() { $('#stunudge')?.remove();
+    const n = h(`<div id="stunudge"><span class="sn-i">🎁</span><div><b>Get +${STUD.XP} XP</b><span>Fill your student details once – takes 1 minute.</span></div><button class="btn pri" type="button">Fill now</button><button class="sn-x" type="button" title="Later">×</button></div>`);
+    $('.btn', n).onclick = () => { n.remove(); STUD.form(); }; $('.sn-x', n).onclick = () => n.remove(); document.body.append(n); },
+  form() { const a = EFSYNC.get(); if (!a || !a.token) return ACCT.authScreen();
+    const s = (STUD.last && STUD.last.student) || {}, p = (STUD.last && STUD.last.profile) || {}, e = ACCT.esc;
+    const dobIso = /^(\d{2})\/(\d{2})\/(\d{4})$/.test(s.dob || '') ? s.dob.replace(/^(\d{2})\/(\d{2})\/(\d{4})$/, '$3-$2-$1') : '';
+    const sel = (opts, v) => opts.map(o => `<option${o === v ? ' selected' : ''}>${e(o)}</option>`).join('');
+    const box = h(`<form class="stu" novalidate>
+      <p class="stu-p">Fill once and get <b>+${STUD.XP} XP</b>. We use these details only for your classes, certificates and Electrofly events.</p>
+      <div class="stu-g">
+        <label>Full name *<input class="inp" name="name" value="${e(s.name || p.name || ACCT.user.name || '')}" maxlength="80" required></label>
+        <label>Mobile number *<input class="inp" name="phone" type="tel" inputmode="tel" value="${e(s.phone || p.phone || '')}" placeholder="98765 43210"></label>
+        <label>Date of birth<input class="inp" name="dob" type="date" value="${dobIso}"></label>
+        <label>Gender<select class="inp" name="gender"><option value="">Prefer not to say</option>${sel(['Female', 'Male', 'Other'], s.gender)}</select></label>
+        <label class="w2">School / college *<input class="inp" name="school" value="${e(s.school || '')}" maxlength="120"></label>
+        <label>Class *<select class="inp" name="grade"><option value="">Select</option>${sel(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', 'College', 'Teacher', 'Other'], s.grade)}</select></label>
+        <label>City *<input class="inp" name="city" value="${e(s.city || '')}" maxlength="60"></label>
+        <label>State<select class="inp" name="state">${sel(STUD.STATES, s.state || 'Gujarat')}</select></label>
+        <label>How did you hear about us?<select class="inp" name="heard"><option value="">Select</option>${sel(['School', 'Workshop / event', 'Friend', 'Instagram', 'YouTube', 'WhatsApp', 'Google', 'Other'], s.heardFrom)}</select></label>
+        <label>Parent / guardian name<input class="inp" name="pname" value="${e(s.parentName || '')}" maxlength="80"></label>
+        <label>Parent mobile<input class="inp" name="pphone" type="tel" inputmode="tel" value="${e(s.parentPhone || '')}"></label>
+      </div>
+      <div class="stu-h">What do you like?</div><div class="stu-int">${STUD.INTERESTS.map(i => `<label><input type="checkbox" value="${e(i)}"${(s.interests || '').split(', ').includes(i) ? ' checked' : ''}> ${e(i)}</label>`).join('')}</div>
+      <label class="stu-c"><input type="checkbox" name="consent"${s.name ? ' checked' : ''}> I agree (with my parent / guardian if I am under 18) that Electrofly Tech Studio may keep these details to contact me about classes, certificates and events.</label>
+      <p class="stu-err" role="alert"></p></form>`);
+    const save = async m => { const f = box, err = $('.stu-err', f), v = n => (f[n].value || '').trim();
+      const dob = v('dob') ? v('dob').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1') : '';
+      const st = { name: v('name'), phone: v('phone'), dob, gender: v('gender'), school: v('school'), grade: v('grade'), city: v('city'), state: v('state'),
+        parentName: v('pname'), parentPhone: v('pphone'), heardFrom: v('heard'), interests: [...f.querySelectorAll('.stu-int input:checked')].map(x => x.value).join(', '), consent: f.consent.checked };
+      if (st.name.length < 2) { err.textContent = 'Please enter your full name.'; return false; }
+      if (st.phone.replace(/\D/g, '').length < 10) { err.textContent = 'Please enter a valid 10-digit mobile number.'; return false; }
+      if (!st.school || !st.grade || !st.city) { err.textContent = 'Please fill school, class and city.'; return false; }
+      if (!st.consent) { err.textContent = 'Please tick the consent box.'; return false; }
+      const btn = $('.btn.pri', m); if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+      try { const j = await EFSYNC.post({ action: 'studentSave', token: EFSYNC.get().token, student: st }); if (!j.ok) throw new Error(j.error || 'Could not save.');
+        STUD.last = { student: j.student, profile: { name: st.name, phone: st.phone } };
+        if (ACCT.user) { ACCT.user.name = st.name; try { await ACCT.login(ACCT.user); } catch (x) { } }
+        if (j.firstTime) { try { ACCT.xp(STUD.XP, 'Completed student details'); } catch (x) { } toast(`+${STUD.XP} XP – thank you, ${st.name.split(' ')[0]}!`); } else toast('Details updated');
+        $('#stunudge')?.remove(); return true; }
+      catch (x) { err.textContent = x.message || 'Could not save. Check the internet and try again.'; if (btn) { btn.disabled = false; btn.textContent = 'Save & get XP'; } return false; } };
+    const m = h(`<div class="modal-bg"><div class="modal stu-m"><h3>My student details</h3><div class="mb"></div><div class="mbtns"><button class="btn" type="button">Later</button><button class="btn pri" type="button">Save &amp; get XP</button></div></div></div>`);
+    $('.mb', m).append(box); document.body.append(m);
+    const [later, ok] = m.querySelectorAll('.mbtns .btn'); later.onclick = () => m.remove();
+    ok.onclick = async () => { if (await save(m)) m.remove(); }; box.onsubmit = ev => { ev.preventDefault(); ok.click(); };
+  }
+};
+(() => { const lg = ACCT.login; ACCT.login = async function (u) { const r = await lg.apply(this, arguments); if (u && u.efAccount) setTimeout(STUD.check, 1500); return r; }; })();
 
 window.addEventListener('load', boot);
 
