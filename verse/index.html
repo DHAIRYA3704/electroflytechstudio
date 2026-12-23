@@ -1174,7 +1174,6 @@ body.pbdrag,body.pbdrag *{cursor:col-resize!important;user-select:none!important
         <button class="lxc row" id="hpaint"><span class="lxi"><svg width="58" height="58" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gpa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B45309"/><stop offset="1" stop-color="#FF8C1A"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="16" fill="url(#gpa)"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M44 14 26 32"/><path d="M26 32c-5 0-9 3-9 8 0 3-2 5-4 6 8 2 17-1 17-8 0-2-1-4-4-6z" fill="#FCD427" stroke="none"/></g></svg></span><span><b>Paint</b><em>Draw sprites and designs</em></span></button>
         <button class="lxc row" id="hrec"><span class="lxi"><svg width="58" height="58" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B45309"/><stop offset="1" stop-color="#FF8C1A"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="16" fill="url(#gre)"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="16" width="42" height="28" rx="4"/><path d="M26 50h12M32 44v6"/><circle cx="32" cy="30" r="6" fill="#E8453C" stroke="none"/></g></svg></span><span><b>Screen Recorder</b><em>Record and share your projects</em></span></button>
         <button class="lxc row" id="hvid"><span class="age soon">Soon</span><span class="lxi"><svg width="58" height="58" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gvi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B45309"/><stop offset="1" stop-color="#FF8C1A"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="16" fill="url(#gvi)"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="22" width="40" height="26" rx="4"/><path d="m12 22 6-8h34l-6 8M24 14l-4 8M36 14l-4 8M48 14l-4 8"/><path d="m28 29 9 6-9 6z" fill="#FCD427" stroke="none"/></g></svg></span><span><b>Video Editor</b><em>Cut and join project videos</em></span></button>
-        <button class="lxc row aonly" id="hmgr"><span class="lxi"><svg width="58" height="58" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B45309"/><stop offset="1" stop-color="#FF8C1A"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="16" fill="url(#gmg)"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 48h36"/><path d="M20 42V30M29 42V22M38 42V34M47 42V18"/></g></svg></span><span><b>Management</b><em>Electrofly Manager – website &amp; Verse</em></span></button>
         <button class="lxc row" id="hlib" hidden><span class="lxi"><svg width="58" height="58" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2A55"/><stop offset="1" stop-color="#22C55E"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="16" fill="url(#gs)"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m32 14 5.2 10.6 11.7 1.7-8.5 8.2 2 11.6L32 40.6 21.6 46.1l2-11.6-8.5-8.2 11.7-1.7z"/></g></svg></span><span><b>Manuals</b><em>Guides</em></span></button>
       </div></section>
     </div>
@@ -1186,7 +1185,7 @@ body.pbdrag,body.pbdrag *{cursor:col-resize!important;user-select:none!important
       <button class="tool t7" id="hcomm"><span class="ic"><i data-ic="sparkle" data-s="24"></i></span><span><b>Community</b><i>Share ideas &amp; projects</i></span></button>
       <button class="tool t8 uonly" id="hdash"><span class="ic"><i data-ic="layers" data-s="24"></i></span><span><b>My Dashboard</b><i>Rating, badges &amp; upload</i></span></button>
       <button class="tool t9 uonly" id="hhist"><span class="ic"><i data-ic="folder" data-s="24"></i></span><span><b>My Projects</b><i>Saved work &amp; history</i></span></button>
-      <button class="tool t10 tonly" id="hteach"><span class="ic"><i data-ic="cpu" data-s="24"></i></span><span><b>Teacher Dashboard</b><i>Class progress &amp; uploads</i></span></button>
+      <button class="tool t10 tonly" id="hteach" hidden><span class="ic"><i data-ic="cpu" data-s="24"></i></span><span><b>Teacher Dashboard</b><i>Class progress &amp; uploads</i></span></button>
     </div>
     <h2 class="hm-h" hidden>Boards</h2>
     <div class="hm-kits" id="hmkits" hidden></div>
@@ -20118,7 +20117,7 @@ const ACCT = (() => {
       if (box) box.innerHTML = html; if (hb) hb.innerHTML = A.avatar(u, 28);
       document.body.classList.toggle('isteacher', !!A.isTeacher); document.body.classList.toggle('isuser', !A.guest); },
     /* ----- sessions ----- */
-    async login(u) { if (u && u.id !== 'guest' && /^dhairya\.k\.shukla@gmail\.com$/i.test(String(u.email || u.username || '').trim())) u.role = 'admin'; A.user = u; A.data = S_.data(u.id); store.set('session', u.id); u.last = now(); if (u.id !== 'guest') { const us = S_.users(); us[u.id] = u; S_.saveUsers(us); }
+    async login(u) { A.user = u; A.data = S_.data(u.id); store.set('session', u.id); u.last = now(); if (u.id !== 'guest') { const us = S_.users(); us[u.id] = u; S_.saveUsers(us); }
       A.badges(); A.chip(); $('#auth')?.remove(); if (typeof showHome === 'function' && !$('#home').hidden) showHome(); },
     logout() { A.snapshot('Logged out'); store.set('session', null); SRV.setTok(null); A.user = null; A.data = null; A.authScreen(); },
     restore() { SRV.tok = store.get('srvTok') || null; SRV.content(); const id = store.get('session'); if (id === 'guest' && SRV.on()) { store.set('session', null); return false; } if (id === 'guest') return A.login({ id: 'guest', name: 'Guest', color: '#9aa3c7', icon: 'robot' });
@@ -20263,7 +20262,7 @@ const ACCT = (() => {
     const stepProfile = ticket => { body.innerHTML = '';
       body.append(h(`<form class="au-f"><div class="au-step"><b>Create your account</b><i>Email verified: <u>${esc(email)}</u>. Fill in your details – all fields are required.</i></div>
         <div class="au-row"><label>Full name<input class="inp" id="sname" required minlength="2" maxlength="40" autocomplete="name"></label>
-        <label>I am a<select class="inp" id="srole"><option value="student">Student</option><option value="teacher">Teacher / Coach</option></select></label></div>
+        <label hidden>I am a<select class="inp" id="srole"><option value="student">Student</option></select></label></div>
         <div class="au-row"><label>Mobile number<input class="inp" id="sphone" type="tel" required inputmode="tel" pattern="[+0-9 ]{10,15}" title="10-digit mobile number" autocomplete="tel" placeholder="98765 43210"></label>
         <label>City<input class="inp" id="scity" required maxlength="40" autocomplete="address-level2"></label></div>
         <div class="au-row"><label>School / institute<input class="inp" id="sschool" required maxlength="80" autocomplete="organization"></label>
@@ -20329,7 +20328,7 @@ const ACCT = (() => {
         body.append(h(`<form class="au-f"><div class="au-row"><label>Full name<input class="inp" id="sname" required maxlength="40"></label>
           <label>Username<input class="inp" id="suser" required maxlength="24" pattern="[A-Za-z0-9_.\\-]{3,24}" title="3–24 letters, numbers, . _ -"></label></div>
           <div class="au-row"><label>Password<input class="inp" id="spw" type="password" required minlength="4" autocomplete="new-password"></label>
-          <label>I am a<select class="inp" id="srole"><option value="student">Student</option><option value="teacher">Teacher / Coach</option></select></label></div>
+          <label hidden>I am a<select class="inp" id="srole"><option value="student">Student</option></select></label></div>
           <div class="au-row">${SRV.on() ? '<label>School join code<input class="inp" id="sjoin" maxlength="12" placeholder="From your teacher" style="text-transform:uppercase"></label>' : `<label>School<input class="inp" id="sschool" maxlength="60" value="${esc(S_.settings().school)}"></label>`}<label>Class / grade<input class="inp" id="scls" maxlength="20"></label></div>
           <label class="tcode" hidden>Teacher access code<input class="inp" id="scode" placeholder="Ask your Electrofly trainer"></label>
           <div class="au-h">Pick your avatar</div><div class="au-avs"></div>
