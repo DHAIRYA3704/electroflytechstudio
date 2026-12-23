@@ -1,0 +1,25 @@
+{
+  "name": "Electrofly Manager",
+  "short_name": "Electrofly",
+  "description": "Electrofly Tech Studio management app",
+  "start_url": "/manage?app=1",
+  "scope": "/manage",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#051A37",
+  "theme_color": "#051A37",
+  "icons": [
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

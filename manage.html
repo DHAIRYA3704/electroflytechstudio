@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Electrofly Manager</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#051A37">
+<link rel="manifest" href="/manage.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Electrofly">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#051A37,#0A2A52 60%,#0B8FB1);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;padding:24px}
+.c{width:100%;max-width:380px;text-align:center}.c img{width:92px;height:92px;border-radius:22px;background:#fff;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+h1{font-size:1.5rem;margin:18px 0 4px}p{color:#B6C6DA;margin:0 0 26px;font-size:.95rem;line-height:1.5}
+a,button{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 1rem inherit;cursor:pointer;text-decoration:none;margin-top:12px}
+.p{background:#0DA9D1;color:#fff}.s{background:rgba(255,255,255,.12);color:#fff}
+small{display:block;margin-top:22px;color:#8FA3BC;font-size:.78rem;line-height:1.5}[hidden]{display:none!important}
+</style></head><body>
+<div class="c">
+<img src="/favicon-192.png" alt="Electrofly">
+<h1>Electrofly Manager</h1>
+<p>Orders, products, 3D quotes, finance and team &mdash; in one app.<br>Sign in with your Google account.</p>
+<a class="p" id="go" href="https://script.google.com/macros/s/AKfycbzZCMLMofRDDm5JyohtrtjxlcXibuFbpInttO13ufyko_HmgSf71xv36jeUHjRdc4Mn/exec">Sign in &amp; open</a>
+<button class="s" id="inst" hidden>Install app on this device</button>
+<div id="ios" hidden><small>On iPhone: tap <b>Share</b> &rarr; <b>Add to Home Screen</b>.</small></div>
+<small>Only team members added by the owner can open it. Each person sees only the sections they are allowed.</small>
+</div>
+<script>
+var D='https://script.google.com/macros/s/AKfycbzZCMLMofRDDm5JyohtrtjxlcXibuFbpInttO13ufyko_HmgSf71xv36jeUHjRdc4Mn/exec',st=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(st){location.replace(D)}
+var ev=null,b=document.getElementById('inst');
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;b.hidden=false});
+b.onclick=function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(){b.hidden=true;ev=null})};
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!st)document.getElementById('ios').hidden=false;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/manage-sw.js').catch(function(){});
+</script>
+</body></html>
