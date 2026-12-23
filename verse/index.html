@@ -1049,6 +1049,12 @@ body[data-mode=python] #pbtabs button[data-t=undo],body[data-mode=python] #pbtab
 #pbsplit i{width:4px;height:42px;border-radius:4px;background:#9aa3b5}#pbsplit:hover,body.pbdrag #pbsplit{background:#D5F1F9}#pbsplit:hover i,body.pbdrag #pbsplit i{background:#0DA9D1}
 body.pbdrag,body.pbdrag *{cursor:col-resize!important;user-select:none!important}
 @media (max-width:760px){#pbsplit{display:none}}
+.efa .au-logo{display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:10px}.efa .au-tag{font-size:12px;color:#5b6b80;font-weight:700}
+.efa-h{text-align:center;margin:10px 0 4px;font:800 19px Nunito,sans-serif;color:#051A37}.efa-p{text-align:center;color:#5b6070;font-size:13.5px;margin:0 0 16px}
+.efa-f label{display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:13px;color:#36475e}.efa-f .inp{font-size:16px;padding:12px}
+.efa-f .btn{width:100%;margin-top:12px;padding:13px;font-size:15px;justify-content:center}.efa-code{letter-spacing:.5em;text-align:center;font-size:22px!important}
+.efa-to{font-size:13.5px;color:#36475e;text-align:center}.efa-links{text-align:center;margin-top:10px;font-size:13px}.efa-links a{color:#0B6E8C;font-weight:700}
+.efa-err{color:#b42318;font-size:13px;min-height:16px;margin:8px 0 0;text-align:center}.efa-guest{display:block;margin:6px auto 0;background:none;border:0;color:#36475e;font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
 @media (max-width:1100px){#pbm .pbm-b{padding:8px 7px;font-size:13px}.pbtitle{display:none}}
 </style>
 </head>
@@ -21595,6 +21601,71 @@ XT.splitter = () => {
   sp.ondblclick = () => { side.style.width = ''; side.style.flex = ''; try { localStorage.removeItem('efverse:sideW'); Blockly.svgResize(APP.ws); } catch (e) { } };
 };
 (() => { const hd = XT.header; XT.header = function () { const r = hd.apply(this, arguments); try { XT.splitter(); } catch (e) { } return r; }; })();
+
+/* ======================= Electrofly Verse — one login with the Electrofly website (email OTP) ======================= */
+const EF_API = 'https://script.google.com/macros/s/AKfycbwQ5PQUr76AbfPhTxpdsPtf8Y3CahD3mHRK0Q4iKJMWcy_eqM6Kce9dt3xb7spPx_xf/exec';
+const EFSYNC = {
+  get() { try { return JSON.parse(localStorage.getItem('ef_auth') || 'null'); } catch (e) { return null; } },
+  set(t, e) { try { localStorage.setItem('ef_auth', JSON.stringify({ token: t, email: e })); } catch (x) { } },
+  clear() { try { localStorage.removeItem('ef_auth'); } catch (e) { } },
+  post(o) { return fetch(EF_API, { method: 'POST', body: JSON.stringify(o) }).then(r => r.json()); },
+  id: email => 'ef_' + String(email).toLowerCase().replace(/[^a-z0-9]/g, '_'),
+  async enter(email, token) {
+    email = String(email).toLowerCase(); const id = EFSYNC.id(email);
+    const prev = (ACCT.S_ && ACCT.S_.users()[id]) || {};
+    const u = Object.assign({ color: '#0DA9D1', icon: 'robot', created: Date.now() }, prev, { id, username: email, email, role: 'student', efAccount: true, name: prev.name || email.split('@')[0] });
+    await ACCT.login(u);
+    try { const j = await EFSYNC.post({ action: 'profileGet', token });
+      if (j && j.ok && j.profile && j.profile.name && j.profile.name !== u.name) { u.name = j.profile.name; await ACCT.login(u); }
+      else if (j && j.auth === false) { EFSYNC.clear(); ACCT.logout(); } } catch (e) { }
+  }
+};
+(() => {
+  const r0 = ACCT.restore, lo = ACCT.logout, au = ACCT.authScreen;
+  ACCT.restore = function () {
+    const a = EFSYNC.get(), sess = store.get('session');
+    if (a && a.token && a.email) { EFSYNC.enter(a.email, a.token); return true; }            // signed in on the website -> signed in here
+    if (sess && String(sess).startsWith('ef_')) { store.set('session', null); return false; } // signed out on the website -> signed out here
+    return r0.apply(this, arguments);
+  };
+  ACCT.logout = function () { if (ACCT.user && ACCT.user.efAccount) EFSYNC.clear(); return lo.apply(this, arguments); };
+  ACCT.authScreen = function () {
+    $('#auth')?.remove();
+    const el = h(`<div id="auth"><div class="au-card efa">
+      <div class="au-logo">${BLOXIO_MARK(64)}<div>${BLOXIO_WORD(30)}<div class="au-tag">Code it. Control it. Explore it.</div></div></div>
+      <h3 class="efa-h">Sign in with your Electrofly account</h3>
+      <p class="efa-p">The same account as <b>electroflytechstudio.in</b> – sign in once, you are signed in on both.</p>
+      <form class="efa-f" novalidate>
+        <div class="efa-s1"><label>Email address<input class="inp" type="email" name="em" autocomplete="email" placeholder="you@example.com" required></label>
+          <button class="btn pri efa-go" type="submit">Send login code</button></div>
+        <div class="efa-s2" hidden><p class="efa-to"></p><label>6-digit code<input class="inp efa-code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></label>
+          <button class="btn pri efa-go2" type="submit">Verify &amp; sign in</button><div class="efa-links"><a href="#" class="efa-back">Change email</a> · <a href="#" class="efa-re">Resend code</a></div></div>
+        <p class="efa-err" role="alert"></p></form>
+      <button class="lnk efa-guest">Continue as guest</button>
+      <div class="au-foot">by <b>Electrofly Tech Studio</b> · Learn · Build · Innovate</div></div></div>`);
+    document.body.append(el);
+    const f = $('.efa-f', el), err = $('.efa-err', el); let em = '', step = 1;
+    const send = async () => { em = f.em.value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(em)) { err.textContent = 'Please enter a valid email address.'; return; }
+      const b = $('.efa-go', el); b.disabled = true; b.textContent = 'Sending code…'; err.textContent = '';
+      try { const j = await EFSYNC.post({ action: 'otpStart', email: em }); if (!j.ok) throw new Error(j.error || 'Could not send the code.');
+        $('.efa-s1', el).hidden = true; $('.efa-s2', el).hidden = false; step = 2; $('.efa-to', el).innerHTML = `We sent a 6-digit code to <b>${ACCT.esc(em)}</b>. Check your inbox (and spam).`; f.code.focus(); }
+      catch (x) { err.textContent = x.message || 'Could not send the code. Check the internet and try again.'; }
+      b.disabled = false; b.textContent = 'Send login code'; };
+    const verify = async () => { const c = f.code.value.replace(/\D/g, ''); if (c.length !== 6) { err.textContent = 'Enter the 6-digit code.'; return; }
+      const b = $('.efa-go2', el); b.disabled = true; b.textContent = 'Verifying…'; err.textContent = '';
+      try { const j = await EFSYNC.post({ action: 'otpVerify', email: em, code: c }); if (!j.ok) throw new Error(j.error || 'Wrong code.');
+        EFSYNC.set(j.token, j.email || em); el.remove(); await EFSYNC.enter(j.email || em, j.token); toast('Signed in – also on electroflytechstudio.in'); }
+      catch (x) { err.textContent = x.message || 'Could not verify. Please try again.'; b.disabled = false; b.textContent = 'Verify & sign in'; } };
+    f.onsubmit = e => { e.preventDefault(); step === 1 ? send() : verify(); };
+    $('.efa-back', el).onclick = e => { e.preventDefault(); step = 1; $('.efa-s1', el).hidden = false; $('.efa-s2', el).hidden = true; err.textContent = ''; };
+    $('.efa-re', el).onclick = e => { e.preventDefault(); step = 1; send(); };
+    $('.efa-guest', el).onclick = () => { el.remove(); ACCT.login({ id: 'guest', name: 'Guest', color: '#9aa3c7', icon: 'robot' }); };
+  };
+  // another tab signs in / out on the website -> follow it here
+  window.addEventListener('storage', e => { if (e.key !== 'ef_auth') return; const a = EFSYNC.get();
+    if (a && a.token) { if (!ACCT.user || ACCT.user.id !== EFSYNC.id(a.email)) EFSYNC.enter(a.email, a.token); }
+    else if (ACCT.user && ACCT.user.efAccount) { store.set('session', null); location.reload(); } });
+})();
 
 window.addEventListener('load', boot);
 
