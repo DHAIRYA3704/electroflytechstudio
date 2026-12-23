@@ -22000,7 +22000,7 @@ const WEBUP = window.WEBUP = {
     finally { this.busy = false; $('#verify').disabled = $('#upload').disabled = false; }
   },
   init() {
-    if (window.kfDesktop || window.BloxioNative) return;
+    if (window.kfDesktop || window.BloxioNative || !this.url()) return;   // only shown when a compile server is set up
     const d = $('#deskup'); if (!d) return;
     d.hidden = false; d.classList.add('webup');
     const portRow = $('#portsel')?.closest('.row'); if (portRow) portRow.replaceWith(h(`<div class="lvhead" style="margin-bottom:6px"><span class="lvt">${ic('upload', 16)}One-click upload</span><button class="btn" id="cmpset" title="Compile server" style="padding:4px 8px">${ic('wrench', 14)}</button></div>`));
