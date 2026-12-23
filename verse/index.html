@@ -21592,7 +21592,7 @@ XT.boardPicker = () => {
   Object.entries(kits).filter(([k]) => k !== 'generic').forEach(([k, kt]) => { const c = h(`<button class="bpk-i${k === APP.P?.kit ? ' on' : ''}"><span class="bpk-chip kit">${ic('robot', 26)}</span><b>${kt.name}</b><em>${(BOARDS[kt.board] || {}).name || ''}${kt.motors ? ' · motors' : ''}${kt.ultrasonic ? ' · ultrasonic' : ''}${kt.line ? ' · line sensors' : ''}</em></button>`);
     c.onclick = () => { $('.modal-bg')?.remove(); $('#home').hidden = true; if (APP.mode !== 'upload' && APP.mode !== 'cpp') setMode('upload'); const ks = $('#kitsel'); if (ks) { ks.value = k; ks.dispatchEvent(new Event('change')); } XT.syncHeader(); toast(kt.name + ' selected'); };
     kg.append(c); }); box.append(kg);
-  box.append(h(`<p class="hint">Upload: the Electrofly Verse desktop app compiles and uploads to every board above. In Chrome, Arduino Uno and Nano can run blocks live after <b>Connect → Upload firmware</b>.</p>`));
+  box.append(h(`<p class="hint">In Chrome or Edge on a computer every board above installs the Verse Runtime straight from this page (<b>Connect → Upload firmware</b>), then runs your blocks live. C++ uploads with one click through the Verse compile server.</p>`));
   modal('Choose your board', box, [['Close', null]]);
 };
 
@@ -21731,6 +21731,286 @@ const STUD = { XP: 100, shown: false,
   }
 };
 (() => { const lg = ACCT.login; ACCT.login = async function (u) { const r = await lg.apply(this, arguments); if (u && u.efAccount) setTimeout(STUD.check, 1500); return r; }; })();
+/* ================= Electrofly Verse — direct web upload =================
+   1) Verse Runtime install from the browser for every board (no desktop app)
+   2) One-click C++ upload: code → Verse compile server → flashed from the page
+   Flashers: STK500v1 (Uno/Nano), STK500v2 (Mega), AVR109 (Leonardo),
+             esptool-js (ESP32 / C3 / S3 / ESP8266), UF2 drive (Pico / Pico W) */
+const FLASH = window.FLASH = (() => {
+  const FW_BASE = 'fw/';
+  const FW = {
+    uno: ['uno.hex', 'stk1'], nano: ['nano.hex', 'stk1'], mega: ['mega.hex', 'stk2'], leonardo: ['leonardo.hex', 'avr109'],
+    esp32: ['esp32.bin', 'esp'], esp32c3: ['esp32c3.bin', 'esp'], esp32s3: ['esp32s3.bin', 'esp'], esp8266: ['esp8266.bin', 'esp'],
+    pico: ['pico.uf2', 'uf2'], picow: ['picow.uf2', 'uf2']
+  };
+  const CHIP = { esp32: /ESP32(?!-)/, esp32c3: /ESP32-C3/, esp32s3: /ESP32-S3/, esp8266: /ESP8266/ };
+  const method = bd => FW[bd]?.[1] || (APP.board(bd)?.arch === 'avr' ? 'stk1' : null);
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  /* ---------- a small serial port wrapper with a byte queue ---------- */
+  class SP {
+    constructor(port) { this.port = port; this.q = []; this.reader = null; this.on = false; }
+    async open(baud) {
+      await this.port.open({ baudRate: baud, bufferSize: 8192 }); this.on = true; this.q = [];
+      (async () => { while (this.on && this.port.readable) { this.reader = this.port.readable.getReader();
+        try { while (true) { const { value, done } = await this.reader.read(); if (done) break; if (value) for (const b of value) this.q.push(b); } }
+        catch (e) { } finally { try { this.reader.releaseLock(); } catch (e) { } } } })();
+    }
+    async write(u8) { const w = this.port.writable.getWriter(); try { await w.write(u8 instanceof Uint8Array ? u8 : Uint8Array.from(u8)); } finally { w.releaseLock(); } }
+    async read(n, ms) { const end = Date.now() + ms; while (this.q.length < n) { if (Date.now() > end) return null; await wait(3); } return this.q.splice(0, n); }
+    drain() { this.q.length = 0; }
+    sig(dtr, rts) { return this.port.setSignals({ dataTerminalReady: dtr, requestToSend: rts }); }
+    async close() { this.on = false; try { await this.reader?.cancel(); } catch (e) { } await wait(40); try { await this.port.close(); } catch (e) { } }
+  }
+
+  /* ---------- Intel HEX → bytes ---------- */
+  function parseHex(text, page = 128) {
+    const mem = new Uint8Array(262144).fill(0xFF); let max = 0, base = 0;
+    for (const ln of text.split(/\r?\n/)) {
+      if (!ln.startsWith(':')) continue;
+      const b = ln.slice(1).match(/../g).map(x => parseInt(x, 16)), n = b[0], addr = (b[1] << 8) | b[2], type = b[3];
+      if (type === 0) { for (let i = 0; i < n; i++) mem[base + addr + i] = b[4 + i]; max = Math.max(max, base + addr + n); }
+      else if (type === 2) base = ((b[4] << 8) | b[5]) * 16; else if (type === 4) base = ((b[4] << 8) | b[5]) << 16;
+    }
+    return mem.slice(0, Math.ceil(max / page) * page);
+  }
+
+  /* ---------- get a USB serial port (reuse the Verse Live port if open) ---------- */
+  async function getPort() {
+    if (!('serial' in navigator)) throw Error('Direct upload needs Google Chrome or Microsoft Edge on a computer (Web Serial).');
+    if (LINK.t?.port && LINK.kind !== 'bt') { const p = LINK.t.port; await LINK.close(); await wait(150); return p; }
+    await LINK.close?.();
+    try { return await navigator.serial.requestPort(); } catch (e) { throw Error('No port chosen.'); }
+  }
+  async function touch1200(port) {
+    try { await port.open({ baudRate: 1200 }); await port.setSignals({ dataTerminalReady: false }); await wait(60); await port.close(); } catch (e) { try { await port.close(); } catch (e2) { } }
+  }
+  // ask for a click (needed by the browser before opening a new port / drive picker)
+  function clickToContinue(title, html, label) {
+    return new Promise(res => {
+      const box = h(`<div><p>${html}</p><button class="btn up" style="width:100%;margin-top:10px">${label}</button></div>`);
+      box.querySelector('button').onclick = () => { res(true); $('.modal-bg')?.remove(); };
+      modal(title, box, [['Cancel', null]]).then(v => res(false));
+    });
+  }
+
+  /* ---------- STK500 v1 — Uno / Nano (Optiboot 115200, old Nano 57600) ---------- */
+  async function stk1(port, img, P) {
+    const sp = new SP(port);
+    const cmd = async (c, extra = 0, ms = 600) => { sp.drain(); await sp.write([...c, 0x20]); const r = await sp.read(2 + extra, ms);
+      if (!r || r[0] !== 0x14 || r[r.length - 1] !== 0x10) throw Error('no answer'); return r; };
+    for (const baud of [115200, 57600]) {
+      await sp.open(baud);
+      try {
+        let ok = false;
+        for (let a = 0; a < 4 && !ok; a++) {
+          P(`Connecting to the bootloader (${baud})…`);
+          await sp.sig(false, false); await wait(250); await sp.sig(true, true); await wait(60);
+          for (let i = 0; i < 6 && !ok; i++) { try { await cmd([0x30], 0, 250); ok = true; } catch (e) { } }
+        }
+        if (!ok) continue;
+        if (baud === 57600) try { store.set('nanoFqbn', 'arduino:avr:nano:cpu=atmega328old'); } catch (e) { }
+        await cmd([0x50]);
+        for (let a = 0; a < img.length; a += 128) {
+          const w = a >> 1; await cmd([0x55, w & 255, (w >> 8) & 255]);
+          await cmd([0x64, 0x00, 0x80, 0x46, ...img.slice(a, a + 128)], 0, 1500);
+          P(`Uploading… ${Math.round((a + 128) / img.length * 100)}%`, (a + 128) / img.length);
+        }
+        await cmd([0x51]); return true;
+      } finally { await sp.close(); }
+    }
+    throw Error('The board bootloader did not answer. Check the cable and the board type, unplug anything on pins 0/1 and try again.');
+  }
+
+  /* ---------- STK500 v2 — Arduino Mega 2560 ---------- */
+  async function stk2(port, img, P) {
+    const sp = new SP(port); let seq = 1;
+    async function msg(body, ms = 1000) {
+      const m = [0x1B, seq & 255, body.length >> 8, body.length & 255, 0x0E, ...body]; let ck = 0; for (const b of m) ck ^= b; m.push(ck);
+      sp.drain(); await sp.write(m);
+      const hd = await sp.read(5, ms); if (!hd || hd[0] !== 0x1B || hd[4] !== 0x0E) throw Error('no answer');
+      const len = (hd[2] << 8) | hd[3], rest = await sp.read(len + 1, ms); if (!rest) throw Error('short answer');
+      seq++; if (rest[1] !== 0x00) throw Error('bootloader error ' + rest[1]); return rest;
+    }
+    await sp.open(115200);
+    try {
+      let ok = false;
+      for (let a = 0; a < 5 && !ok; a++) {
+        P('Connecting to the Mega bootloader…');
+        await sp.sig(false, false); await wait(200); await sp.sig(true, true); await wait(80);
+        for (let i = 0; i < 4 && !ok; i++) { try { await msg([0x01], 300); ok = true; } catch (e) { } }
+      }
+      if (!ok) throw Error('The Mega bootloader did not answer. Check the cable and that the board is an Arduino Mega 2560.');
+      await msg([0x10, 200, 100, 25, 32, 0, 0x53, 3, 0xAC, 0x53, 0, 0]);
+      const PG = 256;
+      for (let a = 0; a < img.length; a += PG) {
+        const w = a >> 1; await msg([0x06, 0x80, (w >> 16) & 255, (w >> 8) & 255, w & 255]);
+        const d = img.slice(a, a + PG); await msg([0x13, d.length >> 8, d.length & 255, 0xC1, 10, 0x40, 0x4C, 0x20, 0, 0, ...d], 2000);
+        P(`Uploading… ${Math.round((a + PG) / img.length * 100)}%`, (a + PG) / img.length);
+      }
+      await msg([0x11, 1, 1]); return true;
+    } finally { await sp.close(); }
+  }
+
+  /* ---------- AVR109 / Caterina — Leonardo / Micro ---------- */
+  async function avr109(port, img, P) {
+    const isBl = p => { const i = p.getInfo(); return [0x2341, 0x2A03, 0x1B4F].includes(i.usbVendorId) && [0x0036, 0x0037, 0x0237].includes(i.usbProductId); };
+    P('Resetting the board into upload mode…');
+    await touch1200(port); await wait(900);
+    let bl = null;
+    for (let i = 0; i < 12 && !bl; i++) { bl = (await navigator.serial.getPorts()).find(isBl); if (!bl) await wait(250); }
+    if (!bl) {
+      const go = await clickToContinue('Pick the upload port', 'The Leonardo is now in upload mode for <b>8 seconds</b>. Click below and choose the new port (it may be called <b>Arduino Leonardo bootloader</b>).', 'Choose upload port');
+      if (!go) throw Error('Upload cancelled.');
+      try { bl = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x2341 }, { usbVendorId: 0x2A03 }, { usbVendorId: 0x1B4F }] }); } catch (e) { throw Error('No upload port chosen. Press reset twice quickly and try again.'); }
+    }
+    const sp = new SP(bl); await sp.open(57600);
+    const cmd = async (c, n = 1, ms = 1000) => { sp.drain(); await sp.write(c); const r = await sp.read(n, ms); if (!r) throw Error('no answer from the bootloader'); return r; };
+    try {
+      const id = String.fromCharCode(...await cmd([0x53], 7)); if (!/CATERIN|LUFACDC/.test(id)) console.warn('bootloader id', id);
+      await cmd([0x50]); await cmd([0x65], 1, 5000);           // enter programming, chip erase
+      for (let a = 0; a < img.length; a += 128) {
+        const w = a >> 1; await cmd([0x41, (w >> 8) & 255, w & 255]);
+        const d = img.slice(a, a + 128); const r = await cmd([0x42, 0, d.length, 0x46, ...d], 1, 1500); if (r[0] !== 13) throw Error('write failed');
+        P(`Uploading… ${Math.round((a + 128) / img.length * 100)}%`, (a + 128) / img.length);
+      }
+      await cmd([0x4C]); await cmd([0x45]); return true;
+    } finally { await sp.close(); }
+  }
+
+  /* ---------- ESP32 / ESP32-C3 / ESP32-S3 / ESP8266 via esptool-js ---------- */
+  let espLoad = null;
+  function loadEsp() { return espLoad ||= new Promise((res, rej) => { const s = document.createElement('script'); s.src = FW_BASE + 'esptool.js'; s.onload = () => res(window.EspTool); s.onerror = () => { espLoad = null; rej(Error('Could not load the ESP flasher – check the internet.')); }; document.head.append(s); }); }
+  async function esp(port, data, P, bd, addr = 0) {
+    const { ESPLoader, Transport } = await loadEsp();
+    const transport = new Transport(port, false);
+    const term = { clean() { }, writeLine(t) { if (/Chip is|Detecting|Connecting/.test(t)) P(t.replace(/\.+$/, '…')); }, write() { } };
+    const loader = new ESPLoader({ transport, baudrate: 460800, romBaudrate: 115200, terminal: term });
+    try {
+      P('Connecting to the ESP chip… (if it waits, hold the BOOT button)');
+      const chip = await loader.main();
+      if (CHIP[bd] && !CHIP[bd].test(chip)) throw Error(`This board is a <b>${chip}</b>, but <b>${APP.board().name}</b> is selected. Pick the right board and try again.`);
+      await loader.writeFlash({ fileArray: [{ data, address: addr }], flashMode: 'keep', flashFreq: 'keep', flashSize: 'keep', eraseAll: false, compress: true,
+        reportProgress: (i, w, t) => P(`Uploading… ${Math.round(w / t * 100)}%`, w / t) });
+      P('Restarting the board…'); await loader.after('hard_reset');
+      return true;
+    } finally { try { await transport.disconnect(); } catch (e) { } }
+  }
+
+  /* ---------- Raspberry Pi Pico — UF2 to the RPI-RP2 drive ---------- */
+  async function uf2(port, data, P, bd) {
+    if (port) { P('Putting the Pico into upload mode…'); await touch1200(port); await wait(1500); }
+    const name = 'VERSE.UF2';
+    if (!window.showDirectoryPicker) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = name; a.click();
+      throw Error('This browser cannot write to the Pico drive. The file <b>VERSE.UF2</b> was downloaded – drag it onto the <b>RPI-RP2</b> drive.');
+    }
+    const go = await clickToContinue('Choose the Pico drive', 'A drive called <b>RPI-RP2</b> should now be open. (If not: unplug the Pico, hold <b>BOOTSEL</b>, plug it in, then release.) Click below and select the <b>RPI-RP2</b> drive.', 'Choose RPI-RP2 drive');
+    if (!go) throw Error('Upload cancelled.');
+    let dir; try { dir = await showDirectoryPicker({ id: 'efverse-rp2', mode: 'readwrite' }); } catch (e) { throw Error('No drive chosen.'); }
+    P('Copying to the Pico…', 0.5);
+    const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable();
+    try { await w.write(data); await w.close(); } catch (e) { if (!/NotFound|InvalidState|NoModification/.test(e.name)) throw e; }  // the Pico reboots as soon as the copy ends
+    P('Done – the Pico restarts by itself.', 1); return true;
+  }
+
+  /* ---------- one entry point ---------- */
+  async function write(bd, img, P) {
+    const m = method(bd);
+    if (m === 'uf2') { let port = null; if (LINK.t?.port && LINK.kind !== 'bt') { port = LINK.t.port; await LINK.close(); } return uf2(port, img.bytes, P, bd); }
+    const port = await getPort();
+    if (m === 'esp') return esp(port, img.bytes, P, bd, img.addr || 0);
+    const bytes = img.hex ? parseHex(img.hex, m === 'stk2' ? 256 : 128) : img.bytes;
+    if (m === 'stk2') return stk2(port, bytes, P);
+    if (m === 'avr109') return avr109(port, bytes, P);
+    return stk1(port, bytes, P);
+  }
+  async function firmware(bd) {
+    const f = FW[bd]; if (!f) throw Error('No Verse Runtime for this board yet.');
+    const r = await fetch(FW_BASE + f[0], { cache: 'force-cache' }); if (!r.ok) throw Error('Could not download the runtime (' + r.status + ').');
+    return f[0].endsWith('.hex') ? { hex: await r.text() } : { bytes: new Uint8Array(await r.arrayBuffer()) };
+  }
+  return { FW, method, write, firmware, parseHex, supported: bd => !!FW[bd] };
+})();
+
+/* ---------- Verse Live: install the runtime on any board from the browser ---------- */
+(() => {
+  const orig = LIVE.install.bind(LIVE);
+  LIVE.install = async function () {
+    const bd = APP.P.board;
+    if (window.kfDesktop || !FLASH.supported(bd) || !('serial' in navigator) || LINK.platform() === 'android') return orig();
+    if (LINK.kind === 'bt' && this.connected) return this.msg('Install the runtime over a <b>USB cable</b> (one time). After that you can send programs over Bluetooth.', 'warn');
+    const tip = { esp32: 'If it does not connect, hold the <b>BOOT</b> button while it starts.', esp32c3: 'If it does not connect, hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT.', esp32s3: 'If it does not connect, hold <b>BOOT</b>, tap <b>RESET</b>, release BOOT.',
+      esp8266: '', pico: 'You will pick the <b>RPI-RP2</b> drive once.', picow: 'You will pick the <b>RPI-RP2</b> drive once.', leonardo: 'You may need to pick the upload port once.', mega: '', uno: 'Remove the HC-05 from pins 0/1 first.', nano: 'Remove the HC-05 from pins 0/1 first.' }[bd] || '';
+    if (!await modal('Install Verse Runtime', `This puts the Verse Runtime on your <b>${APP.board().name}</b> straight from this page (one time, USB cable). After that, block programs are sent in seconds – no compiler needed.<br><br>${tip}`, [['Cancel', false], ['Install', true]])) return;
+    try {
+      this.msg('Downloading the runtime…', 'busy');
+      const img = await FLASH.firmware(bd);
+      await FLASH.write(bd, img, t => this.msg(t, 'busy'));
+      ACCT.event?.('runtime');
+      this.msg(`${ic('check', 15)} Verse Runtime installed on ${APP.board().name}! Click <b>USB</b> to connect and send programs.`, 'ok');
+    } catch (e) { this.msg(e.message, 'err'); }
+  };
+})();
+
+/* ---------- one-click C++ upload from the browser (compile server) ---------- */
+const WEBUP = window.WEBUP = {
+  DEFAULT_URL: window.EFV_COMPILE_URL || '',
+  url() { return (store.get('compileUrl') || this.DEFAULT_URL || '').replace(/\/+$/, ''); },
+  busy: false,
+  msg(t, cls = '') { const m = $('#upmsg'); if (m) { m.innerHTML = t; m.className = t ? cls : ''; } },
+  log(t) { const l = $('#log'); if (l) { l.textContent += t; l.scrollTop = l.scrollHeight; } },
+  async setUrl() {
+    const box = h(`<div><p class="hint">Address of the Electrofly Verse compile server (e.g. https://verse-compile-xxxx.a.run.app). Leave empty to use the default.</p><input class="inp" id="cmpurl" style="width:100%" placeholder="https://…" value="${String(store.get('compileUrl') || '').replace(/[<>&"]/g, '')}"></div>`);
+    if (await modal('Compile server', box, [['Cancel', false], ['Save', true]])) { store.set('compileUrl', box.querySelector('#cmpurl').value.trim()); toast('Compile server saved'); this.check(); }
+  },
+  async check() {
+    const u = this.url(), s = $('#cmpstate'); if (!s) return;
+    if (!u) { s.textContent = 'Compile server: not set up'; s.className = 'hint'; return; }
+    try { const r = await fetch(u + '/health', { cache: 'no-store' }); const j = await r.json(); s.textContent = j.ok ? 'Compile server: online' : 'Compile server: offline'; s.className = 'hint ' + (j.ok ? 'ok' : ''); }
+    catch (e) { s.textContent = 'Compile server: offline'; s.className = 'hint'; }
+  },
+  code() {
+    if (APP.mode === 'cpp') APP.code = ENV.cpp.getValue();
+    else if (!APP.ws.getTopBlocks().some(b => b.type === 'a_start')) { this.msg('Add a “when board starts” block first.', 'err'); return null; }
+    return APP.code;
+  },
+  async build(upload) {
+    if (this.busy) return; const code = this.code(); if (code == null) return;
+    const u = this.url();
+    if (!u) return this.msg('One-click C++ upload needs the <b>Verse compile server</b>, which is not set up yet. Block programs work now: use <b>Verse Live → Send to board</b>.', 'warn');
+    const bd = APP.P.board, b = APP.board();
+    if (upload && !FLASH.method(bd)) return this.msg('Direct upload is not available for this board yet.', 'err');
+    this.busy = true; $('#verify').disabled = $('#upload').disabled = true; $('#log').textContent = '';
+    try {
+      this.msg(upload ? 'Compiling on the Verse server… (first ESP32 build can take a minute)' : 'Checking your code…', 'busy');
+      const includes = [...code.matchAll(/#include\s*<(\w+)\.h>/g)].map(m => m[1]);
+      const fqbn = typeof fqbnFor === 'function' ? fqbnFor() : b.fqbn;
+      let r;
+      try { r = await (await fetch(u + '/compile', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ fqbn, code, includes, upload }) })).json(); }
+      catch (e) { throw Error('Could not reach the compile server. Check the internet and try again.'); }
+      if (r.log) this.log(r.log);
+      if (!r.ok) { $('#logbox').open = true; throw Error(r.msg || 'Compile failed – see the log below.'); }
+      const sz = r.size ? ` (uses ${r.size[1]}% of program memory)` : '';
+      if (!upload) return this.msg(`${ic('check', 15)} Code OK${sz}`, 'ok');
+      const img = r.fmt === 'hex' ? { hex: r.data } : { bytes: Uint8Array.from(atob(r.data), c => c.charCodeAt(0)), addr: r.addr || 0 };
+      await FLASH.write(bd, img, t => this.msg(t, 'busy'));
+      this.msg(`${ic('check', 15)} Uploaded to ${b.name}${sz}`, 'ok'); ACCT.event?.('upload');
+    } catch (e) { this.msg(e.message, 'err'); }
+    finally { this.busy = false; $('#verify').disabled = $('#upload').disabled = false; }
+  },
+  init() {
+    if (window.kfDesktop || window.BloxioNative) return;
+    const d = $('#deskup'); if (!d) return;
+    d.hidden = false; d.classList.add('webup');
+    const portRow = $('#portsel')?.closest('.row'); if (portRow) portRow.replaceWith(h(`<div class="lvhead" style="margin-bottom:6px"><span class="lvt">${ic('upload', 16)}One-click upload</span><button class="btn" id="cmpset" title="Compile server" style="padding:4px 8px">${ic('wrench', 14)}</button></div>`));
+    d.append(h('<div id="cmpstate" class="hint"></div>'));
+    $('#verify').onclick = () => this.build(false); $('#upload').onclick = () => this.build(true);
+    $('#cmpset').onclick = () => this.setUrl();
+    this.check();
+  }
+};
+window.addEventListener('load', () => setTimeout(() => WEBUP.init(), 0));
 
 window.addEventListener('load', boot);
 
