@@ -20815,7 +20815,7 @@ function inject() {
   });
   try { registerContinuousToolbox(); } catch (e) { }
   APP.ws = Blockly.inject('blocks', { toolbox: stageToolbox(), renderer: 'zelos', plugins: { flyoutsVerticalToolbox: 'ContinuousFlyout', metricsManager: 'ContinuousMetrics', toolbox: 'ContinuousToolbox' }, media: 'media/', theme, sounds: false, trashcan: false,
-    zoom: { controls: false, wheel: true, startScale: 0.72, maxScale: 2, minScale: 0.3 }, move: { scrollbars: true, drag: true, wheel: false },
+    zoom: { controls: false, wheel: false, startScale: 0.72, maxScale: 2, minScale: 0.3 }, move: { scrollbars: true, drag: true, wheel: true },
     grid: { spacing: 28, length: 2, colour: '#e3e6f2', snap: false } });
   const z = h(`<div class="zoom"><button title="Zoom in">${ic('plus', 18)}</button><button title="Zoom out">${ic('minus', 18)}</button><button title="Reset view">${ic('reset', 18)}</button><button title="Tidy blocks">${ic('list', 18)}</button></div>`);
   const [zi, zo, zr, zc] = z.querySelectorAll('button');
