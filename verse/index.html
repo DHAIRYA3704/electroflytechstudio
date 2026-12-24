@@ -22011,6 +22011,191 @@ const WEBUP = window.WEBUP = {
   }
 };
 window.addEventListener('load', () => setTimeout(() => WEBUP.init(), 0));
+/* ================= Electrofly Verse — Electro, the AI coding buddy =================
+   Writes / explains / fixes programs as Verse blocks, Python or Arduino C++ and puts
+   them straight into the project. Backend: action "verseAi" (same AI key as the website bot). */
+const VAI = window.VAI = {
+  msgs: [], busy: false, el: null, cat: {}, sid: '',
+  env() { return APP.mode === 'upload' || APP.mode === 'cpp' ? 'upload' : 'stage'; },
+
+  /* ---- describe the block palette for the AI ---- */
+  catalogue(env) {
+    if (this.cat[env]) return this.cat[env];
+    const tb = env === 'stage' ? stageToolbox() : uploadToolbox(), types = [], seen = new Set();
+    const walk = items => (items || []).forEach(it => { if (it.kind === 'block' && !seen.has(it.type)) { seen.add(it.type); types.push([it.type, it._cat]); } if (it.contents) { it.contents.forEach(c => c._cat = it.name); walk(it.contents); } });
+    walk(tb.contents);
+    ['variables_get', 'variables_set', 'math_change', 'math_number', 'text'].forEach(t => { if (!seen.has(t) && Blockly.Blocks[t]) types.push([t, 'Variables']); });
+    const ws = new Blockly.Workspace(), lines = [];
+    const IN_V = Blockly.ConnectionType.INPUT_VALUE, IN_S = Blockly.ConnectionType.NEXT_STATEMENT;
+    for (const [type, cat] of types) {
+      let b; try { b = ws.newBlock(type); } catch (e) { continue; }
+      try {
+        const shape = b.outputConnection ? ((b.outputConnection.getCheck() || []).includes('Boolean') ? 'boolean' : 'value')
+          : !b.previousConnection ? 'hat' : b.inputList.some(i => i.connection?.type === IN_S) ? 'c-block' : 'stack';
+        const label = [], fields = [], inputs = [];
+        for (const inp of b.inputList) {
+          for (const f of inp.fieldRow) {
+            if (!f.name) { const t = f.getText?.(); if (t) label.push(t); continue; }
+            label.push('[' + f.name + ']');
+            if (f instanceof Blockly.FieldVariable) fields.push(f.name + '={"name":"var"}');
+            else if (f instanceof Blockly.FieldDropdown) { let o = []; try { o = f.getOptions(false).map(x => x[1]).filter(v => typeof v === 'string'); } catch (e) { } fields.push(f.name + '=' + o.slice(0, 14).join('|')); }
+            else if (f instanceof Blockly.FieldNumber) fields.push(f.name + '=number');
+            else fields.push(f.name + '=text');
+          }
+          if (inp.connection && inp.name) { if (inp.connection.type === IN_S) { inputs.push(inp.name + '(statements)'); label.push('{' + inp.name + '}'); } else if (inp.connection.type === IN_V) { inputs.push(inp.name + '(value)'); label.push('<' + inp.name + '>'); } }
+        }
+        lines.push(`${type} | ${shape} | ${cat || ''}: ${label.join(' ').replace(/\s+/g, ' ').slice(0, 90)} | ${fields.join('; ')} | ${inputs.join(', ')}`);
+      } catch (e) { }
+    }
+    ws.dispose();
+    return this.cat[env] = lines.join('\n');
+  },
+
+  /* ---- what the student has now ---- */
+  current() {
+    const strip = o => JSON.parse(JSON.stringify(o, (k, v) => (k === 'id' || k === 'x' || k === 'y' || k === 'extraState') && typeof v !== 'object' ? undefined : v));
+    if (APP.mode === 'python') return { kind: 'python', code: ENV.py.getValue() };
+    if (APP.mode === 'cpp') return { kind: 'cpp', code: ENV.cpp.getValue() };
+    try { const s = Blockly.serialization.workspaces.save(APP.ws); const bl = s.blocks?.blocks || []; return { kind: 'blocks', code: bl.length ? JSON.stringify(strip(bl)) : '' }; } catch (e) { return { kind: 'blocks', code: '' }; }
+  },
+  ctx(extra = {}) {
+    const cur = this.current(), env = this.env();
+    return { mode: APP.mode === 'python' ? 'python' : APP.mode === 'cpp' ? 'cpp' : 'blocks', env, board: APP.board().name, kit: APP.kit().name || '',
+      sprites: (APP.P.sprites || []).map(s => s.name).join(', '), current: cur.code, currentKind: cur.kind, catalogue: this.catalogue(env), ...extra };
+  },
+
+  /* ---- put AI code into the project ---- */
+  checkTypes(b, bad) { if (!b || typeof b !== 'object') return; if (b.type && !Blockly.Blocks[b.type]) bad.add(b.type);
+    for (const k of ['inputs']) for (const v of Object.values(b[k] || {})) { this.checkTypes(v.block, bad); this.checkTypes(v.shadow, bad); }
+    if (b.next) this.checkTypes(b.next.block, bad); },
+  async insertBlocks(blocks, env) {
+    if (!Array.isArray(blocks) || !blocks.length) throw Error('No blocks were returned.');
+    const bad = new Set(); blocks.forEach(b => this.checkTypes(b, bad));
+    if (bad.size) throw Error('Unknown block types: ' + [...bad].join(', '));
+    if (env !== this.env() || (APP.mode !== 'stage' && APP.mode !== 'upload')) { $('#home') && ($('#home').hidden = true); setMode(env); }
+    const has = APP.ws.getTopBlocks().length;
+    const how = has ? await modal('Put the blocks in', 'Replace your current blocks, or add these next to them?', [['Cancel', null], ['Add', 'add'], ['Replace', 'replace', 'pri']]) : 'replace';
+    if (!how) return false;
+    const backup = Blockly.serialization.workspaces.save(APP.ws);
+    Blockly.Events.setGroup(true);
+    try {
+      if (how === 'replace') APP.ws.clear();
+      let y = how === 'add' ? (APP.ws.getBlocksBoundingBox?.().bottom || 0) + 40 : 30;
+      for (const b of blocks) { const bb = { ...b, x: Number(b.x) || 30, y: how === 'add' ? y : (Number(b.y) || y) }; Blockly.serialization.blocks.append(bb, APP.ws); y += 160; }
+      if (how === 'replace' || blocks.length > 1) APP.ws.cleanUp();
+    } catch (e) { Blockly.serialization.workspaces.load(backup, APP.ws); throw e; }
+    finally { Blockly.Events.setGroup(false); }
+    try { syncWs(); } catch (e) { } try { if (APP.mode === 'upload') updateCode(); } catch (e) { } try { scheduleSave(); } catch (e) { }
+    APP.ws.scrollCenter?.(); return true;
+  },
+  async insertText(kind, code) {
+    $('#home') && ($('#home').hidden = true);
+    if (kind === 'python') { APP.P.python = code; if (APP.mode !== 'python') setMode('python'); ENV.py.setValue(code); }
+    else { APP.P.cpp = code; if (APP.mode !== 'cpp') setMode('cpp'); ENV.cpp.setValue(code); }
+    try { XT.syncHeader?.(); } catch (e) { } try { scheduleSave(); } catch (e) { }
+    return true;
+  },
+
+  /* ---- chat ---- */
+  md(t) { return ACCT.esc(String(t || '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/^- (.*)$/gm, '• $1').replace(/\n/g, '<br>'); },
+  add(role, html, extra) {
+    const box = this.el.querySelector('.vai-log');
+    const m = h(`<div class="vai-m ${role}"><div class="vai-b">${html}</div></div>`); if (extra) m.querySelector('.vai-b').append(extra);
+    box.append(m); box.scrollTop = box.scrollHeight; return m;
+  },
+  async send(text, extra = {}, retry = 0) {
+    text = String(text || '').trim(); if (!text || this.busy) return;
+    if (!retry) { this.msgs.push({ role: 'user', text }); this.add('me', ACCT.esc(text)); }
+    this.busy = true; const wait = this.add('bot', '<span class="vai-dots"><i></i><i></i><i></i></span>');
+    let j; try { j = await EFSYNC.post({ action: 'verseAi', sid: this.sid, messages: this.msgs, ctx: this.ctx(extra) }); }
+    catch (e) { j = { ok: false, error: 'No internet connection – try again.' }; }
+    wait.remove(); this.busy = false;
+    if (!j.ok) return this.add('bot', ACCT.esc(j.error || 'Something went wrong – try again.'));
+    // blocks that do not load → ask Electro to fix them once, silently
+    if (j.kind === 'blocks') {
+      const bad = new Set(); (j.blocks || []).forEach(b => this.checkTypes(b, bad));
+      if ((bad.size || !(j.blocks || []).length) && retry < 1) return this.send(text, { error: bad.size ? 'Unknown block types: ' + [...bad].join(', ') : 'blocks array was empty' }, retry + 1);
+    }
+    this.msgs.push({ role: 'assistant', text: (j.reply || '') + (j.kind !== 'none' ? `\n[gave ${j.kind} code${j.title ? ': ' + j.title : ''}]` : '') });
+    const tools = h('<div class="vai-tools"></div>');
+    if (j.kind === 'blocks' || j.kind === 'python' || j.kind === 'cpp') {
+      const label = { blocks: 'blocks', python: 'Python', cpp: 'C++' }[j.kind];
+      if (j.kind !== 'blocks') tools.append(h(`<pre class="vai-code">${ACCT.esc(j.code || '')}</pre>`));
+      else tools.append(h(`<div class="vai-chip">🧩 ${(j.blocks || []).length} script${(j.blocks || []).length === 1 ? '' : 's'} of ${label}${j.title ? ' · ' + ACCT.esc(j.title) : ''}</div>`));
+      const go = h(`<button class="btn up vai-ins">${ic('plus', 15)}Put ${label} in my project</button>`);
+      go.onclick = async () => {
+        try { const ok = j.kind === 'blocks' ? await this.insertBlocks(j.blocks, this.env()) : await this.insertText(j.kind, j.code || ''); if (ok) { go.disabled = true; go.innerHTML = `${ic('check', 15)}Added to your project`; toast('Electro added the ' + label); } }
+        catch (e) { this.add('bot', 'Those blocks did not fit (' + ACCT.esc(e.message.slice(0, 120)) + '). Let me fix them…'); this.send('Fix the blocks so they load in Verse.', { error: e.message }, 0); }
+      };
+      tools.append(go);
+      if (j.kind !== 'blocks') { const cp = h(`<button class="btn">${ic('copy', 15)}Copy</button>`); cp.onclick = () => { navigator.clipboard?.writeText(j.code || ''); toast('Copied'); }; tools.append(cp); }
+    }
+    if (j.options?.length) { const ch = h('<div class="vai-opts"></div>'); j.options.forEach(o => { const b = h(`<button>${ACCT.esc(o)}</button>`); b.onclick = () => this.send(o); ch.append(b); }); tools.append(ch); }
+    this.add('bot', this.md(j.reply || 'Here you go!'), tools);
+    try { ACCT.event?.('ai'); } catch (e) { }
+  },
+
+  /* ---- panel ---- */
+  open() {
+    if (!this.el) this.build();
+    this.el.hidden = false; document.body.classList.add('vai-open'); setTimeout(() => this.el.querySelector('textarea').focus(), 50);
+  },
+  close() { if (this.el) this.el.hidden = true; document.body.classList.remove('vai-open'); },
+  build() {
+    this.sid = store.get('vaiSid') || ('v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7)); store.set('vaiSid', this.sid);
+    const el = this.el = h(`<aside id="vai" hidden><div class="vai-h"><span class="vai-av">✦</span><div><b>Electro</b><i>AI coding buddy · blocks · Python · C++</i></div>
+      <button class="hb vai-new" title="New chat">${ic('refresh', 18)}</button><button class="hb vai-x" title="Close">${ic('close', 18)}</button></div>
+      <div class="vai-log"></div>
+      <div class="vai-in"><textarea rows="2" placeholder="Ask Electro… e.g. Make a line follower with blocks"></textarea><button class="btn up vai-send" title="Send">${ic('arrow', 18)}</button></div></aside>`);
+    document.body.append(el);
+    const ta = el.querySelector('textarea'), go = () => { const t = ta.value; ta.value = ''; this.send(t); };
+    el.querySelector('.vai-send').onclick = go;
+    ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } };
+    el.querySelector('.vai-x').onclick = () => this.close();
+    el.querySelector('.vai-new').onclick = () => { this.msgs = []; el.querySelector('.vai-log').innerHTML = ''; this.hello(); };
+    this.hello();
+  },
+  hello() {
+    const ideas = APP.mode === 'python' ? ['Make a bouncing ball game', 'Draw a flower with the pen', 'Explain my code']
+      : APP.mode === 'cpp' ? ['Blink an LED every second', 'Read an ultrasonic sensor', 'Fix my code']
+      : this.env() === 'upload' ? ['Obstacle avoiding robot', 'Traffic light with 3 LEDs', 'Line follower robot']
+      : ['Make a catch-the-star game', 'Virtual robot follows the line', 'Make my sprite dance'];
+    const ch = h('<div class="vai-opts"></div>'); ideas.forEach(o => { const b = h(`<button>${o}</button>`); b.onclick = () => this.send(o); ch.append(b); });
+    this.add('bot', `Hi! I'm <b>Electro</b> 👋 Tell me what you want to make and I'll write it as <b>blocks</b>, <b>Python</b> or <b>C++</b> and put it in your project. I can also explain or fix your code.`, ch);
+  },
+  init() {
+    const btn = h(`<button class="vai-btn" id="vaibtn" title="Electro – AI coding buddy"><span>✦</span>Electro AI</button>`);
+    btn.onclick = () => (this.el && !this.el.hidden) ? this.close() : this.open();
+    const spot = document.querySelector('.pbmode'); if (spot) spot.before(btn); else document.body.append(btn);
+  }
+};
+window.addEventListener('load', () => setTimeout(() => { try { VAI.init(); } catch (e) { console.warn('VAI', e); } }, 300));
+document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.vai-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;margin-right:10px;border:0;border-radius:18px;cursor:pointer;font:800 .9rem inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,#0DA9D1,#1F5E99);box-shadow:0 2px 10px rgba(13,169,209,.4)}
+.vai-btn span{font-size:1.05rem}.vai-btn:hover{filter:brightness(1.08)}
+#vai{position:fixed;right:12px;top:64px;bottom:12px;width:min(400px,calc(100vw - 24px));z-index:80;display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(5,26,55,.28);overflow:hidden;border:1px solid #dbe4f0}
+#vai[hidden]{display:none}
+.vai-h{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;background:linear-gradient(135deg,#0B2A55,#1F5E99);color:#fff}
+.vai-h div{flex:1;display:flex;flex-direction:column;line-height:1.15}.vai-h i{font-style:normal;font-size:.75rem;opacity:.8}
+.vai-h .hb{color:#fff;background:transparent;border:0;cursor:pointer;padding:6px;border-radius:8px}.vai-h .hb:hover{background:rgba(255,255,255,.15)}
+.vai-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#0DA9D1;font-size:1.1rem}
+.vai-log{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f5f8fc}
+.vai-m{display:flex}.vai-m.me{justify-content:flex-end}
+.vai-b{max-width:88%;padding:9px 12px;border-radius:14px;font-size:.9rem;line-height:1.45;background:#fff;border:1px solid #e2e9f3;color:#16243a}
+.vai-m.me .vai-b{background:#0B2A55;color:#fff;border-color:#0B2A55}
+.vai-b code{background:#eef3fa;padding:1px 4px;border-radius:4px;font-size:.85em}
+.vai-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.vai-tools .btn{font-size:.82rem;padding:6px 10px}
+.vai-code{width:100%;max-height:220px;overflow:auto;margin:0;padding:8px 10px;border-radius:8px;background:#0b1b33;color:#d8e6ff;font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre}
+.vai-chip{width:100%;padding:7px 10px;border-radius:8px;background:#e8f7fc;color:#0B5F7A;font-weight:700;font-size:.82rem}
+.vai-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;width:100%}
+.vai-opts button{border:1px solid #bfe3f0;background:#fff;color:#0B6F8F;border-radius:16px;padding:5px 11px;font:700 .8rem inherit;font-family:inherit;cursor:pointer}.vai-opts button:hover{background:#e8f7fc}
+.vai-in{display:flex;gap:8px;padding:10px;border-top:1px solid #e2e9f3;background:#fff}
+.vai-in textarea{flex:1;resize:none;border:1px solid #d3deec;border-radius:10px;padding:8px 10px;font:inherit;font-size:.9rem;outline:none}.vai-in textarea:focus{border-color:#0DA9D1}
+.vai-send{width:44px;justify-content:center}
+.vai-dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#0DA9D1;animation:vaid 1s infinite}.vai-dots i:nth-child(2){animation-delay:.15s}.vai-dots i:nth-child(3){animation-delay:.3s}
+@keyframes vaid{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@media (max-width:700px){.vai-btn{padding:0 10px;font-size:0}.vai-btn span{font-size:1.1rem}#vai{top:58px}}
+` }));
 
 window.addEventListener('load', boot);
 
