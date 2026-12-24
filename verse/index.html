@@ -932,7 +932,7 @@ body.stagefull #vpad{display:flex;position:fixed;left:0;right:0;bottom:max(12px,
 .card-f{background:#fff;border:1px solid #eceef7;border-radius:18px;padding:14px;margin-bottom:14px}
 .code{font-family:ui-monospace,monospace;font-weight:900;letter-spacing:2px;background:#eef0fb;color:var(--navy);padding:2px 9px;border-radius:8px}
 
-/* ===== Electrofly Verse launcher (PictoBlox style) ===== */
+/* ===== Electrofly Verse launcher Electrofly ===== */
 #home .hm-hero{display:none}
 .lx{background:#fff;border-radius:26px;box-shadow:0 14px 40px rgba(5,26,55,.12);overflow:hidden;margin-top:8px}
 .lx-head{background:linear-gradient(90deg,#051A37,#0B2A55 55%,#0DA9D1);color:#fff;padding:18px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -996,7 +996,7 @@ body.stagefull #vpad{display:flex;position:fixed;left:0;right:0;bottom:max(12px,
 .nb-out.empty{display:none}.nb-out.err{color:#FFB4AE}.nb-turtle:empty{display:none}.nb-turtle{margin-top:8px}
 .nb-tools{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:6px;opacity:.55}.nb-cell:hover .nb-tools{opacity:1}
 .nb-tools button{border:1px solid #d7dde6;background:#fff;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:700;cursor:pointer}.nb-time{font-size:11px;color:#5b6b80;margin-right:auto}
-/* Scratch / PictoBlox style category column */
+/* Electrofly category column */
 .blocklyToolboxDiv{width:76px!important;padding:6px 0 72px!important;background:#fff!important;overflow-x:hidden!important}
 .blocklyToolboxCategory.efc{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:auto!important;min-height:0!important;padding:5px 2px!important;border-left:0!important;margin:0!important;background:transparent!important;border-radius:0!important}
 .blocklyToolboxCategory.efc .blocklyTreeRowContentContainer{display:flex;flex-direction:column;align-items:center;height:auto!important;line-height:1.15!important}
@@ -1016,7 +1016,7 @@ body:not([data-mode=stage]) #extbtn,body.junior #extbtn{display:none}
 .am{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px}.am-ip{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.am-ip label{font-weight:800;display:flex;flex-direction:column;gap:4px;flex:1}
 .am-r{display:grid;grid-template-columns:110px 1fr 50px;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 14px}.am-r input{width:100%}.am-j{display:flex;flex-direction:column;gap:8px}
 
-/* PictoBlox-style header */
+/* Electrofly header */
 header{position:relative;z-index:60!important;overflow:visible!important}
 main{position:relative;z-index:1}
 header .modesw,header .hbtns,header #bmenu,header #envname,header #bback{display:none!important}
@@ -1094,7 +1094,7 @@ body.pbdrag,body.pbdrag *{cursor:col-resize!important;user-select:none!important
   <aside id="side">
     <section class="pane" id="stagepane">
       <div class="bar">
-        <button class="round" id="flag" title="Green flag – run"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 3v18" stroke="#2e8b3e" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-2 7 2 12 0v9c-5 2-8-2-12 0z" fill="#4cbf56"/></svg></button>
+        <button class="round" id="flag" title="Run ▶"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#12B886"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg></button>
         <button class="round" id="stopb" title="Stop"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#ec5959"/></svg></button>
         <span class="hint">Click the green flag to run · drag sprites to place them</span>
         <button class="round" id="fullb" title="Full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B2A55" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -17741,8 +17741,8 @@ const VR_ARENAS = {};
 })();
 
 /* Electrofly Verse — block definitions and toolboxes */
-const COL = { motion: '#4C97FF', looks: '#9966FF', sound: '#CF63CF', events: '#FFBF00', control: '#FFAB19', sensing: '#5CB1D6',
-  ops: '#59C059', vars: '#FF8C1A', proc: '#FF6680', pen: '#0FBD8C', kit: '#0DA9D1', pins: '#3DBAAD', parts: '#1F5E99', serial: '#2e9fd6' };
+const COL = { motion: '#2F80ED', looks: '#8E5CF7', sound: '#D457B8', events: '#F5B400', control: '#F29C1F', sensing: '#1FB5C9',
+  ops: '#3FB56B', vars: '#F27B2E', proc: '#EF5D7A', pen: '#14B39A', kit: '#0DA9D1', pins: '#3DBAAD', parts: '#1F5E99', serial: '#2e9fd6' };
 
 const HATS = new Set(['s_when_flag', 's_when_key', 's_when_clicked', 's_when_receive', 'a_start']);
 
@@ -17824,7 +17824,7 @@ const BLOCK_DEFS = [
   stmt('s_volume', 'set volume to %1 %', [num('V')], COL.sound),
 
   /* ---------- STAGE: events ---------- */
-  hat('s_when_flag', 'when ⚑ clicked', [], COL.events),
+  hat('s_when_flag', 'when ▶ Run clicked', [], COL.events),
   hat('s_when_key', 'when %1 key pressed', [dd('K', KEYS)], COL.events),
   hat('s_when_clicked', 'when this sprite clicked', [], COL.events),
   hat('s_when_receive', 'when I receive %1', [{ type: 'field_input', name: 'M', text: 'message1' }], COL.events),
@@ -18315,7 +18315,7 @@ function stageCode(ws) {
   return code.replace(/(^|\n)function /g, '$1async function ');
 }
 
-/* Electrofly Verse — stage runtime (Scratch-style) */
+/* Electrofly Verse — stage runtime */
 const STOP = { stop: true };
 const IMG = {};
 function costumeImg(kind, i) {
@@ -19298,7 +19298,7 @@ void loop() {
 const QUIZZES = {
   coding: { name: 'Coding', color: '#9966FF', levels: [
     { title: 'Level 1 · Blocks', qs: [
-      ['Which block starts a Stage program when you click the green flag?', ['when ⚑ clicked', 'forever', 'say Hello', 'wait 1 seconds'], 0, 'Hat blocks like “when ⚑ clicked” start a script.'],
+      ['Which block starts a Stage program when you click ▶ Run?', ['when ▶ Run clicked', 'forever', 'say Hello', 'wait 1 seconds'], 0, 'Hat blocks like “when ▶ Run clicked” start a script.'],
       ['What does a “forever” block do?', ['Runs the blocks inside again and again', 'Runs once', 'Stops the program', 'Deletes blocks'], 0, 'A forever loop never ends until you press Stop.'],
       ['“repeat 4” with “move 100” and “turn 90” inside draws…', ['a square', 'a circle', 'a triangle', 'a line'], 0, 'Four equal sides and four 90° turns make a square.'],
       ['Which block waits before the next block runs?', ['wait 1 seconds', 'move 10 steps', 'next costume', 'show'], 0, '“wait” pauses only that script.'],
@@ -21163,7 +21163,7 @@ function boot() {
   $('#hmmark').innerHTML = BLOXIO_MARK(120);
   homeKits();
   $('#homewsro').src = WSRO_LOGO_URI;
-  $('#hstudio').onclick = () => studioOpen(); XT.wire(); setTimeout(() => { XT.extButton(); XT.decorate(); }, 300); $('#hvr').onclick = () => { $('#home').hidden = true; loadProject(EXAMPLES.find(e => e.group === 'Virtual Robot Lab').make()); APP.status('Virtual Robot Lab – press the green flag'); }; $('#hproj').onclick = $('#hproj2').onclick = () => { $('#home').hidden = true; showExamples(); }; $('#hlib').onclick = showLibrary;
+  $('#hstudio').onclick = () => studioOpen(); XT.wire(); setTimeout(() => { XT.extButton(); XT.decorate(); }, 300); $('#hvr').onclick = () => { $('#home').hidden = true; loadProject(EXAMPLES.find(e => e.group === 'Virtual Robot Lab').make()); APP.status('Virtual Robot Lab – press ▶ Run'); }; $('#hproj').onclick = $('#hproj2').onclick = () => { $('#home').hidden = true; showExamples(); }; $('#hlib').onclick = showLibrary;
   defineDynamicBlocks();
   Blockly.common.defineBlocksWithJsonArray(BLOCK_DEFS);
   S.pen = document.createElement('canvas'); S.pen.width = 480; S.pen.height = 360;
@@ -21214,7 +21214,7 @@ function boot() {
 }
 function about() {
   modal('About Electrofly Verse', `<div class="aboutlogo">${BLOXIO_MARK(56)}${BLOXIO_WORD(40)}</div><p><b>Electrofly Verse – Code it. Control it. Explore it.</b>, by <b>Electrofly Tech Studio</b>. Open-source coding for any kit and any board.</p>
-  <ul><li><b>Stage mode:</b> Scratch-style sprites, sounds, pen and games – runs in any browser, including phones and tablets.</li>
+  <ul><li><b>Stage mode:</b> sprite-based coding with, sounds, pen and games – runs in any browser, including phones and tablets.</li>
   <li><b>Board mode:</b> blocks become Arduino C++ for Arduino Uno / Nano / Mega, ESP32, ESP8266 and Raspberry Pi Pico. Pick a kit, or make your own kit file.</li>
   <li><b>Uploading:</b> in the Windows app pick the USB port and click <b>Upload</b>. In the browser, copy the code into the Arduino IDE or Arduino Cloud.</li></ul>
   <p class="hint">Built on Google Blockly (Apache 2.0). Electrofly Verse is released under the MIT licence – free to use, change and share.<br>
@@ -21257,7 +21257,7 @@ startEnv = async function (mode) {
   $('#home').hidden = true;
   if (APP.P && APP.dirty && !await modal('New project', 'Start a new project? Save this one first if you need it.', [['Cancel', false], ['Start new', true, 'pri']])) return;
   const p = newProject('stage'); p.junior = true; p.name = 'My Junior Project'; p.backdrop = 'Park' in BACKDROPS ? 'Park' : 'White';
-  loadProject(p); APP.dirty = false; APP.status('Junior Blocks – drag a block, then press the green flag');
+  loadProject(p); APP.dirty = false; APP.status('Junior Blocks – drag a block, then press ▶ Run');
 };
 
 /* ---------- Coming soon ---------- */
@@ -21413,7 +21413,7 @@ XT.wire = () => {
   on('hvid', () => XT.soon('Video Editor', ['Trim and join your screen recordings', 'Add titles and music', 'Export for WhatsApp and YouTube']));
 };
 
-/* ======================= Electrofly Verse — PictoBlox-style blocks layout + extensions ======================= */
+/* ======================= Electrofly Verse — Electrofly blocks layout + extensions ======================= */
 COL.tts = '#0FBD8C';
 BLOCK_DEFS.push(
   stmt('tts_speak', 'speak %1', [any('T')], COL.tts),
@@ -21450,7 +21450,7 @@ G.tts_speak_nowait = b => `TTS.speak(${jv(b, 'T', JO.NONE, "''")}, false);\n`;
 G.tts_voice = b => `TTS.voice = ${JSON.stringify(b.getFieldValue('V'))};\n`;
 G.tts_lang = b => `TTS.lang = ${JSON.stringify(b.getFieldValue('L'))};\n`;
 
-/* Scratch / PictoBlox style category column: coloured circle above each name */
+/* Electrofly category column: coloured circle above each name */
 XT.decorate = () => { try { const tb = APP.ws && APP.ws.getToolbox && APP.ws.getToolbox(); if (!tb) return;
   tb.getToolboxItems().forEach(it => { const row = it.rowDiv_, col = it.colour_; if (row && col) { row.style.setProperty('--c', col); row.classList.add('efc'); } });
   Blockly.svgResize(APP.ws); } catch (e) { } };
@@ -21534,7 +21534,7 @@ XT.arm = () => {
     loadProject(p); APP.status('Robot Arm blocks – pick and place sample'); };
 };
 
-/* ======================= Electrofly Verse — PictoBlox-style menu bar, mode switch and editor tabs ======================= */
+/* ======================= Electrofly Verse — Electrofly menu bar, mode switch and editor tabs ======================= */
 XT.header = () => {
   const hd = document.querySelector('header'); if (!hd || $('#pbm')) return;
   const close = () => document.querySelectorAll('.pbm-dd.open').forEach(x => x.classList.remove('open'));
@@ -21547,9 +21547,9 @@ XT.header = () => {
   const nav = h('<nav id="pbm"></nav>');
   const boardBtn = h(`<div class="pbm-dd"><button class="pbm-b" id="pbboard">Board</button></div>`); $('button', boardBtn).onclick = e => { e.stopPropagation(); close(); XT.boardPicker(); };
   nav.append(
-    mk('File', [['New project', () => showHome()], ['Open from computer…', clk('bopen')], ['Save to computer', clk('bsave')], ['-'], ['My projects', () => ACCT.historyPage?.()], ['My student details (+100 XP)', () => (ACCT.user && ACCT.user.efAccount) ? STUD.form() : ACCT.authScreen()]]),
+    mk('File', [['New project', () => showHome()], ['Open from computer…', clk('bopen')], ['Save to computer', clk('bsave')], ['-'], ['Save to my cloud', () => ACAD.cloudSave()], ['My cloud projects', () => ACAD.cloudView()], ['Project history', () => ACCT.historyPage?.()], ['My student details (+100 XP)', () => (ACCT.user && ACCT.user.efAccount) ? STUD.form() : ACCT.authScreen()]]),
     mk('Edit', [['Undo', () => APP.ws?.undo(false)], ['Redo', () => APP.ws?.undo(true)], ['Tidy up blocks', () => APP.ws?.cleanUp()], ['-'], ['Paint a sprite', () => XT.paint()], ['Screen recorder', () => XT.rec()]]),
-    mk('Learn', [['Samples & games', clk('bex')], ['Game Lab', () => ACCT.gameLab?.()], ['Progress & quizzes', () => ACCT.progressPage?.()], ['Community', clk('bcomm')], ['-'], ['About Electrofly Verse', clk('babout')]]),
+    mk('Learn', [['Electrofly Academy (courses)', () => ACAD.open()], ['-'], ['Samples & games', clk('bex')], ['Game Lab', () => ACCT.gameLab?.()], ['Progress & quizzes', () => ACCT.progressPage?.()], ['Community', clk('bcomm')], ['-'], ['About Electrofly Verse', clk('babout')]]),
     boardBtn,
     mk('Connect', [['USB (serial)', () => { toUpload(); LIVE.connect('usb'); }], ['Bluetooth', () => { toUpload(); LIVE.connect('bt'); }], ['Upload firmware (Verse Runtime)', () => { toUpload(); $('#lvinstall')?.click(); }],
       ['-'], ['Robot Arm (Wi-Fi)', () => XT.arm()], ['Robot control (no coding)', clk('bctrl')], ['Disconnect', clk('lvdis')]])
@@ -22195,6 +22195,335 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .vai-dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#0DA9D1;animation:vaid 1s infinite}.vai-dots i:nth-child(2){animation-delay:.15s}.vai-dots i:nth-child(3){animation-delay:.3s}
 @keyframes vaid{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 @media (max-width:700px){.vai-btn{padding:0 10px;font-size:0}.vai-btn span{font-size:1.1rem}#vai{top:58px}}
+` }));
+/* ================= Electrofly Academy — courses, quizzes and projects inside Verse =================
+   + "My cloud projects": every signed-in student has an own workspace in the Electrofly cloud. */
+const ACAD = window.ACAD = (() => {
+  const A = { el: null, view: 'mine', cat: null, course: null, lesson: null, task: null };
+  const tok = () => EFSYNC.get()?.token || '';
+  const api = (action, o = {}) => EFSYNC.post({ action, token: tok(), ...o });
+  const esc = s => ACCT.esc(String(s ?? ''));
+  const ICO = { lesson: '📖', video: '🎬', quiz: '📝', project: '🛠️' };
+  const TYPE = { lesson: 'Reading', video: 'Video', quiz: 'Quiz', project: 'Coding project' };
+  const signedIn = () => !!tok();
+
+  /* ---- tiny markdown ---- */
+  function md(t) {
+    const blocks = String(t || '').split(/```/);
+    return blocks.map((b, i) => {
+      if (i % 2) return `<pre class="ac-pre">${esc(b.replace(/^\w*\n/, ''))}</pre>`;
+      return esc(b).replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '<img src="$2" alt="$1" class="ac-img">')
+        .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+        .replace(/^### (.*)$/gm, '<h4>$1</h4>').replace(/^## (.*)$/gm, '<h3>$1</h3>').replace(/^# (.*)$/gm, '<h2>$1</h2>')
+        .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/^(?:- |\* )(.*)$/gm, '<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`)
+        .replace(/^\d+\. (.*)$/gm, '<li class="n">$1</li>').replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
+    }).join('');
+  }
+  function videoEmbed(u) {
+    if (!u) return '';
+    let m = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+    if (m) return `<div class="ac-video"><iframe src="https://www.youtube-nocookie.com/embed/${m[1]}?rel=0" allowfullscreen allow="accelerometer; encrypted-media; picture-in-picture"></iframe></div>`;
+    m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+    if (m) return `<div class="ac-video"><iframe src="https://drive.google.com/file/d/${m[1]}/preview" allowfullscreen></iframe></div>`;
+    if (/\.(mp4|webm)(\?|$)/i.test(u)) return `<div class="ac-video"><video src="${esc(u)}" controls></video></div>`;
+    return `<p><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">▶ Watch the video</a></p>`;
+  }
+  const cover = (c, big) => c.cover ? `<div class="ac-cov${big ? ' big' : ''}" style="background-image:url('${esc(c.cover)}')"></div>`
+    : `<div class="ac-cov${big ? ' big' : ''} gen" style="--c:${esc(c.color || '#0DA9D1')}"><span>${esc((c.title || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())}</span></div>`;
+
+  /* ---- shell ---- */
+  function shell() {
+    if (A.el) return A.el;
+    A.el = h(`<div id="acad" hidden><div class="ac-top"><button class="hb ac-x" title="Back to Verse">${ic('arrow', 20)}</button>
+      <div class="ac-brand"><b>Electrofly Academy</b><i>Learn · Build · Innovate</i></div>
+      <nav class="ac-tabs"><button data-v="mine">My courses</button><button data-v="all">All courses</button><button data-v="cloud">My projects</button></nav></div>
+      <div class="ac-body"></div></div>`);
+    document.body.append(A.el);
+    A.el.querySelector('.ac-x').onclick = close;
+    A.el.querySelectorAll('.ac-tabs button').forEach(b => b.onclick = () => { A.course = null; A.lesson = null; go(b.dataset.v); });
+    return A.el;
+  }
+  function open(v = 'mine') { shell().hidden = false; document.body.classList.add('ac-open'); $('#home') && ($('#home').hidden = true); go(v); }
+  function close() { if (A.el) A.el.hidden = true; document.body.classList.remove('ac-open'); }
+  const body = () => A.el.querySelector('.ac-body');
+  function tabs(v) { A.el.querySelectorAll('.ac-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+  const loading = (t = 'Loading…') => body().innerHTML = `<div class="ac-load"><span class="vai-dots"><i></i><i></i><i></i></span>${t}</div>`;
+  function needSign(what) {
+    body().innerHTML = `<div class="ac-empty"><div class="ac-big">🎓</div><h3>Sign in to ${what}</h3><p>Use the same email as on electroflytechstudio.in – your courses, scores and projects are saved to your account on every device.</p>
+      <button class="btn up ac-sign">Sign in with email</button></div>`;
+    body().querySelector('.ac-sign').onclick = () => { close(); ACCT.authScreen?.('login'); };
+  }
+
+  async function go(v) {
+    A.view = v; tabs(v);
+    if (v === 'cloud') return cloudView();
+    loading();
+    let j; try { j = await api('acadCatalog'); } catch (e) { j = { ok: false, error: 'No internet connection.' }; }
+    if (!j.ok) return body().innerHTML = `<div class="ac-empty"><h3>Could not load courses</h3><p>${esc(j.error || '')}</p></div>`;
+    A.cat = j.courses || [];
+    const list = v === 'mine' ? A.cat.filter(c => c.enrolled) : A.cat;
+    if (v === 'mine' && !signedIn()) return needSign('see your courses');
+    if (!list.length) {
+      body().innerHTML = v === 'mine' ? `<div class="ac-empty"><div class="ac-big">📚</div><h3>No courses yet</h3><p>Pick a course to start learning.</p><button class="btn up">Browse all courses</button></div>`
+        : `<div class="ac-empty"><div class="ac-big">🚀</div><h3>Courses are coming soon</h3><p>Electrofly is preparing new courses. Check back soon!</p></div>`;
+      body().querySelector('button')?.addEventListener('click', () => go('all'));
+      return;
+    }
+    const xp = A.cat.reduce((s, c) => s + (c.enrolled ? Math.round(c.xp * c.pct / 100) : 0), 0);
+    body().innerHTML = (v === 'mine' ? `<div class="ac-hello"><div><h2>Welcome back${ACCT.user?.name ? ', ' + esc(ACCT.user.name.split(' ')[0]) : ''}! 👋</h2><p>${list.filter(c => c.pct < 100).length} course${list.filter(c => c.pct < 100).length === 1 ? '' : 's'} in progress · about ${xp} XP earned in courses</p></div></div>` : `<h2 class="ac-h">All courses</h2>`) +
+      `<div class="ac-grid">${list.map(c => `<button class="ac-card" data-id="${esc(c.id)}">${cover(c)}<div class="ac-cb"><b>${esc(c.title)}</b>
+        <span class="ac-meta">${[c.level, c.age && 'Age ' + c.age, c.lessons + ' lessons'].filter(Boolean).map(esc).join(' · ')}</span>
+        ${c.enrolled ? `<div class="ac-bar"><i style="width:${c.pct}%"></i></div><span class="ac-meta">${c.pct === 100 ? '🏆 Completed' : c.pct + '% done'}</span>` : `<span class="ac-pill">${c.hasCode ? '🔑 Class code' : 'Free'} · ${c.xp} XP</span>`}</div></button>`).join('')}</div>`;
+    body().querySelectorAll('.ac-card').forEach(b => b.onclick = () => courseView(b.dataset.id));
+  }
+
+  /* ---- course page ---- */
+  async function courseView(id, keepLesson) {
+    loading();
+    let j; try { j = await api('acadCourse', { id }); } catch (e) { j = { ok: false, error: 'No internet connection.' }; }
+    if (!j.ok) return body().innerHTML = `<div class="ac-empty"><h3>${esc(j.error || 'Could not open the course')}</h3></div>`;
+    const c = A.course = j.course;
+    if (keepLesson && c.enrolled) return lessonView(keepLesson);
+    const done = c.items.filter(i => i.status === 'done').length, pct = c.items.length ? Math.round(done / c.items.length * 100) : 0;
+    const next = c.items.find(i => i.status !== 'done') || c.items[0];
+    body().innerHTML = `<button class="lnk ac-back">← ${A.view === 'mine' ? 'My courses' : 'All courses'}</button>
+      <div class="ac-hero">${cover(c, true)}<div class="ac-hi"><h2>${esc(c.title)}</h2><p class="ac-meta">${[c.level, c.age && 'Age ' + c.age, c.lessons + ' lessons', c.minutes && '~' + Math.round(c.minutes / 6) / 10 + ' h', c.xp + ' XP'].filter(Boolean).map(esc).join(' · ')}</p>
+      <div class="ac-desc">${md(c.desc)}</div>${c.kit ? `<p class="ac-meta">🧰 Kit: ${esc(c.kit)}</p>` : ''}
+      <div class="ac-act">${!c.enrolled ? (c.hasCode ? `<input class="inp ac-code" placeholder="Class code" maxlength="30">` : '') + `<button class="btn up ac-join">${signedIn() ? 'Join course – free' : 'Sign in to join'}</button>`
+        : `<div class="ac-bar big"><i style="width:${pct}%"></i></div><span class="ac-meta">${pct}% complete</span>${next ? `<button class="btn up ac-cont">${done ? 'Continue' : 'Start'}: ${esc(next.title)}</button>` : ''}${c.completed ? `<button class="btn ac-cert">🏆 Certificate</button>` : ''}`}</div></div></div>
+      ${c.outcomes ? `<div class="ac-box"><h3>What you will learn</h3>${md(c.outcomes)}</div>` : ''}
+      <div class="ac-box"><h3>Lessons</h3><div class="ac-list">${c.items.map((it, n) => `<button class="ac-li ${it.status}" data-l="${esc(it.id)}" ${c.enrolled ? '' : 'disabled'}>
+        <span class="ac-n">${it.status === 'done' ? '✓' : n + 1}</span><span class="ac-lt"><b>${ICO[it.type] || '📖'} ${esc(it.title)}</b><i>${TYPE[it.type] || 'Lesson'}${it.minutes ? ' · ' + it.minutes + ' min' : ''} · ${it.xp} XP${it.status === 'submitted' ? ' · waiting for review' : it.status === 'redo' ? ' · please improve and resubmit' : it.score != null && it.type === 'quiz' ? ' · best ' + it.score + '%' : ''}</i></span></button>`).join('')}</div></div>`;
+    body().querySelector('.ac-back').onclick = () => go(A.view);
+    body().querySelectorAll('.ac-li').forEach(b => b.onclick = () => lessonView(b.dataset.l));
+    const join = body().querySelector('.ac-join');
+    if (join) join.onclick = async () => {
+      if (!signedIn()) { close(); return ACCT.authScreen?.('login'); }
+      join.disabled = true; join.textContent = 'Joining…';
+      const r = await api('acadEnroll', { id: c.id, code: body().querySelector('.ac-code')?.value || '' }).catch(() => ({ ok: false, error: 'No internet connection.' }));
+      if (!r.ok) { join.disabled = false; join.textContent = 'Join course – free'; return toast(r.error || 'Could not join'); }
+      toast('Welcome to ' + c.title + '!'); courseView(c.id);
+    };
+    body().querySelector('.ac-cont')?.addEventListener('click', () => lessonView(next.id));
+    body().querySelector('.ac-cert')?.addEventListener('click', () => certificate(c));
+  }
+
+  /* ---- lesson page ---- */
+  function lessonView(lid) {
+    const c = A.course, i = c.items.findIndex(x => x.id === lid), it = c.items[i]; if (!it) return;
+    const L = it.content || {}; A.lesson = it;
+    const prev = c.items[i - 1], next = c.items[i + 1];
+    body().innerHTML = `<div class="ac-lw"><aside class="ac-side"><button class="lnk ac-back">← ${esc(c.title)}</button>
+      ${c.items.map((x, n) => `<button class="ac-si ${x.status} ${x.id === lid ? 'on' : ''}" data-l="${esc(x.id)}"><span>${x.status === 'done' ? '✓' : n + 1}</span>${esc(x.title)}</button>`).join('')}</aside>
+      <div class="ac-main"><p class="ac-meta">${ICO[it.type]} ${TYPE[it.type]} · Lesson ${i + 1} of ${c.items.length} · ${it.xp} XP</p><h2>${esc(it.title)}</h2>
+      ${videoEmbed(L.video)}${L.image ? `<img class="ac-img" src="${esc(L.image)}" alt="">` : ''}<div class="ac-text">${md(L.body)}</div>
+      <div class="ac-do"></div>
+      <div class="ac-nav">${prev ? `<button class="btn ac-prev">← ${esc(prev.title)}</button>` : '<span></span>'}${next ? `<button class="btn ac-next">${esc(next.title)} →</button>` : ''}</div></div></div>`;
+    body().querySelector('.ac-back').onclick = () => courseView(c.id);
+    body().querySelectorAll('.ac-si').forEach(b => b.onclick = () => lessonView(b.dataset.l));
+    body().querySelector('.ac-prev')?.addEventListener('click', () => lessonView(prev.id));
+    body().querySelector('.ac-next')?.addEventListener('click', () => lessonView(next.id));
+    body().querySelector('.ac-main').scrollTop = 0;
+    const box = body().querySelector('.ac-do');
+    if (it.type === 'quiz') quizBox(box, it, L);
+    else if (it.type === 'project') projectBox(box, it, L);
+    else doneBox(box, it);
+  }
+  async function award(r, it) {
+    if (r.xpGained) { let shown = false; try { if (ACCT.xp) { ACCT.xp(r.xpGained, 'Academy: ' + it.title); shown = true; } } catch (e) { } if (!shown) toast(`+${r.xpGained} XP`); }
+    if (r.courseDone) { toast('🏆 Course completed!'); }
+  }
+  function doneBox(box, it) {
+    if (it.status === 'done') { box.innerHTML = `<div class="ac-ok">✓ Completed</div>`; return; }
+    box.innerHTML = `<button class="btn up ac-done">✓ Mark as complete (+${it.xp} XP)</button>`;
+    box.querySelector('.ac-done').onclick = async e => {
+      e.target.disabled = true;
+      const r = await api('acadDone', { course: A.course.id, lesson: it.id }).catch(() => ({ ok: false, error: 'No internet connection.' }));
+      if (!r.ok) { e.target.disabled = false; return toast(r.error); }
+      it.status = 'done'; award(r, it); const nx = A.course.items[A.course.items.indexOf(it) + 1];
+      if (r.courseDone) return courseView(A.course.id); nx ? lessonView(nx.id) : courseView(A.course.id);
+    };
+  }
+  function quizBox(box, it, L) {
+    const qs = L.questions || [];
+    box.innerHTML = `<form class="ac-quiz">${it.score != null ? `<p class="ac-meta">Your best score: <b>${it.score}%</b> · pass mark ${L.passPct}%</p>` : `<p class="ac-meta">${qs.length} questions · pass mark ${L.passPct}%</p>`}
+      ${qs.map((q, n) => `<div class="ac-q" data-n="${n}"><b>${n + 1}. ${md(q.q)}</b>${q.image ? `<img class="ac-img" src="${esc(q.image)}" alt="">` : ''}${q.multi ? '<i class="ac-meta">Choose all that are correct</i>' : ''}
+        ${q.options.map((o, k) => `<label class="ac-opt"><input type="${q.multi ? 'checkbox' : 'radio'}" name="q${n}" value="${k}"><span>${esc(o)}</span></label>`).join('')}<div class="ac-ex"></div></div>`).join('')}
+      <button class="btn up ac-sub" type="submit">Submit answers</button><div class="ac-res"></div></form>`;
+    const f = box.querySelector('form');
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const answers = qs.map((q, n) => [...f.querySelectorAll(`[name=q${n}]:checked`)].map(x => +x.value));
+      if (answers.some(a => !a.length) && !await modal('Some questions are empty', 'Submit anyway?', [['Go back', false], ['Submit', true, 'pri']])) return;
+      const b = f.querySelector('.ac-sub'); b.disabled = true; b.textContent = 'Checking…';
+      const r = await api('acadQuiz', { course: A.course.id, lesson: it.id, answers }).catch(() => ({ ok: false, error: 'No internet connection.' }));
+      b.disabled = false; b.textContent = 'Try again';
+      if (!r.ok) return toast(r.error);
+      (r.review || []).forEach((rv, n) => {
+        const q = f.querySelector(`.ac-q[data-n="${n}"]`); q.classList.toggle('right', rv.ok); q.classList.toggle('wrong', !rv.ok);
+        q.querySelectorAll('.ac-opt').forEach((o, k) => o.classList.toggle('ans', rv.answer.includes(k)));
+        q.querySelector('.ac-ex').innerHTML = (rv.ok ? '✓ Correct' : '✗ Not quite') + (rv.explain ? ' – ' + md(rv.explain) : '');
+      });
+      f.querySelector('.ac-res').innerHTML = `<div class="${r.pass ? 'ac-ok' : 'ac-warn'}">${r.pass ? '🎉' : '💪'} You scored <b>${r.pct}%</b> (${r.right}/${r.total}). ${r.pass ? 'Well done!' : 'You need ' + L.passPct + '% – read the lesson again and retry.'}</div>`;
+      if (r.pass) { it.status = 'done'; it.score = Math.max(it.score || 0, r.pct); award(r, it); const si = body().querySelector(`.ac-si[data-l="${it.id}"]`); if (si) { si.classList.add('done'); si.querySelector('span').textContent = '✓'; } }
+      f.querySelector('.ac-res').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+  }
+  function projectBox(box, it, L) {
+    const st = { submitted: '⏳ Submitted – your teacher will review it.', done: '✓ Completed', redo: '✏️ Please improve your project and submit again.' }[it.status] || '';
+    box.innerHTML = `<div class="ac-task"><h3>🛠️ Your task</h3>${md(L.task || 'Build the project described above in Verse, then submit it.')}
+      ${st ? `<div class="${it.status === 'done' ? 'ac-ok' : it.status === 'redo' ? 'ac-warn' : 'ac-info'}">${st}${it.marks ? ' · Marks: <b>' + esc(it.marks) + '</b>' : ''}${it.feedback ? '<br>Teacher: ' + esc(it.feedback) : ''}</div>` : ''}
+      <div class="ac-act"><button class="btn up ac-start">${ic('play', 15)}${L.hasStarter ? 'Open starter project' : 'Start in Verse'}</button>
+      <button class="btn ac-send">${ic('upload', 15)}Submit my current project</button></div></div>`;
+    box.querySelector('.ac-start').onclick = () => startTask(it, L);
+    box.querySelector('.ac-send').onclick = () => submitTask(it);
+  }
+  async function startTask(it, L) {
+    const c = A.course;
+    const has = APP.P && ((APP.P.sprites || []).some(s => s.blocks?.blocks?.blocks?.length) || APP.P.upload?.blocks?.blocks?.length || APP.P.python || APP.P.cpp);
+    if (has) {
+      const ch = await modal('Open the task', 'This replaces the project that is open now. Save your current project to your cloud first?', [['Cancel', null], ['Don\u2019t save', 'open'], ['Save & open', 'save', 'pri']]);
+      if (!ch) return; if (ch === 'save') await cloudSave(true);
+    }
+    let proj = null;
+    if (L.hasStarter) { toast('Opening the starter project…'); const r = await api('acadStarter', { course: c.id, lesson: it.id }).catch(() => ({})); proj = r.project; }
+    if (!proj) { proj = newProject(L.env === 'upload' ? 'upload' : L.env === 'python' ? 'python' : L.env === 'cpp' ? 'cpp' : 'stage'); }
+    proj.name = it.title.slice(0, 60); delete proj.cloudId;
+    loadProject(proj); try { XT.syncHeader?.(); } catch (e) { }
+    A.task = { course: c.id, courseTitle: c.title, lesson: it.id, title: it.title };
+    store.set('acadTask', A.task); close(); banner();
+  }
+  async function submitTask(it) {
+    const t = it ? { course: A.course.id, lesson: it.id, title: it.title } : A.task;
+    if (!t) return;
+    const note = await new Promise(res => { const b = h(`<div><p>Your <b>current Verse project</b> (${esc(APP.P.name || 'My Project')}) will be sent for <b>${esc(t.title)}</b>.</p><textarea class="inp" rows="3" style="width:100%" placeholder="Note for your teacher (optional)"></textarea></div>`);
+      modal('Submit project', b, [['Cancel', null], ['Submit', 'ok', 'pri']]).then(v => res(v ? b.querySelector('textarea').value : null)); });
+    if (note === null) return;
+    syncWs();
+    const r = await api('acadSubmit', { course: t.course, lesson: t.lesson, project: withCostumes(APP.P), note }).catch(() => ({ ok: false, error: 'No internet connection.' }));
+    if (!r.ok) return toast(r.error || 'Could not submit');
+    toast(r.status === 'done' ? '✓ Project accepted!' : '✓ Submitted for review'); award(r, { title: t.title });
+    if (it) { it.status = r.status; lessonView(it.id); }
+  }
+  function banner() {
+    $('#acbanner')?.remove(); const t = A.task || store.get('acadTask'); if (!t) return; A.task = t;
+    const b = h(`<div id="acbanner"><span>🎓 <b>${esc(t.title)}</b> <i>${esc(t.courseTitle || '')}</i></span><button class="ac-bl">Lesson</button><button class="ac-bs">Submit</button><button class="ac-bx" title="Hide">×</button></div>`);
+    document.body.append(b);
+    b.querySelector('.ac-bl').onclick = async () => { open('mine'); await courseView(t.course, t.lesson); };
+    b.querySelector('.ac-bs').onclick = () => submitTask(null);
+    b.querySelector('.ac-bx').onclick = () => { b.remove(); store.set('acadTask', null); A.task = null; };
+  }
+
+  /* ---- certificate ---- */
+  function certificate(c) {
+    const name = c.certName || ACCT.user?.name || '', date = (c.completed || '').split(' ')[0];
+    const w = window.open('', '_blank'); if (!w) return toast('Allow pop-ups to see the certificate');
+    w.document.write(`<!doctype html><title>Certificate – ${esc(c.title)}</title><style>@page{size:A4 landscape;margin:0}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef3f9}
+      .c{width:297mm;height:210mm;box-sizing:border-box;padding:16mm;background:#fff;margin:auto;position:relative}.f{border:3px solid #0B2A55;outline:6px solid #0DA9D1;outline-offset:-14px;height:100%;box-sizing:border-box;padding:16mm;text-align:center;display:flex;flex-direction:column;justify-content:center}
+      h1{font-size:44px;letter-spacing:4px;color:#0B2A55;margin:0}h2{color:#0DA9D1;letter-spacing:6px;font-size:16px;margin:6px 0 24px}.n{font-size:40px;font-weight:800;color:#0B2A55;border-bottom:2px solid #0DA9D1;display:inline-block;padding:0 30px 6px;margin:14px auto}
+      p{font-size:17px;color:#334}.t{font-size:26px;font-weight:700;color:#1F5E99}.ft{display:flex;justify-content:space-between;margin-top:34px;font-size:13px;color:#556}.b{font-weight:800;color:#0B2A55;font-size:18px}
+      @media print{body{background:#fff}button{display:none}}button{position:fixed;top:12px;right:12px;padding:10px 18px;border:0;border-radius:8px;background:#0DA9D1;color:#fff;font-weight:700;cursor:pointer}</style>
+      <button onclick="print()">Print / Save PDF</button><div class="c"><div class="f"><div class="b">ELECTROFLY TECH STUDIO · ELECTROFLY ACADEMY</div><h1>CERTIFICATE</h1><h2>OF COMPLETION</h2>
+      <p>This is to certify that</p><div class="n">${esc(name)}</div><p>has successfully completed the course</p><div class="t">${esc(c.title)}</div>
+      <div class="ft"><span>Date: ${esc(date)}</span><span>Certificate ID: ${esc(c.cert)}</span><span>electroflytechstudio.in</span></div></div></div>`);
+    w.document.close();
+  }
+
+  /* ---- my cloud projects (own workspace) ---- */
+  async function cloudView() {
+    tabs('cloud');
+    if (!signedIn()) return needSign('use your cloud projects');
+    loading('Opening your cloud…');
+    const j = await api('cloudList').catch(() => ({ ok: false, error: 'No internet connection.' }));
+    if (!j.ok) return body().innerHTML = `<div class="ac-empty"><h3>${esc(j.error)}</h3></div>`;
+    const fmt = t => { const d = new Date(t); return d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
+    body().innerHTML = `<div class="ac-hello"><div><h2>My cloud projects ☁️</h2><p>Your own Verse workspace – open your projects on any computer or phone after signing in.</p></div>
+      <button class="btn up ac-savecur">${ic('save', 15)}Save current project</button></div>
+      ${j.projects.length ? `<div class="ac-plist">${j.projects.map(p => `<div class="ac-pi" data-id="${esc(p.id)}"><span class="ac-pic">🧩</span><span class="ac-pt"><b>${esc(p.name)}</b><i>Saved ${fmt(p.updated)} · ${Math.max(1, Math.round(p.size / 1024))} KB</i></span>
+        <button class="btn" data-a="open">Open</button><button class="btn" data-a="del" title="Delete">${ic('trash', 15)}</button></div>`).join('')}</div>`
+        : `<div class="ac-empty"><div class="ac-big">☁️</div><h3>No cloud projects yet</h3><p>Click “Save current project” or use File → Save to my cloud.</p></div>`}`;
+    body().querySelector('.ac-savecur').onclick = async () => { await cloudSave(); cloudView(); };
+    body().querySelectorAll('.ac-pi').forEach(row => row.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      const id = row.dataset.id;
+      if (b.dataset.a === 'del') { if (!await modal('Delete project', `Delete “${esc(row.querySelector('b').textContent)}” from your cloud?`, [['Cancel', false], ['Delete', true, 'pri']])) return;
+        const r = await api('cloudDelete', { id }); if (!r.ok) return toast(r.error); toast('Deleted'); return cloudView(); }
+      toast('Opening…'); const r = await api('cloudLoad', { id }).catch(() => ({ ok: false, error: 'No internet connection.' }));
+      if (!r.ok || !r.project) return toast(r.error || 'Could not open');
+      r.project.cloudId = r.id; loadProject(r.project); try { XT.syncHeader?.(); } catch (e) { } close(); toast('Opened ' + r.name);
+    }));
+  }
+  async function cloudSave(quiet) {
+    if (!signedIn()) { if (!quiet) { toast('Sign in to save to your cloud'); ACCT.authScreen?.('login'); } return false; }
+    syncWs();
+    const P = withCostumes(APP.P);
+    const r = await api('cloudSave', { id: APP.P.cloudId || '', name: APP.P.name || 'My Project', project: P }).catch(() => ({ ok: false, error: 'No internet connection.' }));
+    if (!r.ok) { toast(r.error || 'Could not save'); return false; }
+    APP.P.cloudId = r.id; store.set('project', APP.P); if (!quiet) toast('☁️ Saved to your cloud'); return true;
+  }
+
+  function init() {
+    // launcher banner
+    const lx = document.querySelector('#home .lx, #home .lxs, #home section');
+    const card = h(`<button class="ac-launch"><span class="ac-lic">🎓</span><span><b>Electrofly Academy</b><i>Courses, quizzes & coding projects – learn step by step and earn certificates</i></span><span class="ac-lgo">Open →</span></button>`);
+    card.onclick = () => open(signedIn() ? 'mine' : 'all');
+    if (lx) lx.parentNode.insertBefore(card, lx); else $('#home')?.prepend(card);
+    if (store.get('acadTask')) setTimeout(banner, 800);
+    // auto-save to cloud every 2 minutes when a cloud project is open
+    setInterval(() => { if (signedIn() && APP.P?.cloudId && document.visibilityState === 'visible' && !$('#home')?.offsetParent) cloudSave(true).catch(() => { }); }, 120000);
+  }
+  return { open, close, init, cloudSave, cloudView: () => open('cloud'), submitTask, banner };
+})();
+window.addEventListener('load', () => setTimeout(() => { try { ACAD.init(); } catch (e) { console.warn('ACAD', e); } }, 400));
+document.head.append(Object.assign(document.createElement('style'), { textContent: `
+#acad{position:fixed;inset:0;z-index:70;background:#f4f7fb;display:flex;flex-direction:column;font-family:inherit}#acad[hidden]{display:none}
+.ac-top{display:flex;align-items:center;gap:14px;padding:10px 16px;background:linear-gradient(135deg,#0B2A55,#1F5E99);color:#fff;flex-wrap:wrap}
+.ac-top .hb{color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:10px;padding:8px;cursor:pointer;transform:scaleX(-1)}
+.ac-brand{display:flex;flex-direction:column;line-height:1.1;margin-right:auto}.ac-brand b{font-size:1.15rem}.ac-brand i{font-style:normal;font-size:.75rem;opacity:.75}
+.ac-tabs{display:flex;gap:6px;background:rgba(255,255,255,.1);padding:4px;border-radius:12px}.ac-tabs button{border:0;background:transparent;color:#d9ecff;font:700 .88rem inherit;font-family:inherit;padding:7px 14px;border-radius:9px;cursor:pointer}
+.ac-tabs button.on{background:#fff;color:#0B2A55}
+.ac-body{flex:1;overflow:auto;padding:22px clamp(14px,3vw,40px)}
+.ac-load{display:flex;gap:10px;align-items:center;justify-content:center;padding:60px;color:#5b6b80}
+.ac-empty{max-width:440px;margin:50px auto;text-align:center;color:#33445c}.ac-big{font-size:54px}.ac-empty p{color:#5b6b80}
+.ac-hello{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}.ac-hello h2,.ac-h{margin:0 0 4px;color:#0B2A55}.ac-hello p{margin:0;color:#5b6b80}
+.ac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.ac-card{display:flex;flex-direction:column;text-align:left;border:1px solid #dde6f1;border-radius:16px;background:#fff;overflow:hidden;cursor:pointer;padding:0;font:inherit;transition:.15s}.ac-card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(11,42,85,.14)}
+.ac-cov{height:130px;background:#dbe8f6 center/cover}.ac-cov.big{height:170px;width:280px;border-radius:14px;flex:none}
+.ac-cov.gen{background:linear-gradient(135deg,var(--c),#0B2A55);display:grid;place-items:center}.ac-cov.gen span{font-size:44px;font-weight:900;color:rgba(255,255,255,.9);letter-spacing:2px}
+.ac-cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}.ac-cb b{color:#0B2A55;font-size:1rem}
+.ac-meta{color:#5b6b80;font-size:.82rem}.ac-pill{align-self:flex-start;background:#e6f6fb;color:#0B6F8F;font-weight:700;font-size:.78rem;padding:3px 10px;border-radius:12px}
+.ac-bar{height:7px;border-radius:5px;background:#e3eaf3;overflow:hidden}.ac-bar i{display:block;height:100%;background:linear-gradient(90deg,#0DA9D1,#12B886)}.ac-bar.big{height:10px;width:100%;max-width:340px}
+.lnk.ac-back{border:0;background:none;color:#1F5E99;font-weight:700;cursor:pointer;padding:0;margin-bottom:12px;font:700 .9rem inherit;font-family:inherit}
+.ac-hero{display:flex;gap:22px;flex-wrap:wrap;background:#fff;border:1px solid #dde6f1;border-radius:18px;padding:18px;margin-bottom:16px}.ac-hi{flex:1;min-width:260px}.ac-hi h2{margin:0 0 4px;color:#0B2A55}
+.ac-desc{color:#33445c;margin:10px 0}.ac-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.ac-code{max-width:170px;text-transform:uppercase}
+.ac-box{background:#fff;border:1px solid #dde6f1;border-radius:16px;padding:16px 18px;margin-bottom:16px}.ac-box h3{margin:0 0 10px;color:#0B2A55}
+.ac-list{display:flex;flex-direction:column;gap:6px}
+.ac-li{display:flex;align-items:center;gap:12px;border:1px solid #e3eaf3;border-radius:12px;background:#fbfdff;padding:10px 12px;text-align:left;cursor:pointer;font:inherit}.ac-li:disabled{cursor:default;opacity:.75}.ac-li:not(:disabled):hover{border-color:#0DA9D1}
+.ac-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#e3eaf3;color:#33445c;font-weight:800;flex:none}.ac-li.done .ac-n,.ac-si.done span{background:#12B886;color:#fff}
+.ac-li.submitted .ac-n{background:#F5B400;color:#fff}.ac-li.redo .ac-n{background:#EF5D7A;color:#fff}
+.ac-lt{display:flex;flex-direction:column}.ac-lt b{color:#16243a}.ac-lt i{font-style:normal;color:#5b6b80;font-size:.8rem}
+.ac-lw{display:flex;gap:18px;align-items:flex-start;max-width:1250px;margin:0 auto}
+.ac-side{width:260px;flex:none;position:sticky;top:0;display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #dde6f1;border-radius:16px;padding:12px;max-height:calc(100vh - 120px);overflow:auto}
+.ac-si{display:flex;gap:8px;align-items:center;border:0;background:none;text-align:left;padding:7px 8px;border-radius:9px;cursor:pointer;font:600 .85rem inherit;font-family:inherit;color:#33445c}.ac-si span{width:22px;height:22px;border-radius:50%;background:#e3eaf3;display:grid;place-items:center;font-size:.72rem;flex:none}
+.ac-si.on{background:#e6f6fb;color:#0B2A55}.ac-si:hover{background:#f0f5fa}
+.ac-main{flex:1;min-width:0;background:#fff;border:1px solid #dde6f1;border-radius:18px;padding:22px clamp(16px,3vw,34px)}.ac-main h2{margin:4px 0 14px;color:#0B2A55}
+.ac-text{color:#22324a;line-height:1.65;font-size:1rem}.ac-text h2,.ac-text h3,.ac-text h4{color:#0B2A55;margin:18px 0 6px}.ac-text code,.ac-q code{background:#eef3fa;padding:1px 5px;border-radius:5px}
+.ac-pre{background:#0b1b33;color:#d8e6ff;padding:12px 14px;border-radius:10px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre}
+.ac-img{max-width:100%;border-radius:12px;margin:8px 0;display:block}
+.ac-video{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000;margin:0 0 14px}.ac-video iframe,.ac-video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ac-do{margin:20px 0 10px}.ac-nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;border-top:1px solid #e3eaf3;padding-top:14px;flex-wrap:wrap}
+.ac-ok,.ac-warn,.ac-info{padding:10px 14px;border-radius:10px;font-weight:600;margin:8px 0}.ac-ok{background:#e3f8ef;color:#0b6b4a}.ac-warn{background:#fff3dc;color:#8a5a00}.ac-info{background:#e6f1fd;color:#1F5E99}
+.ac-q{border:1px solid #e3eaf3;border-radius:14px;padding:14px;margin-bottom:12px}.ac-q>b{display:block;margin-bottom:8px;color:#16243a}
+.ac-opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}.ac-opt:hover{background:#f3f8fd}.ac-opt input{margin-top:3px}
+.ac-q.right{border-color:#12B886;background:#f4fcf8}.ac-q.wrong{border-color:#EF5D7A;background:#fff7f8}.ac-opt.ans{border-color:#12B886;background:#e3f8ef}.ac-ex{font-size:.88rem;color:#33445c;margin-top:6px}
+.ac-task{border:2px dashed #0DA9D1;border-radius:16px;padding:16px;background:#f5fcfe}.ac-task h3{margin:0 0 8px;color:#0B2A55}
+.ac-plist{display:flex;flex-direction:column;gap:8px}.ac-pi{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #dde6f1;border-radius:14px;padding:10px 14px}
+.ac-pic{font-size:24px}.ac-pt{flex:1;display:flex;flex-direction:column}.ac-pt b{color:#0B2A55}.ac-pt i{font-style:normal;color:#5b6b80;font-size:.8rem}
+.ac-launch{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:14px 18px;border:0;border-radius:16px;cursor:pointer;text-align:left;font:inherit;color:#fff;background:linear-gradient(120deg,#0B2A55,#1F5E99 60%,#0DA9D1);box-shadow:0 8px 24px rgba(11,42,85,.25)}
+.ac-launch b{display:block;font-size:1.1rem}.ac-launch i{font-style:normal;opacity:.85;font-size:.88rem}.ac-lic{font-size:34px}.ac-lgo{margin-left:auto;font-weight:800;background:rgba(255,255,255,.18);padding:8px 14px;border-radius:10px;white-space:nowrap}
+#acbanner{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:65;display:flex;align-items:center;gap:8px;background:#0B2A55;color:#fff;border-radius:14px;padding:8px 10px 8px 14px;box-shadow:0 8px 24px rgba(5,26,55,.35);font-size:.9rem;max-width:calc(100vw - 20px)}
+#acbanner i{font-style:normal;opacity:.7;margin-left:4px}#acbanner button{border:0;border-radius:9px;padding:6px 12px;font:700 .82rem inherit;font-family:inherit;cursor:pointer;background:rgba(255,255,255,.15);color:#fff}#acbanner .ac-bs{background:#0DA9D1}
+@media (max-width:800px){.ac-side{display:none}.ac-cov.big{width:100%}.ac-tabs button{padding:6px 9px;font-size:.8rem}}
 ` }));
 
 window.addEventListener('load', boot);
