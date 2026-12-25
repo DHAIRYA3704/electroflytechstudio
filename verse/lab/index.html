@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Lab – Electrofly Verse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly workbench coach — Electrofly's "Learn. Build. Innovate." in one place
+   IDEA: a maker's workbench + parts bin: every board, sensor and robot laid out, picked up and built
+   PICTURE: live 3D board / rover on the bench, a 2D arena simulator, wiring tables
+   COLOUR and TYPE: Electrofly navy + cyan on white, saffron for progress; Archivo wide for titles
+   LAYOUT: sticky nav, hash views (home, learn, parts, robots, build, sim, tools), cards in fluid grids */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#061229);--panel:light-dark(#f2f8fc,#0c1d42);--panel2:light-dark(#e3f3fb,#11285a);
+--ink:light-dark(#0b1d45,#e8f1ff);--mut:light-dark(#4e5f80,#9fb2d4);--line:light-dark(#d4e3ef,#1d3768);
+--navy:#0b2559;--cy:#00a6e0;--cy2:light-dark(#d9f3fc,#0d3a5c);--sf:#ff8a1f;--ok:#14a05a;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:118%;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,58px);font-weight:900}h2{font-size:clamp(26px,3.6vw,38px);font-weight:850}h3{font-size:19px;font-weight:800}
+a{color:var(--cy)}p{margin:0 0 .8em}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);max-width:1320px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);flex:none}
+.logo b{font-stretch:125%;font-weight:900;font-size:19px;letter-spacing:-.01em}.logo b span{color:var(--cy)}
+.logo small{display:block;font-size:10.5px;color:var(--mut);font-weight:600;margin-top:-3px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--mut);font-weight:700;font-size:15px}
+.tabs a.on{background:var(--navy);color:#fff}
+.search{position:relative;flex:0 1 240px}
+input,select,button,textarea{font:inherit;font-size:16px;color:inherit}
+input,select{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.btn{min-height:44px;padding:9px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:750;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--navy);border-color:var(--navy);color:#fff}.btn.c{background:var(--cy);border-color:var(--cy);color:#fff}
+.btn.on{background:var(--cy2);border-color:var(--cy)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.view{display:none}.view.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,40px);align-items:center}
+.hero h1 em{font-style:normal;color:var(--cy)}
+.lead{font-size:18px;color:var(--mut);max-width:56ch}
+.stage{position:relative;height:clamp(300px,42vw,470px);border-radius:28px;background:radial-gradient(circle at 70% 30%,var(--cy2),var(--panel) 60%);overflow:hidden;border:1px solid var(--line);touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.stage .hint{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mut);background:var(--bg);padding:4px 10px;border-radius:99px}
+.stage .ring{position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:26px solid color-mix(in srgb,var(--cy) 18%,transparent);pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--navy);border-radius:22px;overflow:hidden;color:#fff}
+.stats div{padding:18px 20px}.stats b{display:block;font-size:clamp(26px,3.4vw,38px);font-stretch:125%;font-weight:900;color:#5fd3ff}.stats span{font-size:14px;opacity:.85}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:6px;color:var(--ink);transition:transform .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--cy)}
+.card .ic{width:46px;height:46px;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none}
+.card .ic svg{width:26px;height:26px}
+.card p{font-size:14px;color:var(--mut);margin:0}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--cy2);color:var(--ink);white-space:nowrap}
+.chip.s{background:color-mix(in srgb,var(--sf) 22%,transparent)}.chip.g{background:color-mix(in srgb,var(--ok) 20%,transparent)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.filters button{flex:none}
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.list{display:flex;flex-direction:column;gap:4px;max-height:78vh;overflow:auto;position:sticky;top:76px}
+.list button{display:flex;gap:10px;align-items:center;text-align:start;border:0;background:none;padding:9px 10px;border-radius:12px;cursor:pointer;min-height:44px;color:var(--ink)}
+.list button.on{background:var(--cy2)}.list button:hover{background:var(--panel)}
+.list .n{width:28px;height:28px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.list .done .n{background:var(--ok);color:#fff}
+.pbar{height:10px;border-radius:9px;background:var(--panel2);overflow:hidden}.pbar i{display:block;height:100%;background:var(--sf);border-radius:9px;transition:width .3s}
+.ltabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin:14px 0;overflow-x:auto}
+.ltabs button{border:0;background:none;padding:10px 14px;font-weight:750;cursor:pointer;border-bottom:3px solid transparent;min-height:44px;color:var(--mut);flex:none}
+.ltabs button.on{border-color:var(--cy);color:var(--ink)}
+pre{background:#0a1834;color:#dbe9ff;border-radius:16px;padding:16px;font:13.5px/1.55 'JetBrains Mono',monospace;margin:0;max-height:520px}
+.codebox{position:relative}.codebox .ov{right:86px!important;background:#0a7fb0!important;border-color:#0a7fb0!important}
+.codebox .btn{position:absolute;top:8px;right:8px;min-height:36px;padding:4px 12px;font-size:14px;background:#1b2f5e;color:#fff;border-color:#2c4682}
+.serial{background:#04101f;color:#7cf0b1;font:13px/1.5 'JetBrains Mono',monospace;border-radius:14px;padding:12px;height:180px;overflow:auto;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:700}
+.pins{display:flex;flex-wrap:wrap;gap:5px}.pin{font:12.5px 'JetBrains Mono',monospace;padding:3px 8px;border-radius:7px;font-weight:600;white-space:nowrap}
+.pw{background:#ffd9d9;color:#8a1010}.gd{background:#2b2b2b;color:#fff}.dg{background:#d7ecff;color:#0b3d78}.an{background:#dbf7e4;color:#0b5a2c}.cm{background:#efe0ff;color:#4c1d8a}.sp{background:#fff0c9;color:#7a5200}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(3,10,30,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:var(--bg);width:min(980px,100%);max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:clamp(16px,3vw,32px)}
+@media(min-width:800px){.sheet{align-items:center}.sheet .box{border-radius:24px}}
+.close{float:right}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:12px 0}
+.kv div{background:var(--panel);border-radius:12px;padding:8px 12px}.kv span{display:block;font-size:12.5px;color:var(--mut)}.kv b{font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.mini3d{height:280px;border-radius:20px;background:var(--panel);overflow:hidden;touch-action:none;position:relative}
+.simwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.arena{aspect-ratio:1;max-height:76vh;width:100%;border-radius:22px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.arena canvas{width:100%;height:100%;display:block}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.read div{background:var(--panel);border-radius:12px;padding:8px 10px}.read span{font-size:12.5px;color:var(--mut);display:block}.read b{font-size:20px;font-variant-numeric:tabular-nums}
+.pad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center}.pad button{height:56px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);font-size:22px;font-weight:900;cursor:pointer;touch-action:none;color:var(--ink)}
+.pad button:active,.pad button.dn{background:var(--cy);color:#fff}
+.calc{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.calc label{font-size:14px;font-weight:700;color:var(--mut)}.calc .res{font-size:clamp(24px,3vw,32px);font-weight:900;font-stretch:120%;color:var(--cy)}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bands{display:flex;gap:6px;align-items:center;height:56px;padding:0 24px;background:#e9d3a8;border-radius:28px;width:fit-content}.bands i{width:14px;height:100%;border-radius:2px}
+.steps{counter-reset:s;padding:0;list-style:none;margin:0}.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.res-list a{display:block;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--ink)}.res-list a:hover{background:var(--panel)}
+.drop{position:absolute;top:50px;left:0;right:0;min-width:280px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none;z-index:30}
+.drop.on{display:block}
+/* logo, thumbs, buy */
+.logo img{height:42px;width:auto;display:block}.lgD{display:none!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lgL{display:none!important}:root:not([data-theme=light]) .lgD{display:block!important}}
+:root[data-theme=dark] .lgL{display:none!important}:root[data-theme=dark] .lgD{display:block!important}
+.thumb{aspect-ratio:10/7;border-radius:14px;background:radial-gradient(circle at 50% 40%,#fff,light-dark(#d9eaf4,#cfe0ee));display:grid;place-items:center;overflow:hidden;margin:-4px -4px 4px}
+.thumb img{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .3s}.thumb img.ok{opacity:1}
+.buy{background:var(--cy);border-color:var(--cy);color:#fff!important;justify-content:center;margin-top:8px}
+.buy.sm{min-height:36px;padding:4px 12px;font-size:14px;margin:0}
+.card[role=button]{cursor:pointer}
+/* circuit simulator */
+.ckwrap{position:relative;overflow-x:auto;overflow-y:hidden;border-radius:22px;background:light-dark(#eef4f8,#0f2349);border:1px solid var(--line);background-image:radial-gradient(light-dark(#c9d8e4,#1e3a6c) 1px,transparent 1px);background-size:16px 16px}
+#ckStage{position:absolute;left:0;top:0;width:780px;height:470px;transform-origin:0 0}
+.ckin{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:12px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.ckr{display:flex;flex-direction:column;gap:4px;min-width:min(100%,240px);flex:1;font-size:14px;font-weight:700;color:var(--mut)}.ckr input{min-height:30px;padding:0}.ckr b{color:var(--ink)}
+.simcta{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:22px;padding:16px 18px;border-radius:18px;background:var(--cy2);border:1px solid var(--cy)}
+footer{background:var(--navy);color:#dfeaff}footer a{color:#7fdcff}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px}
+.note{font-size:13px;color:var(--mut)}
+.badge3{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}
+.badge3 div{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.badge3 i{width:42px;height:42px;border-radius:50%;background:var(--navy);display:grid;place-items:center}
+@media(max-width:900px){.hero,.split,.simwrap,.two{grid-template-columns:minmax(0,1fr)}.list{position:static;max-height:300px}.search{display:none}.foot{grid-template-columns:1fr}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.read{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}.logo small{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+<a class="btn" id="toVerse" href="../" title="Back to Electrofly Verse" style="min-height:40px;padding:6px 12px;flex:none">← Verse</a>
+<a class="logo" href="#home" aria-label="Electrofly Tech Studio — Learn Lab home"><img class="lgL" src="logo-light.webp" alt="Electrofly Tech Studio" width="117" height="42"><img class="lgD" src="logo-dark.webp" alt="Electrofly Tech Studio" width="117" height="42"><small style="display:block;font-weight:800;color:var(--cy);font-size:13px;border-left:2px solid var(--line);padding-left:8px">Learn<br>Lab</small></a>
+<nav class="tabs" id="tabs">
+<a href="#home">Home</a><a href="#learn">Lessons</a><a href="#parts">Parts library</a><a href="#robots">Robots</a><a href="#build">Build a rover</a><a href="#sim">Simulator</a><a href="#tools">Tools</a>
+</nav>
+<div class="search"><input id="q" placeholder="Search boards, sensors…" aria-label="Search everything"><div class="drop res-list" id="drop"></div></div>
+</div></header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home">
+<div class="band"><div class="wrap hero">
+<div>
+<h1>Learn. Build. <em>Innovate.</em></h1>
+<p class="lead">Every board, sensor, motor, display and robot in one place — with 3D models, wiring, ready-to-upload code, a virtual robot to drive and calculators for the bench.</p>
+<div class="row" style="margin:18px 0"><a class="btn p" href="#learn">Start lesson 1</a><a class="btn" href="#build">Build a rover in 3D</a><a class="btn" href="#sim">Open the circuit simulator</a><button class="btn" data-academy>🎓 Courses &amp; certificates</button></div>
+<div class="row" id="heroPick" style="gap:6px"></div>
+</div>
+<div class="stage" id="heroStage"><div class="ring"></div><span class="hint">Drag to turn · pinch or scroll to zoom</span></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap">
+<div class="stats" id="stats"></div>
+<h2 style="margin-top:44px">What's inside</h2>
+<div class="grid" id="homeCats"></div>
+<h2 style="margin-top:44px">Popular builds</h2>
+<div class="grid" id="homeBots"></div>
+</div></div>
+</section>
+
+<!-- LESSONS -->
+<section class="view" id="v-learn"><div class="band"><div class="wrap split">
+<aside>
+<h3>Lessons</h3>
+<div class="row" style="justify-content:space-between;font-size:14px;margin-bottom:6px"><span id="progTxt">0 of 0 done</span><button class="btn" style="min-height:34px;padding:2px 10px;font-size:13px" id="resetProg">Reset</button></div>
+<div class="pbar"><i id="progBar" style="width:0"></i></div>
+<div class="filters" id="lvlF" style="margin-top:10px"></div>
+<div class="list" id="lessonList"></div>
+</aside>
+<article id="lesson"></article>
+</div></div></section>
+
+<!-- PARTS -->
+<section class="view" id="v-parts"><div class="band"><div class="wrap">
+<h2>Parts library</h2>
+<p class="lead" id="partsLead"></p>
+<div class="row" style="margin:10px 0"><input id="pq" placeholder="Filter parts — e.g. I2C, 3.3V, motor" style="max-width:420px"></div>
+<div class="filters" id="catF"></div>
+<div class="grid" id="partsGrid" style="margin-top:10px"></div>
+</div></div></section>
+
+<!-- ROBOTS -->
+<section class="view" id="v-robots"><div class="band"><div class="wrap">
+<h2>Robots you can build</h2>
+<p class="lead">Each build lists the exact parts, how it works and the steps — from a first line follower to a quadcopter.</p>
+<div class="filters" id="botF"></div>
+<div class="grid" id="botsGrid" style="margin-top:10px"></div>
+</div></div></section>
+
+<!-- BUILD -->
+<section class="view" id="v-build"><div class="band"><div class="wrap">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Build a 4WD smart rover</h2>
+<div class="row"><span class="note">Controller</span><button class="btn on" data-bb="uno">Arduino UNO</button><button class="btn" data-bb="esp32">ESP32</button></div></div>
+<div class="simwrap" style="margin-top:16px">
+<div class="stage" id="buildStage" style="height:clamp(320px,50vw,560px)"><span class="hint" id="buildHint">Step 1 of 10</span></div>
+<div>
+<div class="note" id="bStepN"></div><h3 id="bTitle" style="font-size:24px"></h3>
+<div class="pbar" style="margin-bottom:12px"><i id="bBar"></i></div>
+<div id="bBody"></div>
+<div class="row" style="margin-top:14px"><button class="btn" id="bPrev">← Back</button><button class="btn p" id="bNext">Next →</button></div>
+</div></div>
+</div></div></section>
+
+<!-- SIM -->
+<section class="view" id="v-sim"><div class="band"><div class="wrap" id="ckView">
+<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="margin:0">Circuit simulator</h2><p class="note" style="margin:4px 0 0">Real firmware: each lesson's code is compiled for the ATmega328P and runs here at 16 MHz, cycle by cycle.</p></div>
+<label class="note" style="min-width:min(100%,320px)">Lesson<select id="ckPick" aria-label="Choose a lesson to simulate"></select></label></div>
+<h3 id="ckTitle" style="margin:16px 0 2px"></h3><p class="note" id="ckGoal" style="margin:0 0 10px"></p>
+<div class="row" style="margin-bottom:10px"><button class="btn p" id="ckRun">Run</button><button class="btn" id="ckRst">Restart</button><button class="btn" id="ckSnd">Sound off</button><span class="note" id="ckSpd" style="margin-left:auto"></span></div>
+<div class="ckwrap"><div id="ckStage"></div></div>
+<div class="ckin" id="ckIn"></div>
+<div class="ltabs"><button class="on" data-ckt="ckSerBox">Serial monitor</button><button data-ckt="ckCode">Code running</button><button data-ckt="ckWire">Wiring</button></div>
+<div id="ckSerBox"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="note">9600 / 115200 baud, as set in the sketch</span><button class="btn" id="ckClr" style="min-height:34px;padding:2px 10px;font-size:13px">Clear</button></div><div class="serial" id="ckSer" style="height:200px"></div></div>
+<div id="ckCode" style="display:none"></div><div id="ckWire" style="display:none"></div>
+<p class="note" id="ckLoad" style="margin-top:12px">Loading the simulator…</p>
+</div></div></section>
+
+<!-- TOOLS -->
+<section class="view" id="v-tools"><div class="band"><div class="wrap">
+<h2>Bench tools</h2>
+<p class="lead">Calculators you reach for while wiring — results update as you type.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))" id="calcs">
+<div class="calc"><h3>Ohm's law</h3><div class="f3"><div><label for="oV">Volts</label><input id="oV" type="number" value="5"></div><div><label for="oI">Amps</label><input id="oI" type="number" placeholder="?"></div><div><label for="oR">Ohms</label><input id="oR" type="number" value="220"></div></div><p class="note" style="margin:0">Leave one box empty to solve it.</p><div class="res" id="oRes"></div></div>
+<div class="calc"><h3>LED resistor</h3><div class="f3"><div><label for="lS">Supply V</label><input id="lS" type="number" value="5"></div><div><label for="lF">LED Vf</label><select id="lF"><option value="2">Red 2.0</option><option value="2.1">Yellow 2.1</option><option value="3.1">Green 3.1</option><option value="3.2">Blue/White 3.2</option></select></div><div><label for="lI">mA</label><input id="lI" type="number" value="15"></div></div><div class="res" id="lRes"></div></div>
+<div class="calc"><h3>Resistor colour code</h3><div class="f3" id="rcSel"></div><div><label for="rc4">Tolerance</label><select id="rc4"><option value="5">Gold ±5%</option><option value="10">Silver ±10%</option><option value="1">Brown ±1%</option></select></div><div class="bands" id="rcBands"></div><div class="res" id="rcRes"></div></div>
+<div class="calc"><h3>Voltage divider</h3><div class="f3"><div><label for="dV">Vin</label><input id="dV" type="number" value="5"></div><div><label for="d1">R1 Ω</label><input id="d1" type="number" value="1000"></div><div><label for="d2">R2 Ω</label><input id="d2" type="number" value="2000"></div></div><p class="note" style="margin:0">Classic use: HC-SR04 echo (5 V) → ESP32 pin (3.3 V).</p><div class="res" id="dRes"></div></div>
+<div class="calc"><h3>Battery runtime</h3><div class="f3"><div><label for="bC">mAh</label><input id="bC" type="number" value="2600"></div><div><label for="bL">Load mA</label><input id="bL" type="number" value="450"></div><div><label for="bE">Usable %</label><input id="bE" type="number" value="80"></div></div><div class="res" id="bRes"></div></div>
+<div class="calc"><h3>Wheel speed</h3><div class="f3"><div><label for="wR">Motor RPM</label><select id="wR"><option>60</option><option>100</option><option>150</option><option>200</option><option selected>300</option><option>500</option><option>1000</option></select></div><div><label for="wD">Wheel mm</label><input id="wD" type="number" value="65"></div><div><label for="wL">Load %</label><input id="wL" type="number" value="80"></div></div><div class="res" id="wRes"></div></div>
+<div class="calc"><h3>Power &amp; wire</h3><div class="f3"><div><label for="pV">Volts</label><input id="pV" type="number" value="12"></div><div><label for="pI">Amps</label><input id="pI" type="number" value="2"></div><div><label for="pH">Hours/day</label><input id="pH" type="number" value="4"></div></div><div class="res" id="pRes"></div></div>
+<div class="calc"><h3>Servo pulse ↔ angle</h3><div><label for="sA">Angle <b id="sAv">90°</b></label><input id="sA" type="range" min="0" max="180" value="90" style="min-height:30px;padding:0"></div><div class="res" id="sRes"></div><p class="note" style="margin:0">Most hobby servos: 500–2500 µs at 50 Hz (20 ms frame).</p></div>
+</div>
+<h2 style="margin-top:44px">Glossary</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody id="gloss"></tbody></table></div>
+</div></div></section>
+</main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetBox"></div></div>
+
+<footer><div class="band"><div class="wrap foot">
+<div><img src="logo-dark.webp" alt="Electrofly Tech Studio" width="190" height="69" style="display:block;margin-bottom:6px"><p style="margin-top:6px">Robotics &amp; AI integration labs, workshops, STEM kits, project development, 3D printing and electronic components for schools, colleges and startups.</p></div>
+<div><b>Contact</b><p><a class="btn buy" style="margin:6px 0 10px" href="https://electroflytechstudio.in/#shop">Open the Electrofly shop</a><br>Website: <a href="https://electroflytechstudio.in">electroflytechstudio.in</a><br>info@electroflytechstudio.in<br>founder@electroflytechstudio.in</p></div>
+<div><b>WhatsApp</b><p>+91 85112 59399<br>+91 85110 29399</p><p class="note" style="color:#a9bde6">Your lesson progress is saved in this browser only.</p><p class="note" style="color:#a9bde6">Simulator parts: Wokwi Elements (MIT licence). AVR emulation: avr8js (MIT licence).</p></div>
+</div></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IN_VERSE=(()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin}catch(e){return false}})();
+function toVerse(m){if(IN_VERSE)window.parent.postMessage(m,location.origin);else if(m.type==='efl-academy')location.href='../?academy';else if(m.type==='efl-ask'){try{localStorage.setItem('efverse:handoff',JSON.stringify({type:'efl-ask',text:m.text,at:Date.now()}))}catch(e){}location.href='../'}}
+function openInVerse(code,b,t){const m={type:'efl-open',code,board:b||'uno',title:t||'Learn Lab code'};if(IN_VERSE)window.parent.postMessage(m,location.origin);else{try{localStorage.setItem('efverse:handoff',JSON.stringify(Object.assign({at:Date.now()},m)))}catch(e){}location.href='../'}}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('efl_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('efl_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- ICONS ---------- */
+const IC={
+board:'<svg viewBox="0 0 26 26"><rect x="4" y="6" width="18" height="14" rx="2" fill="#00a6e0"/><rect x="10" y="10" width="6" height="6" fill="#0b2559"/><g fill="#fff"><rect x="5" y="3" width="2" height="3"/><rect x="9" y="3" width="2" height="3"/><rect x="13" y="3" width="2" height="3"/><rect x="17" y="3" width="2" height="3"/><rect x="5" y="20" width="2" height="3"/><rect x="9" y="20" width="2" height="3"/><rect x="13" y="20" width="2" height="3"/><rect x="17" y="20" width="2" height="3"/></g></svg>',
+sensor:'<svg viewBox="0 0 26 26"><rect x="2" y="8" width="22" height="10" rx="2" fill="#00a6e0"/><circle cx="8" cy="13" r="4.2" fill="#fff"/><circle cx="18" cy="13" r="4.2" fill="#fff"/><circle cx="8" cy="13" r="2" fill="#0b2559"/><circle cx="18" cy="13" r="2" fill="#0b2559"/></svg>',
+motor:'<svg viewBox="0 0 26 26"><rect x="3" y="8" width="14" height="10" rx="2" fill="#ffc63d"/><rect x="17" y="10" width="4" height="6" fill="#fff"/><circle cx="22" cy="13" r="3" fill="#00a6e0"/></svg>',
+display:'<svg viewBox="0 0 26 26"><rect x="3" y="5" width="20" height="16" rx="2" fill="#fff"/><rect x="5" y="7" width="16" height="10" fill="#00a6e0"/><rect x="7" y="9" width="8" height="2" fill="#fff"/><rect x="7" y="13" width="5" height="2" fill="#fff"/></svg>',
+comm:'<svg viewBox="0 0 26 26"><path d="M13 21V11" stroke="#fff" stroke-width="2.4"/><circle cx="13" cy="9" r="2.4" fill="#00a6e0"/><path d="M7 4a10 10 0 0 0 0 10M19 4a10 10 0 0 1 0 10" stroke="#00a6e0" stroke-width="2" fill="none"/></svg>',
+power:'<svg viewBox="0 0 26 26"><rect x="5" y="7" width="15" height="12" rx="2" fill="#fff"/><rect x="20" y="10" width="2.5" height="6" fill="#fff"/><path d="M13 9l-3 5h3l-1 4 4-6h-3l1-3z" fill="#00a6e0"/></svg>',
+tool:'<svg viewBox="0 0 26 26"><path d="M5 21l9-9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="9" r="5" fill="none" stroke="#00a6e0" stroke-width="3"/></svg>',
+robot:'<svg viewBox="0 0 26 26"><rect x="6" y="8" width="14" height="11" rx="3" fill="#fff"/><circle cx="10.5" cy="13" r="2" fill="#00a6e0"/><circle cx="15.5" cy="13" r="2" fill="#00a6e0"/><path d="M13 8V4" stroke="#fff" stroke-width="2"/><circle cx="13" cy="4" r="1.6" fill="#ff8a1f"/><rect x="3" y="11" width="3" height="5" rx="1" fill="#fff"/><rect x="20" y="11" width="3" height="5" rx="1" fill="#fff"/></svg>',
+book:'<svg viewBox="0 0 26 26"><path d="M4 6c3-1 6-1 9 1v14c-3-2-6-2-9-1z" fill="#fff"/><path d="M22 6c-3-1-6-1-9 1v14c3-2 6-2 9-1z" fill="#00a6e0"/></svg>'};
+const CATS=[['board','Boards'],['sensor','Sensors'],['motor','Motors & actuators'],['display','Displays & LEDs'],['comm','Wireless & comms'],['power','Power'],['tool','Tools & prototyping']];
+
+/* ---------- BOARDS ---------- */
+const B=[
+{id:'uno',n:'Arduino UNO R3',mcu:'ATmega328P',clk:'16 MHz',fl:'32 KB',ram:'2 KB',io:'14 digital (6 PWM), 6 analog',v:'5 V logic · 7–12 V jack',w:'—',sz:[68.6,53.4],col:'#0a6470',hp:16,f:['jack','usbB'],d:'The classic first board. Huge library support, 5 V pins that forgive mistakes, and shields that plug straight on top.',pins:['5V:pw','3.3V:pw','GND:gd','VIN:pw','D0 RX:cm','D1 TX:cm','D2 INT0:dg','D3 PWM:dg','D5 PWM:dg','D6 PWM:dg','D9 PWM:dg','D10 SS:sp','D11 MOSI:sp','D12 MISO:sp','D13 SCK/LED:sp','A0–A3:an','A4 SDA:cm','A5 SCL:cm']},
+{id:'uno-r4',n:'Arduino UNO R4 WiFi',mcu:'Renesas RA4M1 + ESP32-S3',clk:'48 MHz',fl:'256 KB',ram:'32 KB',io:'14 digital, 6 analog (14-bit ADC), DAC',v:'5 V logic · 6–24 V',w:'Wi-Fi, BLE',sz:[68.6,53.4],col:'#0a6470',hp:16,f:['usbC','matrix'],d:'UNO form factor with a 32-bit Cortex-M4, a 12×8 LED matrix on board and Wi-Fi through a co-processor.',pins:['5V:pw','GND:gd','D0–D13:dg','A0 DAC:an','A1–A5:an','SDA/SCL:cm','Qwiic I2C:cm']},
+{id:'nano',n:'Arduino Nano',mcu:'ATmega328P',clk:'16 MHz',fl:'32 KB',ram:'2 KB',io:'14 digital (6 PWM), 8 analog',v:'5 V logic · 7–12 V VIN',w:'—',sz:[45,18],col:'#1b5fae',hp:15,f:['usbMini'],d:'UNO brains in a breadboard-friendly stick. The default choice for line followers and compact robots.',pins:['5V:pw','3V3:pw','GND:gd','VIN:pw','D0 RX:cm','D1 TX:cm','D2–D13:dg','D3/5/6/9/10/11 PWM:dg','A0–A7:an','A4 SDA:cm','A5 SCL:cm']},
+{id:'mega',n:'Arduino Mega 2560',mcu:'ATmega2560',clk:'16 MHz',fl:'256 KB',ram:'8 KB',io:'54 digital (15 PWM), 16 analog, 4 UARTs',v:'5 V logic · 7–12 V',w:'—',sz:[101.5,53.3],col:'#0a6470',hp:26,f:['jack','usbB'],d:'For big builds — robotic arms, 3D printers, many servos and sensors at once.',pins:['5V:pw','GND:gd','D2–D13 PWM:dg','D22–D53:dg','A0–A15:an','Serial1–3:cm','D20 SDA:cm','D21 SCL:cm','D50–D53 SPI:sp']},
+{id:'promini',n:'Arduino Pro Mini',mcu:'ATmega328P',clk:'8 / 16 MHz',fl:'32 KB',ram:'2 KB',io:'14 digital, 8 analog',v:'3.3 V or 5 V version',w:'—',sz:[33,18],col:'#1b5fae',hp:12,f:[],d:'Tiny and power-sipping. No USB — program it with an FTDI/CH340 adapter.',pins:['VCC:pw','RAW:pw','GND:gd','TX/RX:cm','D2–D13:dg','A0–A7:an']},
+{id:'leonardo',n:'Arduino Leonardo / Pro Micro',mcu:'ATmega32U4',clk:'16 MHz',fl:'32 KB',ram:'2.5 KB',io:'20 digital (7 PWM), 12 analog',v:'5 V logic',w:'—',sz:[68.6,53.3],col:'#0a6470',hp:16,f:['usbMicro','jack'],d:'Native USB — it can act as a keyboard, mouse or game controller.',pins:['5V:pw','GND:gd','D0–D13:dg','A0–A5:an','SDA D2:cm','SCL D3:cm']},
+{id:'esp32',n:'ESP32 DevKit V1',mcu:'ESP32 dual-core Xtensa LX6',clk:'240 MHz',fl:'4 MB',ram:'520 KB',io:'~25 GPIO, 18 ADC (12-bit), 2 DAC, 10 touch',v:'3.3 V logic · 5 V USB',w:'Wi-Fi + Bluetooth 4.2/BLE',sz:[51,28],col:'#222831',hp:15,f:['esp','usbMicro'],d:'Wi-Fi and Bluetooth on a cheap, fast board. Our pick for IoT, web-controlled rovers and ESP-NOW robots.',pins:['3V3:pw','VIN 5V:pw','GND:gd','GPIO2 LED:dg','GPIO4/5/13–33:dg','GPIO34–39 input only:an','GPIO21 SDA:cm','GPIO22 SCL:cm','GPIO1/3 UART0:cm','GPIO18/19/23 SPI:sp','GPIO25/26 DAC:an','GPIO0 BOOT:sp']},
+{id:'esp32c3',n:'ESP32-C3 Super Mini',mcu:'ESP32-C3 RISC-V',clk:'160 MHz',fl:'4 MB',ram:'400 KB',io:'13 GPIO, 6 ADC',v:'3.3 V logic · 5 V USB-C',w:'Wi-Fi + BLE 5',sz:[22.5,18],col:'#1a1a1a',hp:8,f:['usbC','escm'],d:'Thumbnail-sized Wi-Fi board with USB-C. Great for remotes, IR blasters and small gadgets. No classic Bluetooth.',pins:['5V:pw','3V3:pw','GND:gd','GPIO0–5 ADC:an','GPIO6–10:dg','GPIO8 LED:dg','GPIO20 RX:cm','GPIO21 TX:cm','GPIO9 BOOT:sp']},
+{id:'esp32s3',n:'ESP32-S3 DevKitC',mcu:'ESP32-S3 dual-core LX7',clk:'240 MHz',fl:'8–16 MB',ram:'512 KB (+ PSRAM)',io:'45 GPIO, 20 ADC, native USB',v:'3.3 V logic',w:'Wi-Fi + BLE 5',sz:[62,26],col:'#222831',hp:22,f:['esp','usbC','rgb'],d:'AI-accelerated instructions and lots of pins. Use it for camera, voice and TinyML projects.',pins:['3V3:pw','5V:pw','GND:gd','GPIO1–21:dg','GPIO38–48:dg','GPIO19/20 USB:cm','GPIO48 RGB LED:dg']},
+{id:'esp32cam',n:'ESP32-CAM',mcu:'ESP32 + OV2640 camera',clk:'240 MHz',fl:'4 MB + 4 MB PSRAM',ram:'520 KB',io:'~9 free GPIO, microSD',v:'5 V in · 3.3 V logic',w:'Wi-Fi + BT',sz:[40.5,27],col:'#14181f',hp:8,f:['esp','cam'],d:'A Wi-Fi camera for under a pizza\'s price — streaming, face detection, surveillance robots.',pins:['5V:pw','3V3:pw','GND:gd','U0R/U0T:cm','GPIO0 flash mode:sp','GPIO4 flash LED:dg','GPIO12–16:dg']},
+{id:'nodemcu',n:'NodeMCU ESP8266',mcu:'ESP8266 Tensilica L106',clk:'80/160 MHz',fl:'4 MB',ram:'~80 KB',io:'11 GPIO, 1 ADC',v:'3.3 V logic · 5 V USB',w:'Wi-Fi',sz:[49,26],col:'#1d1d1d',hp:15,f:['esp','usbMicro'],d:'The board that made Wi-Fi cheap. Still perfect for simple IoT switches and sensor loggers.',pins:['3V3:pw','VIN:pw','GND:gd','D0–D8:dg','A0:an','D1 SCL:cm','D2 SDA:cm','D4 LED:dg']},
+{id:'d1mini',n:'Wemos D1 Mini',mcu:'ESP8266',clk:'80/160 MHz',fl:'4 MB',ram:'~80 KB',io:'11 GPIO, 1 ADC',v:'3.3 V logic',w:'Wi-Fi',sz:[34.2,25.6],col:'#1f4fa0',hp:8,f:['esp','usbMicro'],d:'Small ESP8266 with stackable shields — relay, OLED, DHT and more.',pins:['5V:pw','3V3:pw','GND:gd','D0–D8:dg','A0:an']},
+{id:'pico',n:'Raspberry Pi Pico / Pico W',mcu:'RP2040 dual Cortex-M0+',clk:'133 MHz',fl:'2 MB',ram:'264 KB',io:'26 GPIO, 3 ADC, 8 PIO',v:'3.3 V logic · 1.8–5.5 V in',w:'Pico W: Wi-Fi + BLE',sz:[51,21],col:'#1f7a3a',hp:20,f:['usbMicro'],d:'Program in MicroPython or C/C++. PIO state machines drive LEDs and protocols with perfect timing.',pins:['VSYS:pw','3V3:pw','GND:gd','GP0–GP22:dg','GP26–28 ADC:an','GP4/5 I2C0:cm','GP0/1 UART0:cm','GP16–19 SPI0:sp','GP25 LED:dg']},
+{id:'rpi5',n:'Raspberry Pi 5',mcu:'BCM2712 quad Cortex-A76',clk:'2.4 GHz',fl:'microSD / NVMe',ram:'2–16 GB',io:'40-pin GPIO, 2 camera, PCIe',v:'5 V 5 A USB-C',w:'Wi-Fi 5 + BT 5',sz:[85,56],col:'#2a8a3e',hp:0,f:['pi'],d:'A full Linux computer. Use it for vision, AI models, robot brains with ROS 2 and dashboards.',pins:['5V:pw','3V3:pw','GND:gd','GPIO2 SDA:cm','GPIO3 SCL:cm','GPIO14/15 UART:cm','GPIO10/9/11 SPI:sp','GPIO12/13/18/19 PWM:dg']},
+{id:'microbit',n:'BBC micro:bit V2',mcu:'nRF52833 Cortex-M4',clk:'64 MHz',fl:'512 KB',ram:'128 KB',io:'25 LEDs, 2 buttons, edge connector',v:'3 V',w:'BLE + radio',sz:[52,42],col:'#111',hp:0,f:['mb','usbMicro'],d:'Built-in LEDs, buttons, accelerometer, compass, mic and speaker — block coding for young learners.',pins:['3V:pw','GND:gd','P0–P2 touch/analog:an','P19 SCL:cm','P20 SDA:cm']},
+{id:'bluepill',n:'STM32 Blue Pill',mcu:'STM32F103C8T6 Cortex-M3',clk:'72 MHz',fl:'64 KB',ram:'20 KB',io:'37 GPIO, 10 ADC (12-bit)',v:'3.3 V (many 5 V tolerant)',w:'—',sz:[53,22.8],col:'#1f4fa0',hp:20,f:['usbMicro'],d:'Step up to ARM and industry tools (STM32CubeIDE). Fast, cheap and many timers.',pins:['5V:pw','3.3:pw','GND:gd','PA0–PA15:dg','PB0–PB15:dg','PA0–PA7 ADC:an','PB6/7 I2C1:cm','PA9/10 UART1:cm','PC13 LED:dg']}
+];
+
+/* ---------- PARTS (k = code kind) ---------- */
+const P=[
+// sensors
+['hcsr04','HC-SR04 ultrasonic','sensor','5 V','Digital (trig/echo)','Measures 2–400 cm by timing an ultrasonic echo. Use a divider on Echo for 3.3 V boards.','us',['VCC:pw','Trig:dg','Echo:dg','GND:gd']],
+['ir','IR obstacle sensor','sensor','3.3–5 V','Digital','Detects objects 2–30 cm away; the blue pot sets range. Output goes LOW on detection.','din',['VCC:pw','GND:gd','OUT:dg']],
+['tcrt','TCRT5000 IR line sensor','sensor','3.3–5 V','Digital + analog','Sees black vs white surfaces — the eye of a line follower.','din',['VCC:pw','GND:gd','D0:dg','A0:an']],
+['ir5','5-channel IR sensor array','sensor','5 V','5 × digital/analog','Five line sensors on one bar for smooth PID line following.','ain',['VCC:pw','GND:gd','S1–S5:an','NEAR:dg']],
+['qtr8','QTR-8RC reflectance array','sensor','3.3–5 V','8 × digital (RC timing)','Eight precise sensors for competition line followers.','lib',['VCC:pw','GND:gd','1–8:dg','LEDON:dg'],'QTRSensors'],
+['pir','HC-SR501 PIR motion','sensor','5–12 V','Digital','Detects people moving up to ~7 m. Two pots set delay and sensitivity.','din',['VCC:pw','OUT:dg','GND:gd']],
+['ldr','LDR light sensor','sensor','3.3–5 V','Analog','Resistance falls in bright light. Read it through a 10 kΩ divider.','ain',['VCC:pw','GND:gd','A0:an','D0:dg']],
+['dht11','DHT11 temp & humidity','sensor','3.3–5 V','1-wire digital','0–50 °C ±2 °C, 20–90 % RH. Slow (1 read/s) but simple.','lib',['VCC:pw','DATA:dg','GND:gd'],'DHT sensor library'],
+['dht22','DHT22 temp & humidity','sensor','3.3–5 V','1-wire digital','−40–80 °C ±0.5 °C, 0–100 % RH — the accurate sibling of DHT11.','lib',['VCC:pw','DATA:dg','GND:gd'],'DHT sensor library'],
+['ds18b20','DS18B20 waterproof temp','sensor','3–5.5 V','1-Wire','Steel probe, −55–125 °C. Many on one wire. Needs 4.7 kΩ pull-up.','lib',['VDD (red):pw','DQ (yellow):dg','GND (black):gd'],'DallasTemperature'],
+['lm35','LM35 temperature','sensor','4–30 V','Analog','10 mV per °C, no library needed.','ain',['+Vs:pw','Vout:an','GND:gd']],
+['bmp280','BMP280 pressure','sensor','3.3 V','I2C / SPI','Air pressure and altitude to ±1 m — drones and weather stations.','lib',['VCC:pw','GND:gd','SCL:cm','SDA:cm'],'Adafruit BMP280'],
+['bme280','BME280 environment','sensor','3.3 V','I2C / SPI','Temperature, humidity and pressure in one tiny chip.','lib',['VCC:pw','GND:gd','SCL:cm','SDA:cm'],'Adafruit BME280'],
+['mpu6050','MPU6050 gyro + accel','sensor','3.3–5 V','I2C (0x68)','6-axis motion — balancing robots, gesture control, tilt.','lib',['VCC:pw','GND:gd','SCL:cm','SDA:cm','INT:dg'],'Adafruit MPU6050'],
+['qmc5883','QMC5883L compass','sensor','3.3–5 V','I2C','3-axis magnetometer for heading. Keep away from motors.','lib',['VCC:pw','GND:gd','SCL:cm','SDA:cm'],'QMC5883LCompass'],
+['adxl345','ADXL345 accelerometer','sensor','3.3 V','I2C / SPI','±16 g, tap and free-fall detection.','lib',['VCC:pw','GND:gd','SDA:cm','SCL:cm'],'Adafruit ADXL345'],
+['vl53l0x','VL53L0X ToF distance','sensor','3.3–5 V','I2C','Laser distance up to 2 m, tiny and fast — maze robots.','lib',['VIN:pw','GND:gd','SCL:cm','SDA:cm','XSHUT:dg'],'Adafruit_VL53L0X'],
+['sharp','Sharp GP2Y0A21 IR distance','sensor','5 V','Analog','10–80 cm analog distance, immune to sound — sumo robots.','ain',['VCC:pw','GND:gd','Vo:an']],
+['soil','Capacitive soil moisture','sensor','3.3–5 V','Analog','Corrosion-free moisture probe for plant watering.','ain',['VCC:pw','GND:gd','AOUT:an']],
+['rain','Rain drop sensor','sensor','3.3–5 V','Analog + digital','Detects water on the board — rain alarms, wipers.','ain',['VCC:pw','GND:gd','A0:an','D0:dg']],
+['water','Water level sensor','sensor','3.3–5 V','Analog','Exposed traces read water depth up to ~4 cm.','ain',['+:pw','-:gd','S:an']],
+['mq2','MQ-2 gas / smoke','sensor','5 V','Analog + digital','LPG, smoke and methane. Needs ~1 min heater warm-up.','ain',['VCC:pw','GND:gd','A0:an','D0:dg']],
+['mq135','MQ-135 air quality','sensor','5 V','Analog','Responds to CO₂, NH₃, benzene — indoor air monitors.','ain',['VCC:pw','GND:gd','A0:an']],
+['sound','Sound sensor (KY-038)','sensor','3.3–5 V','Analog + digital','Clap switches and noise meters.','din',['VCC:pw','GND:gd','A0:an','D0:dg']],
+['flame','Flame sensor','sensor','3.3–5 V','Analog + digital','Sees infrared from fire — fire-fighting robots.','din',['VCC:pw','GND:gd','A0:an','D0:dg']],
+['touch','TTP223 touch button','sensor','2–5.5 V','Digital','Capacitive touch pad — works through thin plastic.','din',['VCC:pw','I/O:dg','GND:gd']],
+['reed','Reed switch','sensor','—','Digital','Closes near a magnet — doors, counters, speedometers.','din',['Pin 1:dg','Pin 2:gd']],
+['hall','A3144 Hall sensor','sensor','4.5–24 V','Digital','Detects a magnet\'s south pole — RPM and position sensing.','din',['VCC:pw','GND:gd','OUT:dg']],
+['encoder','KY-040 rotary encoder','sensor','5 V','2 × digital + switch','Endless knob for menus and settings.','din',['CLK:dg','DT:dg','SW:dg','+:pw','GND:gd']],
+['speedenc','LM393 slot speed sensor','sensor','3.3–5 V','Digital','Counts holes in a wheel disc to measure speed and distance.','din',['VCC:pw','GND:gd','D0:dg']],
+['pot','Potentiometer 10 kΩ','sensor','any','Analog','A knob that outputs a voltage — speed and brightness control.','ain',['Left:gd','Wiper:an','Right:pw']],
+['joy','Joystick module','sensor','5 V','2 × analog + button','Two pots and a click — robot remotes and arm control.','ain',['GND:gd','+5V:pw','VRx:an','VRy:an','SW:dg']],
+['btn','Push button','sensor','—','Digital','Use INPUT_PULLUP so no resistor is needed.','din',['Leg 1:dg','Leg 2:gd']],
+['keypad','4×4 matrix keypad','sensor','—','8 × digital','16 keys on 8 wires — door locks, calculators.','lib',['R1–R4:dg','C1–C4:dg'],'Keypad'],
+['rc522','RC522 RFID reader','sensor','3.3 V only','SPI','Reads 13.56 MHz cards and tags — attendance, access control.','lib',['SDA(SS):sp','SCK:sp','MOSI:sp','MISO:sp','RST:dg','GND:gd','3.3V:pw'],'MFRC522'],
+['finger','R307 fingerprint','sensor','3.3–5 V','UART','Stores up to 1000 fingerprints — biometric locks.','lib',['VCC:pw','GND:gd','TX:cm','RX:cm'],'Adafruit Fingerprint'],
+['tcs34725','TCS34725 colour sensor','sensor','3.3–5 V','I2C','RGB + clear with IR filter — colour sorting robots.','lib',['VIN:pw','GND:gd','SDA:cm','SCL:cm','LED:dg'],'Adafruit TCS34725'],
+['apds9960','APDS-9960 gesture','sensor','3.3 V','I2C','Swipe gestures, proximity and colour.','lib',['VCC:pw','GND:gd','SDA:cm','SCL:cm','INT:dg'],'Arduino_APDS9960'],
+['gps','NEO-6M GPS','sensor','3.3–5 V','UART 9600','Latitude, longitude, speed and time. Needs open sky.','lib',['VCC:pw','GND:gd','TX:cm','RX:cm'],'TinyGPSPlus'],
+['hx711','Load cell + HX711','sensor','2.7–5 V','2-wire digital','Weighing scales up to the cell\'s rating (1–50 kg).','lib',['VCC:pw','GND:gd','DT:dg','SCK:dg'],'HX711'],
+['acs712','ACS712 current','sensor','5 V','Analog','±5/20/30 A current sensing — 2.5 V means zero.','ain',['VCC:pw','OUT:an','GND:gd']],
+['ina219','INA219 power monitor','sensor','3–5.5 V','I2C','Voltage, current and power of a battery up to 26 V.','lib',['VCC:pw','GND:gd','SDA:cm','SCL:cm'],'Adafruit INA219'],
+['volt','Voltage sensor (0–25 V)','sensor','—','Analog','A 5:1 divider for reading battery voltage.','ain',['S:an','+:pw','-:gd']],
+['max30102','MAX30102 pulse oximeter','sensor','3.3 V','I2C','Heart rate and SpO₂ from a fingertip (for learning, not medical use).','lib',['VIN:pw','GND:gd','SDA:cm','SCL:cm'],'SparkFun MAX3010x'],
+['tilt','SW-520D tilt switch','sensor','—','Digital','A ball switch that closes when tipped.','din',['Pin 1:dg','Pin 2:gd']],
+['irrx','VS1838B IR receiver','sensor','2.7–5.5 V','Digital','Decodes TV remote signals — remote-controlled robots.','lib',['OUT:dg','GND:gd','VCC:pw'],'IRremote'],
+// motors & actuators
+['bo','BO motor (60–300 RPM)','motor','3–6 V','PWM via driver','Yellow plastic gear motor — the standard wheel motor. Straight, L-shape, single or double shaft.','mot',['M+:pw','M−:gd']],
+['n20','N20 micro gear motor','motor','3–12 V','PWM via driver','Small metal gearbox, many RPMs — fast line followers and mini sumo.','mot',['M+:pw','M−:gd']],
+['sg90','SG90 micro servo','motor','4.8–6 V','PWM 50 Hz','180° positional servo, 1.8 kg·cm — arms, grippers, radar sweeps.','servo',['Brown GND:gd','Red 5V:pw','Orange signal:dg']],
+['mg996r','MG996R metal servo','motor','4.8–7.2 V','PWM 50 Hz','Metal gears, ~10 kg·cm — robot arm joints and steering. Needs its own supply.','servo',['Brown GND:gd','Red V+:pw','Orange signal:dg']],
+['byj','28BYJ-48 stepper + ULN2003','motor','5 V','4 × digital','2048 steps/rev — slow precise moves: dials, blinds, trackers.','step',['IN1–IN4:dg','+5V:pw','GND:gd']],
+['nema17','NEMA 17 stepper','motor','12 V','via A4988/DRV8825','1.8°/step, strong holding torque — 3D printers, CNC, plotters.','step',['A+ A−:sp','B+ B−:sp']],
+['a4988','A4988 stepper driver','motor','8–35 V motor','STEP/DIR','Drives one NEMA 17 up to ~1 A without heatsink; set the current pot first.','step',['STEP:dg','DIR:dg','EN:dg','VMOT:pw','GND:gd','1A 1B 2A 2B:sp']],
+['l298n','L298N motor driver','motor','5–35 V','PWM + 4 direction pins','Two DC motors up to 2 A each; on-board 5 V regulator. Drops ~2 V.','mot',['ENA:dg','IN1–IN4:dg','ENB:dg','12V:pw','GND:gd','5V out:pw']],
+['l293d','L293D driver / shield','motor','4.5–36 V','PWM + direction','600 mA per channel — small robots and the UNO motor shield.','mot',['EN1/EN2:dg','IN1–IN4:dg','VCC2 motor:pw','GND:gd']],
+['tb6612','TB6612FNG driver','motor','2.5–13.5 V','PWM + direction','Efficient MOSFET driver, 1.2 A — best upgrade over L298N.','mot',['PWMA/B:dg','AIN1/2 BIN1/2:dg','STBY:dg','VM:pw','VCC:pw','GND:gd']],
+['drv8833','DRV8833 driver','motor','2.7–10.8 V','PWM','Tiny dual driver for N20 and BO motors on 1–2 cell batteries.','mot',['AIN1/2:dg','BIN1/2:dg','VM:pw','GND:gd']],
+['bldc','A2212 BLDC + 30A ESC','motor','2–3S LiPo','PWM 50 Hz (ESC)','1000 KV motor for quadcopters and fast RC — control the ESC like a servo.','servo',['ESC signal:dg','BEC 5V:pw','GND:gd']],
+['relay','Relay module 1/2/4 ch','motor','5 V coil','Digital','Switch mains or high-current loads safely isolated. Most modules are active-LOW.','dout',['VCC:pw','GND:gd','IN:dg','COM/NO/NC:sp']],
+['buzzer','Buzzer (active / passive)','motor','3.3–5 V','Digital / tone()','Active beeps by itself; passive plays melodies with tone().','dout',['+:dg','−:gd']],
+['vib','Vibration motor','motor','3 V','Digital via transistor','Coin motor for haptic feedback.','dout',['+:pw','−:gd']],
+['solenoid','Solenoid door lock','motor','12 V','via relay/MOSFET','Electric bolt — always add a flyback diode.','dout',['+:pw','−:gd']],
+['pump','Mini water pump','motor','3–6 V','via relay/MOSFET','Submersible pump for plant watering projects.','dout',['+:pw','−:gd']],
+['mosfet','IRF520 MOSFET module','motor','3.3–5 V signal','PWM','Switch or dim 12–24 V loads like LED strips and pumps.','pwm',['SIG:dg','VCC:pw','GND:gd','V+/V−:sp']],
+// displays & LEDs
+['led','LED (5 mm)','display','2–3.2 V','Digital / PWM','Always add a series resistor (220–330 Ω on 5 V).','dout',['Anode (long):dg','Cathode:gd']],
+['rgbled','RGB LED','display','2–3.2 V','3 × PWM','Mix any colour from red, green and blue.','pwm',['R:dg','G:dg','B:dg','Common:gd']],
+['ws2812','WS2812B NeoPixel ring/strip','display','5 V','1 data pin','Each LED individually addressable in full colour. ~60 mA per LED at white.','lib',['5V:pw','GND:gd','DIN:dg'],'Adafruit NeoPixel'],
+['lcd1602','16×2 LCD with I2C','display','5 V','I2C (0x27/0x3F)','Two lines of text using only two wires. Turn the blue pot for contrast.','lib',['VCC:pw','GND:gd','SDA:cm','SCL:cm'],'LiquidCrystal I2C'],
+['lcd2004','20×4 LCD with I2C','display','5 V','I2C','Four lines of 20 characters — menus and status screens.','lib',['VCC:pw','GND:gd','SDA:cm','SCL:cm'],'LiquidCrystal I2C'],
+['oled','0.96" OLED SSD1306','display','3.3–5 V','I2C (0x3C)','128×64 crisp pixels — graphs, eyes for robots, readouts.','lib',['VCC:pw','GND:gd','SCL:cm','SDA:cm'],'Adafruit SSD1306'],
+['oled13','1.3" OLED SH1106','display','3.3–5 V','I2C','Bigger 128×64 OLED; uses the SH1106 driver.','lib',['VCC:pw','GND:gd','SCL:cm','SDA:cm'],'U8g2'],
+['tm1637','TM1637 4-digit display','display','5 V','2-wire','Clock-style digits — timers and counters.','lib',['CLK:dg','DIO:dg','VCC:pw','GND:gd'],'TM1637Display'],
+['max7219','MAX7219 8×8 matrix','display','5 V','SPI','Chainable LED matrix for scrolling text.','lib',['DIN:sp','CS:sp','CLK:sp','VCC:pw','GND:gd'],'MD_Parola'],
+['st7735','1.8" TFT ST7735','display','3.3–5 V','SPI','160×128 colour screen.','lib',['VCC:pw','GND:gd','CS:sp','RESET:dg','A0/DC:dg','SDA:sp','SCK:sp','LED:pw'],'Adafruit ST7735'],
+['ili9341','2.4"/2.8" TFT ILI9341 touch','display','3.3 V logic','SPI','320×240 colour with touch — control panels.','lib',['VCC:pw','GND:gd','CS:sp','DC:dg','MOSI:sp','SCK:sp','T_CS:sp'],'TFT_eSPI'],
+['epaper','2.9" e-paper','display','3.3 V','SPI','Keeps its image with power off — price tags, dashboards.','lib',['VCC:pw','GND:gd','DIN:sp','CLK:sp','CS:sp','DC:dg','RST:dg','BUSY:dg'],'GxEPD2'],
+['seg7','7-segment display','display','2 V/segment','8 × digital','Single digit — learn multiplexing.','dout',['a–g, dp:dg','Common:gd']],
+// comms
+['hc05','HC-05 Bluetooth','comm','5 V (3.3 V logic)','UART','Classic Bluetooth master/slave — phone-controlled cars. Divide RX to 3.3 V.','uart',['VCC:pw','GND:gd','TXD:cm','RXD:cm','EN/KEY:dg','STATE:dg']],
+['hc06','HC-06 Bluetooth','comm','5 V (3.3 V logic)','UART','Slave-only, simpler HC-05. Default PIN 1234.','uart',['VCC:pw','GND:gd','TXD:cm','RXD:cm']],
+['nrf24','nRF24L01+ 2.4 GHz','comm','3.3 V only','SPI','Cheap long-range radio links between boards; PA+LNA version reaches ~1 km.','lib',['VCC 3.3:pw','GND:gd','CE:dg','CSN:sp','SCK:sp','MOSI:sp','MISO:sp'],'RF24'],
+['esp01','ESP-01 Wi-Fi','comm','3.3 V','UART (AT)','Adds Wi-Fi to an UNO, or runs standalone.','uart',['VCC:pw','GND:gd','TX:cm','RX:cm','CH_PD:pw']],
+['lora','LoRa Ra-02 SX1278','comm','3.3 V','SPI','Kilometres of range at low data rates — farm sensors.','lib',['3.3V:pw','GND:gd','NSS:sp','SCK:sp','MOSI:sp','MISO:sp','RST:dg','DIO0:dg'],'LoRa'],
+['sim800','SIM800L GSM','comm','3.7–4.2 V','UART','SMS and calls from your project. Needs 2 A peaks.','uart',['VCC:pw','GND:gd','TXD:cm','RXD:cm']],
+['rf433','433 MHz TX/RX pair','comm','5 V','Digital','The cheapest one-way radio link.','lib',['VCC:pw','GND:gd','DATA:dg'],'RadioHead'],
+['rs485','MAX485 RS-485','comm','5 V','UART','Long cable industrial bus — up to 1.2 km.','uart',['DI:cm','RO:cm','DE/RE:dg','A/B:sp','VCC:pw','GND:gd']],
+['can','MCP2515 CAN bus','comm','5 V','SPI','Talk to car ECUs and industrial motors.','lib',['VCC:pw','GND:gd','CS:sp','SO:sp','SI:sp','SCK:sp','INT:dg'],'mcp_can'],
+['w5500','W5500 Ethernet','comm','3.3 V','SPI','Wired network for reliable lab and factory boards.','lib',['3.3V:pw','GND:gd','CS:sp','MOSI:sp','MISO:sp','SCK:sp'],'Ethernet'],
+['flysky','FlySky FS-i6 + receiver','comm','4–6.5 V receiver','PWM / iBUS','6-channel 2.4 GHz RC radio for drones and RC cars.','servo',['CH1–CH6:dg','+:pw','−:gd']],
+// power
+['18650','18650 Li-ion + holder','power','3.7 V nominal (4.2 V full)','—','2000–3000 mAh cells. Two in series (7.4 V) run most robots. Use protected cells.','pow',['+:pw','−:gd']],
+['lipo','LiPo 2S/3S','power','7.4 / 11.1 V','XT60 + balance','High current for drones and fast cars. Charge only with a balance charger.','pow',['+:pw','−:gd','Balance:sp']],
+['lifepo4','LiFePO4 32700','power','3.2 V nominal','—','Very safe, long-life chemistry for large packs.','pow',['+:pw','−:gd']],
+['tp4056','TP4056 USB charger','power','5 V in','—','Charges one Li-ion cell at 1 A; buy the version with protection.','pow',['IN+/IN−:pw','B+/B−:pw','OUT+/OUT−:pw']],
+['bms','BMS 2S/3S/4S','power','per pack','—','Protects a series pack from over-charge, over-discharge and shorts.','pow',['B−:gd','B1…Bn:sp','P−:gd','P+:pw']],
+['mt3608','MT3608 boost','power','2–24 V in → up to 28 V','—','Steps a single cell up to 5 V or 12 V, ~1 A.','pow',['VIN+:pw','VIN−:gd','VOUT+:pw','VOUT−:gd']],
+['lm2596','LM2596 buck','power','4–40 V in','—','Steps 12 V down to 5 V at 2–3 A — power servos and Pi boards.','pow',['IN+:pw','IN−:gd','OUT+:pw','OUT−:gd']],
+['ams1117','AMS1117 3.3 V','power','4.5–12 V in','—','Linear regulator for 3.3 V modules up to ~800 mA.','pow',['VIN:pw','GND:gd','VOUT:pw']],
+['7805','7805 regulator','power','7–35 V in → 5 V','—','Classic 5 V 1 A regulator; gets hot — add a heatsink.','pow',['IN:pw','GND:gd','OUT:pw']],
+['mb102','MB102 breadboard supply','power','6.5–12 V / USB','—','Gives 3.3 V and 5 V rails on a breadboard.','pow',['5V:pw','3.3V:pw','GND:gd']],
+['solar','6 V solar panel','power','6 V, 1–3 W','—','Charge cells through a charger module — trackers and outdoor nodes.','pow',['+:pw','−:gd']],
+// tools
+['breadboard','Breadboard 830','tool','—','—','Solderless prototyping. Rows of 5 are connected; side rails carry power.','tool',[]],
+['jumpers','Jumper wires M-M/M-F/F-F','tool','—','—','Use red for +, black for GND, colours for signals — debugging gets easy.','tool',[]],
+['multimeter','Digital multimeter','tool','—','—','Check voltage, continuity and current before powering anything new.','tool',[]],
+['iron','Soldering iron kit','tool','—','—','Temperature-controlled 60 W iron, 0.8 mm solder, flux and a stand.','tool',[]],
+['perf','Perfboard / zero PCB','tool','—','—','Make a breadboard circuit permanent.','tool',[]],
+['chassis','2WD / 4WD robot chassis','tool','—','—','Acrylic or metal base with motor mounts, wheels and a caster.','tool',[]],
+['printer','3D printer','tool','—','—','Print custom brackets, chassis and grippers in PLA, PETG or TPU.','tool',[]],
+['glue','Hot glue, screws & spacers','tool','—','—','M3 screws and brass standoffs keep boards secure on a robot.','tool',[]]
+].map(a=>({id:a[0],n:a[1],c:a[2],v:a[3],i:a[4],d:a[5],k:a[6],pins:a[7],lib:a[8]}));
+[...B].reverse().forEach(b=>P.unshift({id:b.id,n:b.n,c:'board',v:b.v,i:b.mcu,d:b.d,k:'board',pins:b.pins,b}));
+const PI=Object.fromEntries(P.map(p=>[p.id,p]));
+
+function partCode(p){
+  const L=p.lib?`// Library: ${p.lib} (Sketch → Include Library → Manage Libraries)\n`:'';
+  switch(p.k){
+  case'din':return`// ${p.n} — read a digital output\nconst int SENSOR = 2;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(SENSOR, INPUT);\n}\n\nvoid loop() {\n  int s = digitalRead(SENSOR);\n  Serial.println(s == LOW ? "Detected" : "Clear");\n  delay(200);\n}`;
+  case'ain':return`// ${p.n} — read an analog value\nconst int SENSOR = A0;\n\nvoid setup() { Serial.begin(9600); }\n\nvoid loop() {\n  int raw = analogRead(SENSOR);          // 0–1023 on UNO, 0–4095 on ESP32\n  float volts = raw * 5.0 / 1023.0;\n  Serial.print(raw); Serial.print("  ");\n  Serial.print(volts, 2); Serial.println(" V");\n  delay(250);\n}`;
+  case'dout':return`// ${p.n} — switch an output on and off\nconst int OUT = 7;\n\nvoid setup() { pinMode(OUT, OUTPUT); }\n\nvoid loop() {\n  digitalWrite(OUT, HIGH); delay(1000);\n  digitalWrite(OUT, LOW);  delay(1000);\n}`;
+  case'pwm':return`// ${p.n} — PWM control\nconst int OUT = 9;   // a PWM (~) pin\n\nvoid setup() { pinMode(OUT, OUTPUT); }\n\nvoid loop() {\n  for (int v = 0; v <= 255; v += 5) { analogWrite(OUT, v); delay(15); }\n  for (int v = 255; v >= 0; v -= 5) { analogWrite(OUT, v); delay(15); }\n}`;
+  case'us':return LESSON_CODE.ultra;
+  case'servo':return`// ${p.n} — 50 Hz servo pulse\n#include <Servo.h>      // ESP32: use ESP32Servo.h\nServo s;\n\nvoid setup() { s.attach(9); }\n\nvoid loop() {\n  s.write(0);   delay(800);\n  s.write(90);  delay(800);\n  s.write(180); delay(800);\n}`;
+  case'mot':return LESSON_CODE.motor;
+  case'step':return LESSON_CODE.stepper;
+  case'uart':return`// ${p.n} — pass data between USB serial and the module\n#include <SoftwareSerial.h>\nSoftwareSerial mod(10, 11);   // RX, TX\n\nvoid setup() {\n  Serial.begin(9600);\n  mod.begin(9600);\n}\n\nvoid loop() {\n  if (mod.available()) Serial.write(mod.read());\n  if (Serial.available()) mod.write(Serial.read());\n}`;
+  case'lib':return L+`// Open File → Examples → ${p.lib} for a ready-made sketch.\n// Wiring for ${p.n}: see the pin table.\n// Tip: for I2C parts run an "I2C scanner" first to find the address.`;
+  case'board':return`// First sketch for ${p.n}\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(LED_BUILTIN, OUTPUT);\n  Serial.println("Hello from ${p.n}!");\n}\n\nvoid loop() {\n  digitalWrite(LED_BUILTIN, HIGH); delay(500);\n  digitalWrite(LED_BUILTIN, LOW);  delay(500);\n}`;
+  default:return'';}
+}
+
+/* ---------- LESSONS ---------- */
+const LESSON_CODE={
+ultra:`// HC-SR04 distance meter
+const int TRIG = 9, ECHO = 10;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+
+void loop() {
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long t = pulseIn(ECHO, HIGH, 30000);   // timeout 30 ms
+  float cm = t * 0.0343 / 2;
+  Serial.print("Distance: "); Serial.print(cm); Serial.println(" cm");
+  delay(200);
+}`,
+motor:`// One DC motor on L298N channel A
+const int ENA = 5, IN1 = 7, IN2 = 8;
+
+void drive(int speed) {            // -255 … 255
+  digitalWrite(IN1, speed > 0);
+  digitalWrite(IN2, speed < 0);
+  analogWrite(ENA, abs(speed));
+}
+
+void setup() {
+  pinMode(ENA, OUTPUT); pinMode(IN1, OUTPUT); pinMode(IN2, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println("Forward");  drive(200);  delay(2000);
+  Serial.println("Stop");     drive(0);    delay(1000);
+  Serial.println("Reverse");  drive(-200); delay(2000);
+  Serial.println("Stop");     drive(0);    delay(1000);
+}`,
+stepper:`// 28BYJ-48 with ULN2003 — one turn each way
+#include <Stepper.h>
+const int STEPS = 2048;
+Stepper motor(STEPS, 8, 10, 9, 11);   // IN1, IN3, IN2, IN4
+
+void setup() { motor.setSpeed(12); Serial.begin(9600); }
+
+void loop() {
+  Serial.println("Clockwise");  motor.step(STEPS);  delay(500);
+  Serial.println("Back");       motor.step(-STEPS); delay(500);
+}`};
+const LV=['Starter','Builder','Maker','Pro'];
+const L=[
+{t:'Meet your board — Blink',l:0,b:'uno',parts:['uno'],g:'Upload your first sketch and blink the on-board LED.',w:['Plug the UNO into USB.','In Arduino IDE pick Tools → Board → Arduino UNO and the right Port.','Click Upload (→). The LED marked L blinks.'],o:'LED ON\nLED OFF',c:`void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  digitalWrite(LED_BUILTIN, HIGH); Serial.println("LED ON");
+  delay(500);
+  digitalWrite(LED_BUILTIN, LOW);  Serial.println("LED OFF");
+  delay(500);
+}`,x:'Make it blink SOS in Morse code.'},
+{t:'Traffic light',l:0,b:'uno',parts:['led','breadboard'],g:'Sequence red, yellow and green LEDs like a real signal.',w:['Red LED → D2, yellow → D3, green → D4, each through 220 Ω.','All cathodes (short legs) → GND rail.'],o:'GREEN\nYELLOW\nRED',c:`const int R = 2, Y = 3, G = 4;
+
+void light(int pin, int ms, const char* name) {
+  digitalWrite(pin, HIGH); Serial.println(name);
+  delay(ms);
+  digitalWrite(pin, LOW);
+}
+
+void setup() {
+  pinMode(R, OUTPUT); pinMode(Y, OUTPUT); pinMode(G, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  light(G, 4000, "GREEN");
+  light(Y, 1500, "YELLOW");
+  light(R, 4000, "RED");
+}`,x:'Add a pedestrian button that shortens the green.'},
+{t:'Push button toggle',l:0,b:'uno',parts:['btn','led'],g:'Read a button with the internal pull-up and debounce it.',w:['Button: one leg → D2, other leg → GND.','LED on D13 (built in).'],o:'LED is now ON\nLED is now OFF',c:`const int BTN = 2, LED = 13;
+bool on = false, last = HIGH;
+
+void setup() {
+  pinMode(BTN, INPUT_PULLUP);
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  bool now = digitalRead(BTN);
+  if (last == HIGH && now == LOW) {      // pressed
+    on = !on;
+    digitalWrite(LED, on);
+    Serial.println(on ? "LED is now ON" : "LED is now OFF");
+    delay(50);                           // debounce
+  }
+  last = now;
+}`,x:'Count presses and show the count in Serial.'},
+{t:'Knob & Serial plotter',l:0,b:'uno',parts:['pot'],g:'Turn a potentiometer and watch the value live.',w:['Outer legs → 5V and GND.','Middle leg (wiper) → A0.','Open Tools → Serial Plotter.'],o:'raw:{0-1023} volts:{0-5}',c:`void setup() { Serial.begin(9600); }
+
+void loop() {
+  int raw = analogRead(A0);
+  float v = raw * 5.0 / 1023.0;
+  Serial.print("raw:"); Serial.print(raw);
+  Serial.print(" volts:"); Serial.println(v, 2);
+  delay(100);
+}`,x:'Use the knob to set an LED\'s brightness.'},
+{t:'Breathing LED with PWM',l:0,b:'uno',parts:['led'],g:'Fade an LED smoothly using analogWrite.',w:['LED + 220 Ω on D9 (a ~ PWM pin).'],o:'brightness {0-255}',c:`const int LED = 9;
+
+void setup() { pinMode(LED, OUTPUT); Serial.begin(9600); }
+
+void loop() {
+  for (int b = 0; b <= 255; b++) { analogWrite(LED, b); delay(6); }
+  for (int b = 255; b >= 0; b--) { analogWrite(LED, b); delay(6); }
+  Serial.println("one breath");
+}`,x:'Make two LEDs breathe in opposite phase.'},
+{t:'Buzzer melody',l:0,b:'uno',parts:['buzzer'],g:'Play notes on a passive buzzer with tone().',w:['Passive buzzer + → D8, − → GND.'],o:'note {262-523} Hz',c:`const int BUZ = 8;
+int notes[] = {262, 294, 330, 349, 392, 440, 494, 523};
+
+void setup() { Serial.begin(9600); }
+
+void loop() {
+  for (int i = 0; i < 8; i++) {
+    tone(BUZ, notes[i], 250);
+    Serial.print("note "); Serial.print(notes[i]); Serial.println(" Hz");
+    delay(300);
+  }
+  delay(1000);
+}`,x:'Write the notes of a song you like.'},
+{t:'Automatic night lamp',l:0,b:'uno',parts:['ldr','led'],g:'Switch an LED on when the room gets dark.',w:['LDR from 5V to A0; 10 kΩ from A0 to GND.','LED + 220 Ω on D9.'],o:'light {80-900} → lamp ON',c:`const int LDR = A0, LAMP = 9;
+const int DARK = 300;          // tune for your room
+
+void setup() { pinMode(LAMP, OUTPUT); Serial.begin(9600); }
+
+void loop() {
+  int light = analogRead(LDR);
+  bool on = light < DARK;
+  digitalWrite(LAMP, on);
+  Serial.print("light "); Serial.print(light);
+  Serial.println(on ? " → lamp ON" : " → lamp OFF");
+  delay(300);
+}`,x:'Fade the lamp brighter as it gets darker.'},
+{t:'Weather station (DHT11)',l:1,b:'uno',parts:['dht11','lcd1602'],g:'Read temperature and humidity.',w:['DHT11 VCC → 5V, GND → GND, DATA → D2.','Install "DHT sensor library" by Adafruit.'],o:'Temp: {24-34} °C  Humidity: {40-80} %',c:`#include <DHT.h>
+DHT dht(2, DHT11);
+
+void setup() { Serial.begin(9600); dht.begin(); }
+
+void loop() {
+  float t = dht.readTemperature();
+  float h = dht.readHumidity();
+  if (isnan(t) || isnan(h)) { Serial.println("Sensor error"); }
+  else {
+    Serial.print("Temp: "); Serial.print(t); Serial.print(" °C  ");
+    Serial.print("Humidity: "); Serial.print(h); Serial.println(" %");
+  }
+  delay(2000);
+}`,x:'Show the readings on the 16×2 LCD (lesson 13).'},
+{t:'Ultrasonic distance meter',l:1,b:'uno',parts:['hcsr04'],g:'Measure distance with sound.',w:['VCC → 5V, GND → GND.','Trig → D9, Echo → D10.'],o:'Distance: {4-150} cm',c:LESSON_CODE.ultra,x:'Beep faster as objects get closer (parking sensor).'},
+{t:'Servo sweep',l:1,b:'uno',parts:['sg90'],g:'Move a servo to exact angles.',w:['Brown → GND, red → 5V, orange → D9.','For more than one servo, use a separate 5 V supply.'],o:'angle {0-180}°',c:`#include <Servo.h>
+Servo arm;
+
+void setup() { arm.attach(9); Serial.begin(9600); }
+
+void loop() {
+  for (int a = 0; a <= 180; a += 2) { arm.write(a); delay(15); }
+  for (int a = 180; a >= 0; a -= 2) { arm.write(a); delay(15); }
+  Serial.println("sweep done");
+}`,x:'Control the angle with the potentiometer.'},
+{t:'DC motors with L298N',l:1,b:'uno',parts:['l298n','bo','18650'],g:'Spin a motor forwards, backwards and at different speeds.',w:['Motor → OUT1/OUT2.','ENA → D5 (remove the ENA jumper), IN1 → D7, IN2 → D8.','Battery + → 12V, battery − → GND, and join GND to the UNO.'],o:'Forward\nStop\nReverse\nStop',c:LESSON_CODE.motor,x:'Ramp speed up slowly for a soft start.'},
+{t:'IR line sensor',l:1,b:'uno',parts:['tcrt'],g:'Tell black from white — the first step to a line follower.',w:['VCC → 5V, GND → GND, D0 → D2.','Adjust the pot so the LED changes over the black tape.'],o:'BLACK line\nWHITE floor',c:`const int S = 2;
+
+void setup() { pinMode(S, INPUT); Serial.begin(9600); }
+
+void loop() {
+  // most modules: HIGH over black (no reflection)
+  Serial.println(digitalRead(S) ? "BLACK line" : "WHITE floor");
+  delay(200);
+}`,x:'Add a second sensor and print LEFT / RIGHT / CENTER.'},
+{t:'16×2 LCD over I2C',l:1,b:'uno',parts:['lcd1602'],g:'Print text on a character LCD with two wires.',w:['VCC → 5V, GND → GND, SDA → A4, SCL → A5.','Install "LiquidCrystal I2C". Try 0x3F if 0x27 shows nothing.'],o:'Uptime {1-999} s',c:`#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+void setup() {
+  lcd.init(); lcd.backlight();
+  lcd.print("Electrofly Lab");
+  Serial.begin(9600);
+}
+
+void loop() {
+  lcd.setCursor(0, 1);
+  lcd.print("Uptime "); lcd.print(millis() / 1000); lcd.print(" s  ");
+  Serial.print("Uptime "); Serial.print(millis() / 1000); Serial.println(" s");
+  delay(1000);
+}`,x:'Show the DHT11 temperature on line 2.'},
+{t:'OLED robot eyes',l:1,b:'uno',parts:['oled'],g:'Draw shapes on a 128×64 OLED.',w:['VCC → 5V, GND → GND, SDA → A4, SCL → A5.','Install Adafruit SSD1306 + Adafruit GFX.'],o:'blink',c:`#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+Adafruit_SSD1306 oled(128, 64, &Wire, -1);
+
+void eyes(int h) {
+  oled.clearDisplay();
+  oled.fillRoundRect(18, 32 - h / 2, 36, h, 8, WHITE);
+  oled.fillRoundRect(74, 32 - h / 2, 36, h, 8, WHITE);
+  oled.display();
+}
+
+void setup() {
+  oled.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  Serial.begin(9600);
+}
+
+void loop() {
+  eyes(40); delay(2500);
+  eyes(4);  delay(150);       // blink
+  Serial.println("blink");
+}`,x:'Make the eyes look left and right.'},
+{t:'PIR intruder alarm',l:1,b:'uno',parts:['pir','buzzer'],g:'Sound a buzzer when someone moves.',w:['PIR VCC → 5V, OUT → D2, GND → GND.','Buzzer + → D8.','Wait 30–60 s after power-up for the PIR to settle.'],o:'Motion detected!\nAll quiet',c:`const int PIR = 2, BUZ = 8;
+
+void setup() { pinMode(PIR, INPUT); Serial.begin(9600); }
+
+void loop() {
+  if (digitalRead(PIR)) {
+    Serial.println("Motion detected!");
+    tone(BUZ, 2000, 300); delay(400);
+  } else {
+    Serial.println("All quiet"); delay(500);
+  }
+}`,x:'Add an arm/disarm button.'},
+{t:'Smart plant watering',l:2,b:'uno',parts:['soil','relay','pump'],g:'Water a plant automatically when the soil is dry.',w:['Soil sensor AOUT → A0.','Relay IN → D7; pump through relay COM/NO with its own supply.'],o:'moisture {300-700} → pump OFF',c:`const int SOIL = A0, RELAY = 7;
+const int DRY = 600;            // higher = drier for capacitive probes
+
+void setup() {
+  pinMode(RELAY, OUTPUT);
+  digitalWrite(RELAY, HIGH);    // most relay modules are active-LOW
+  Serial.begin(9600);
+}
+
+void loop() {
+  int m = analogRead(SOIL);
+  Serial.print("moisture "); Serial.print(m);
+  if (m > DRY) {
+    Serial.println(" → pump ON");
+    digitalWrite(RELAY, LOW); delay(3000);
+    digitalWrite(RELAY, HIGH);
+  } else Serial.println(" → pump OFF");
+  delay(5000);
+}`,x:'Log each watering with the time on an OLED.'},
+{t:'NeoPixel rainbow ring',l:2,b:'uno',parts:['ws2812'],g:'Animate 12 full-colour LEDs from one pin.',w:['5V → 5V, GND → GND, DIN → D6 through 330 Ω.','Large strips need their own 5 V supply.'],o:'hue {0-65535}',c:`#include <Adafruit_NeoPixel.h>
+Adafruit_NeoPixel ring(12, 6, NEO_GRB + NEO_KHZ800);
+
+void setup() { ring.begin(); ring.setBrightness(60); }
+
+void loop() {
+  for (long hue = 0; hue < 65536; hue += 256) {
+    for (int i = 0; i < 12; i++)
+      ring.setPixelColor(i, ring.gamma32(ring.ColorHSV(hue + i * 65536L / 12)));
+    ring.show();
+    delay(10);
+  }
+}`,x:'Turn the ring into a distance gauge with the HC-SR04.'},
+{t:'Tilt sensing with MPU6050',l:2,b:'uno',parts:['mpu6050'],g:'Read acceleration and rotation.',w:['VCC → 5V, GND → GND, SDA → A4, SCL → A5.','Install Adafruit MPU6050.'],o:'ax:{-9-9} ay:{-9-9} az:{8-10} m/s²',c:`#include <Adafruit_MPU6050.h>
+#include <Wire.h>
+Adafruit_MPU6050 mpu;
+
+void setup() {
+  Serial.begin(115200);
+  if (!mpu.begin()) { Serial.println("MPU6050 not found"); while (1); }
+}
+
+void loop() {
+  sensors_event_t a, g, t;
+  mpu.getEvent(&a, &g, &t);
+  Serial.print("ax:"); Serial.print(a.acceleration.x);
+  Serial.print(" ay:"); Serial.print(a.acceleration.y);
+  Serial.print(" az:"); Serial.println(a.acceleration.z);
+  delay(100);
+}`,x:'Steer a robot car by tilting the sensor.'},
+{t:'Stepper motor control',l:2,b:'uno',parts:['byj'],g:'Make precise, countable rotations.',w:['ULN2003 IN1–IN4 → D8–D11.','+5V and GND from a separate 5 V supply if possible.'],o:'Clockwise\nBack',c:LESSON_CODE.stepper,x:'Turn exactly 90° each time a button is pressed.'},
+{t:'Keypad door lock',l:2,b:'uno',parts:['keypad','sg90'],g:'Unlock a servo latch with a 4-digit code.',w:['Keypad rows → D9–D6, columns → D5–D2.','Servo signal → A0 (used as digital pin 14).'],o:'Key: {0-9}\nAccess granted',c:`#include <Keypad.h>
+#include <Servo.h>
+char keys[4][4] = {{'1','2','3','A'},{'4','5','6','B'},{'7','8','9','C'},{'*','0','#','D'}};
+byte rows[4] = {9, 8, 7, 6}, cols[4] = {5, 4, 3, 2};
+Keypad pad = Keypad(makeKeymap(keys), rows, cols, 4, 4);
+Servo latch;
+String code = "1234", typed = "";
+
+void setup() { latch.attach(A0); latch.write(0); Serial.begin(9600); }
+
+void loop() {
+  char k = pad.getKey();
+  if (!k) return;
+  Serial.print("Key: "); Serial.println(k);
+  if (k == '#') {
+    if (typed == code) { Serial.println("Access granted"); latch.write(90); delay(3000); latch.write(0); }
+    else Serial.println("Wrong code");
+    typed = "";
+  } else if (k == '*') typed = "";
+  else typed += k;
+}`,x:'Lock out for 30 s after three wrong tries.'},
+{t:'RFID card reader',l:2,b:'uno',parts:['rc522'],g:'Read the unique ID of a card or tag.',w:['3.3V → 3.3V (not 5 V!), GND → GND.','SDA → D10, SCK → D13, MOSI → D11, MISO → D12, RST → D9.'],o:'Card UID: 4A 1F {10-99} 2B',c:`#include <SPI.h>
+#include <MFRC522.h>
+MFRC522 rfid(10, 9);
+
+void setup() { Serial.begin(9600); SPI.begin(); rfid.PCD_Init(); Serial.println("Tap a card"); }
+
+void loop() {
+  if (!rfid.PICC_IsNewCardPresent() || !rfid.PICC_ReadCardSerial()) return;
+  Serial.print("Card UID:");
+  for (byte i = 0; i < rfid.uid.size; i++) {
+    Serial.print(rfid.uid.uidByte[i] < 0x10 ? " 0" : " ");
+    Serial.print(rfid.uid.uidByte[i], HEX);
+  }
+  Serial.println();
+  rfid.PICC_HaltA();
+}`,x:'Build a classroom attendance logger.'},
+{t:'ESP32 Wi-Fi web switch',l:2,b:'esp32',parts:['esp32','led'],g:'Control an LED from your phone\'s browser.',w:['Use the on-board LED (GPIO 2) or an LED + 220 Ω on GPIO 2.','Put your Wi-Fi name and password in the code.','Open the IP address shown in Serial Monitor (115200).'],o:'Connected! Open http://192.168.1.{20-80}',c:`#include <WiFi.h>
+#include <WebServer.h>
+const char* SSID = "YourWiFi";
+const char* PASS = "YourPassword";
+WebServer server(80);
+const int LED = 2;
+
+void page() {
+  server.send(200, "text/html",
+    "<h1>Electrofly LED</h1><a href='/on'>ON</a> | <a href='/off'>OFF</a>");
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED, OUTPUT);
+  WiFi.begin(SSID, PASS);
+  while (WiFi.status() != WL_CONNECTED) { delay(300); Serial.print("."); }
+  Serial.print("\\nConnected! Open http://"); Serial.println(WiFi.localIP());
+  server.on("/", page);
+  server.on("/on",  [] { digitalWrite(LED, HIGH); page(); });
+  server.on("/off", [] { digitalWrite(LED, LOW);  page(); });
+  server.begin();
+}
+
+void loop() { server.handleClient(); }`,x:'Add a slider that sets brightness.'},
+{t:'ESP32 Bluetooth car control',l:2,b:'esp32',parts:['esp32','l298n','bo'],g:'Drive with a phone Bluetooth terminal app (classic ESP32 only).',w:['L298N IN1 → 27, IN2 → 26, IN3 → 25, IN4 → 33 (ENA/ENB jumpers on).','Pair with "Electrofly-Car" and send F, B, L, R, S.'],o:'Got: F\nGot: S',c:`#include <BluetoothSerial.h>
+BluetoothSerial bt;
+const int IN1 = 27, IN2 = 26, IN3 = 25, IN4 = 33;
+
+void set(int a, int b, int c, int d) {
+  digitalWrite(IN1, a); digitalWrite(IN2, b); digitalWrite(IN3, c); digitalWrite(IN4, d);
+}
+
+void setup() {
+  Serial.begin(115200);
+  bt.begin("Electrofly-Car");
+  int p[] = {IN1, IN2, IN3, IN4};
+  for (int i : p) pinMode(i, OUTPUT);
+}
+
+void loop() {
+  if (!bt.available()) return;
+  char c = bt.read();
+  Serial.print("Got: "); Serial.println(c);
+  if (c == 'F') set(1,0,1,0);
+  else if (c == 'B') set(0,1,0,1);
+  else if (c == 'L') set(0,1,1,0);
+  else if (c == 'R') set(1,0,0,1);
+  else set(0,0,0,0);
+}`,x:'Add speed levels 1–9 using PWM on ENA/ENB.'},
+{t:'ESP-NOW: board to board',l:3,b:'esp32',parts:['esp32'],g:'Send data between two ESP32s without a router.',w:['Flash the receiver first and note its MAC address from Serial.','Put that MAC in the sender code below.'],o:'Send status: OK  (count {1-500})',c:`// SENDER — needs the receiver's MAC address
+#include <WiFi.h>
+#include <esp_now.h>
+uint8_t peer[] = {0x24, 0x6F, 0x28, 0xAA, 0xBB, 0xCC};
+struct Msg { int count; float value; } msg;
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  Serial.print("My MAC: "); Serial.println(WiFi.macAddress());
+  if (esp_now_init() != ESP_OK) { Serial.println("ESP-NOW failed"); return; }
+  esp_now_peer_info_t p = {};
+  memcpy(p.peer_addr, peer, 6);
+  esp_now_add_peer(&p);
+}
+
+void loop() {
+  msg.count++; msg.value = analogRead(34) / 4095.0;
+  esp_err_t r = esp_now_send(peer, (uint8_t*)&msg, sizeof(msg));
+  Serial.printf("Send status: %s  (count %d)\\n", r == ESP_OK ? "OK" : "FAIL", msg.count);
+  delay(500);
+}`,x:'Build a joystick remote for the rover.'},
+{t:'Line follower (2 sensors)',l:2,b:'uno',parts:['tcrt','l298n','bo','chassis'],g:'Combine sensors and motors into your first autonomous robot.',w:['Left sensor → D2, right sensor → D3 (HIGH on black).','L298N ENA → D5, IN1 → D7, IN2 → D8, IN3 → D9, IN4 → D10, ENB → D6.'],o:'L:{0-1} R:{0-1}',c:`const int SL = 2, SR = 3;
+const int ENA = 5, IN1 = 7, IN2 = 8, IN3 = 9, IN4 = 10, ENB = 6;
+int SPEED = 150;
+
+void motors(int l, int r) {
+  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));
+  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));
+}
+
+void setup() {
+  int p[] = {ENA, IN1, IN2, IN3, IN4, ENB};
+  for (int i : p) pinMode(i, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  bool l = digitalRead(SL), r = digitalRead(SR);
+  if (!l && !r) motors(SPEED, SPEED);        // line between sensors
+  else if (l && !r) motors(-80, SPEED);      // line under left → turn left
+  else if (!l && r) motors(SPEED, -80);      // turn right
+  else motors(0, 0);                         // cross / end
+  Serial.print("L:"); Serial.print(l); Serial.print(" R:"); Serial.println(r);
+}`,x:'Upgrade to 5 sensors with PID (lesson 28).'},
+{t:'Obstacle-avoiding robot',l:2,b:'uno',parts:['hcsr04','sg90','l298n','bo'],g:'Look left and right with a servo and choose the clearer path.',w:['HC-SR04 Trig → D12, Echo → D11 on an SG90 (signal → D3).','Motors on L298N as in lesson 25.','Try it in the Simulator → Avoid mode.'],o:'Front {10-120} cm',c:`#include <Servo.h>
+Servo neck;
+const int TRIG = 12, ECHO = 11;
+const int ENA = 5, IN1 = 7, IN2 = 8, IN3 = 9, IN4 = 10, ENB = 6;
+
+int dist() {
+  digitalWrite(TRIG, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10); digitalWrite(TRIG, LOW);
+  long t = pulseIn(ECHO, HIGH, 25000);
+  return t ? t * 0.0343 / 2 : 400;
+}
+void motors(int l, int r) {
+  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));
+  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));
+}
+int look(int a) { neck.write(a); delay(350); return dist(); }
+
+void setup() {
+  int p[] = {ENA, IN1, IN2, IN3, IN4, ENB, TRIG};
+  for (int i : p) pinMode(i, OUTPUT);
+  pinMode(ECHO, INPUT); neck.attach(3); neck.write(90);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int d = dist();
+  Serial.print("Front "); Serial.print(d); Serial.println(" cm");
+  if (d > 30) { motors(170, 170); return; }
+  motors(-150, -150); delay(250); motors(0, 0);
+  int left = look(160), right = look(20); neck.write(90);
+  if (left > right) motors(-160, 160); else motors(160, -160);
+  delay(350);
+}`,x:'Add a buzzer that beeps when it reverses.'},
+{t:'ESP32 touch keys',l:1,b:'esp32',parts:['esp32'],g:'Turn any wire or foil into a touch button.',w:['A jumper wire or foil on GPIO 4 (T0).','Touch it and watch the value drop.'],o:'T0 = {10-70}',c:`const int LED = 2, THRESHOLD = 30;
+
+void setup() { Serial.begin(115200); pinMode(LED, OUTPUT); }
+
+void loop() {
+  int v = touchRead(T0);          // GPIO 4
+  Serial.print("T0 = "); Serial.println(v);
+  digitalWrite(LED, v < THRESHOLD);
+  delay(100);
+}`,x:'Make a 4-key touch piano with a buzzer.'},
+{t:'PID line follower (5 sensors)',l:3,b:'uno',parts:['ir5','tb6612','n20'],g:'Smooth, fast line following with a PID controller.',w:['Array S1–S5 → A0–A4.','TB6612: PWMA → D5, AIN1 → D7, AIN2 → D8, PWMB → D6, BIN1 → D9, BIN2 → D10, STBY → 5V.','Tune KP first, then KD, then a little KI.'],o:'pos:{-2000-2000} corr:{-120-120}',c:`const int S[5] = {A0, A1, A2, A3, A4};
+const int PWMA = 5, AIN1 = 7, AIN2 = 8, PWMB = 6, BIN1 = 9, BIN2 = 10;
+float KP = 0.08, KI = 0.0, KD = 0.6;
+int BASE = 160, last = 0; long sum = 0;
+
+void motors(int l, int r) {
+  l = constrain(l, -255, 255); r = constrain(r, -255, 255);
+  digitalWrite(AIN1, l > 0); digitalWrite(AIN2, l < 0); analogWrite(PWMA, abs(l));
+  digitalWrite(BIN1, r > 0); digitalWrite(BIN2, r < 0); analogWrite(PWMB, abs(r));
+}
+
+int position() {                      // -2000 (left) … +2000 (right)
+  long num = 0, den = 0;
+  for (int i = 0; i < 5; i++) {
+    int v = 1023 - analogRead(S[i]);  // bigger on black (invert if needed)
+    num += (long)v * (i - 2) * 1000; den += v;
+  }
+  return den ? num / den : last;
+}
+
+void setup() {
+  int p[] = {PWMA, AIN1, AIN2, PWMB, BIN1, BIN2};
+  for (int i : p) pinMode(i, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  int e = position();
+  sum = constrain(sum + e, -20000, 20000);
+  int corr = KP * e + KI * sum + KD * (e - last);
+  last = e;
+  motors(BASE + corr, BASE - corr);
+  Serial.print("pos:"); Serial.print(e); Serial.print(" corr:"); Serial.println(corr);
+}`,x:'Add a start button and auto-calibration on boot.'},
+{t:'Solar tracker',l:2,b:'uno',parts:['ldr','sg90','solar'],g:'Turn a panel towards the brightest light.',w:['Two LDR dividers → A0 (left) and A1 (right).','Servo signal → D9, panel mounted on the horn.'],o:'L:{200-800} R:{200-800} angle:{20-160}',c:`#include <Servo.h>
+Servo pan;
+int angle = 90;
+
+void setup() { pan.attach(9); Serial.begin(9600); }
+
+void loop() {
+  int l = analogRead(A0), r = analogRead(A1);
+  int diff = l - r;
+  if (abs(diff) > 25) angle += (diff > 0) ? 1 : -1;
+  angle = constrain(angle, 10, 170);
+  pan.write(angle);
+  Serial.print("L:"); Serial.print(l); Serial.print(" R:"); Serial.print(r);
+  Serial.print(" angle:"); Serial.println(angle);
+  delay(30);
+}`,x:'Add a second servo for tilt (dual-axis).'}
+].map((x,i)=>({...x,id:i+1}));
+
+/* ---------- ROBOTS ---------- */
+const R=[
+{id:'line',n:'Line follower',l:0,b:'nano',les:25,parts:[['nano',1],['tcrt',2],['l298n',1],['bo',2],['chassis',1],['18650',2]],how:'Two IR sensors look at the floor. When the line drifts under one sensor, that side\'s motor slows so the robot steers back.',st:['Mount motors and caster on the chassis.','Fix sensors 5–10 mm above the floor at the front, ~2 cm apart.','Wire the L298N and battery; join all grounds.','Upload lesson 25 and calibrate each sensor pot on black tape.','Tune SPEED and turning values on a test track.']},
+{id:'avoid',n:'Obstacle avoider',l:1,b:'uno',les:26,parts:[['uno',1],['hcsr04',1],['sg90',1],['l298n',1],['bo',4],['chassis',1],['18650',2]],how:'An ultrasonic sensor on a servo "neck" measures distance. When something is closer than 30 cm, it backs up, looks both ways and turns to the clearer side.',st:['Build the 4WD chassis.','Mount the servo at the front and the HC-SR04 on its horn.','Wire motors through the L298N.','Upload lesson 26.','Test in the Simulator first, then on the floor.']},
+{id:'btcar',n:'Bluetooth RC car',l:1,b:'uno',les:23,parts:[['uno',1],['hc05',1],['l298n',1],['bo',4],['chassis',1],['18650',2]],how:'A phone app sends letters (F, B, L, R, S) over Bluetooth; the board sets motor directions for each.',st:['Build the chassis and motor wiring.','HC-05 TX → D10, RX → D11 through a 1k/2k divider.','Use SoftwareSerial at 9600 baud.','Pair the phone (PIN 1234) and use a Bluetooth controller app.','Map buttons to letters.']},
+{id:'wifirover',n:'Wi-Fi web rover',l:2,b:'esp32',les:22,parts:[['esp32',1],['l298n',1],['bo',4],['hcsr04',1],['chassis',1],['18650',2],['lm2596',1]],how:'The ESP32 hosts a web page with arrow buttons; any phone on the same Wi-Fi drives it — no app needed.',st:['Follow the Build a rover guide with the ESP32 option.','Power the ESP32 from a buck converter set to 5 V.','Flash the rover code and open the IP address.','Add live distance readout to the page.']},
+{id:'edge',n:'Table-edge avoider',l:0,b:'nano',les:12,parts:[['nano',1],['ir',2],['l298n',1],['bo',2],['chassis',1],['18650',2]],how:'Downward IR sensors see the table surface. When one loses it, the robot reverses and turns away from the edge.',st:['Point two IR sensors down at the front corners.','Use LOW = surface, HIGH = edge.','Reverse 300 ms and turn on edge.']},
+{id:'maze',n:'Maze solver',l:3,b:'esp32',les:28,parts:[['esp32',1],['vl53l0x',3],['n20',2],['tb6612',1],['speedenc',2],['chassis',1],['lipo',1]],how:'Three ToF sensors see walls; encoders measure cells travelled. Start with the left-hand rule, then flood-fill to find the shortest path.',st:['Mount sensors left, front, right.','Give each VL53L0X a new I2C address using XSHUT.','Count encoder ticks per maze cell.','Code the wall-follower, then flood fill.']},
+{id:'sumo',n:'Mini sumo robot',l:2,b:'nano',les:26,parts:[['nano',1],['sharp',2],['ir',2],['n20',2],['drv8833',1],['lipo',1]],how:'Distance sensors find the opponent, edge sensors keep it inside the white ring, and strong motors push.',st:['Keep it within 10 × 10 cm and 500 g.','Mount the edge sensors under the front.','Wait 5 s after start (rules).','Search by spinning; charge when seen.']},
+{id:'arm',n:'4-DOF robotic arm',l:2,b:'uno',les:10,parts:[['uno',1],['mg996r',2],['sg90',2],['joy',2],['lm2596',1]],how:'Four servos (base, shoulder, elbow, gripper) follow two joysticks; positions can be recorded and replayed.',st:['3D print or assemble the arm kit.','Power servos from a 5–6 V 3 A buck, not the UNO.','Map each joystick axis to one servo.','Add record/play buttons.']},
+{id:'humanoid',n:'Mini humanoid / biped',l:3,b:'esp32',les:10,parts:[['esp32',1],['sg90',8],['mpu6050',1],['oled',1],['18650',2],['lm2596',1]],how:'Servos at hips, knees and ankles move through stored poses; the MPU6050 helps keep balance and the OLED shows eyes.',st:['Print the body parts.','Centre every servo at 90° before fitting horns.','Create walking poses as angle arrays.','Interpolate between poses for smooth gait.']},
+{id:'balance',n:'Self-balancing robot',l:3,b:'esp32',les:18,parts:[['esp32',1],['mpu6050',1],['nema17',2],['a4988',2],['lipo',1]],how:'The MPU6050 measures tilt hundreds of times a second; a PID loop drives the wheels under the centre of mass.',st:['Build a tall, two-wheel frame.','Fuse accel + gyro with a complementary filter.','Tune PID: KP until it oscillates, then KD, then KI.']},
+{id:'drone',n:'Quadcopter drone',l:3,b:'esp32',les:18,parts:[['bldc',4],['flysky',1],['lipo',1],['mpu6050',1],['bmp280',1]],how:'A flight controller reads the gyro and adjusts four motor speeds to stay level; the RC radio sets throttle, pitch, roll and yaw.',st:['Assemble the frame, motors and ESCs.','Props off for all setup!','Calibrate ESCs and the radio.','Tune the angle-mode PID, then hover tests outdoors.']},
+{id:'spider',n:'Quadruped spider',l:3,b:'esp32',les:10,parts:[['esp32',1],['sg90',8],['lm2596',1],['lipo',1]],how:'Eight servos — two per leg — step through a creep gait so three legs always touch the ground.',st:['Print the legs and body.','Use a PCA9685 servo board for clean PWM.','Program creep gait steps.']},
+{id:'rocker',n:'Mars rover (rocker-bogie)',l:3,b:'esp32',les:22,parts:[['esp32',1],['n20',6],['tb6612',3],['sg90',4],['esp32cam',1],['18650',3]],how:'The rocker-bogie suspension keeps all six wheels on rough ground; corner servos steer and the camera streams video.',st:['Print the rocker and bogie links.','Wire the six motors in left/right groups.','Add camera streaming over Wi-Fi.']},
+{id:'gesture',n:'Gesture-controlled car',l:2,b:'esp32',les:24,parts:[['esp32',2],['mpu6050',1],['l298n',1],['bo',4],['chassis',1]],how:'Tilt your hand: an ESP32 glove reads the MPU6050 and sends direction by ESP-NOW to the car\'s ESP32.',st:['Build the car with the second ESP32.','Mount the MPU6050 ESP32 on a glove.','Send tilt values via ESP-NOW (lesson 24).']},
+{id:'fire',n:'Fire-fighting robot',l:2,b:'uno',les:16,parts:[['uno',1],['flame',3],['pump',1],['relay',1],['sg90',1],['l298n',1],['bo',4]],how:'Three flame sensors find the brightest fire, the car drives towards it and a servo-aimed pump sprays water.',st:['Mount flame sensors left, centre, right.','Drive towards the strongest reading.','Stop at threshold and sweep the pump.']},
+{id:'4ws',n:'4-wheel-steering RC car',l:3,b:'esp32',les:22,parts:[['esp32',1],['mg996r',2],['n20',4],['tb6612',2],['lipo',1]],how:'Front and rear servos steer; modes switch between front-only, counter-phase (tight turns) and crab (sideways).',st:['Build a chassis with steering knuckles at both ends.','Link each axle to one servo.','Add mode switching on the controller.']}
+];
+
+/* ---------- 3D ---------- */
+const HAS3D=!!window.THREE;
+function Viewer(el,opt={}){
+  if(!HAS3D){el.insertAdjacentHTML('beforeend','<p style="padding:20px" class="note">3D view needs the Three.js library to load.</p>');return null}
+  const T=THREE,r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));el.prepend(r.domElement);
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,500);
+  sc.add(new T.HemisphereLight(0xffffff,0x8899bb,.9));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(5,10,6);sc.add(dl);
+  const root=new T.Group();sc.add(root);
+  const s={th:opt.th??.7,ph:opt.ph??1.05,d:opt.d??14,auto:true,drag:null,tgt:new T.Vector3(0,opt.ty??0,0)};
+  const place=()=>{cam.position.set(s.tgt.x+s.d*Math.sin(s.ph)*Math.sin(s.th),s.tgt.y+s.d*Math.cos(s.ph),s.tgt.z+s.d*Math.sin(s.ph)*Math.cos(s.th));cam.lookAt(s.tgt)};
+  const pts=new Map();
+  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);s.auto=false});
+  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+    if(pts.size===1){s.th-=(e.clientX-p[0])*.01;s.ph=Math.min(1.5,Math.max(.15,s.ph-(e.clientY-p[1])*.01))}
+    else{const o=[...pts.entries()].find(([k])=>k!==e.pointerId)[1];const d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);s.d=Math.min(60,Math.max(4,s.d*d0/(d1||1)))}
+    pts.set(e.pointerId,[e.clientX,e.clientY])});
+  const up=e=>pts.delete(e.pointerId);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();s.d=Math.min(60,Math.max(4,s.d*(1+e.deltaY*.001)))},{passive:false});
+  const size=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+  const ro=new ResizeObserver(size);ro.observe(el);size();
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const loop=()=>{requestAnimationFrame(loop);if(!el.offsetParent)return;if(s.auto&&!still)s.th+=.003;place();r.render(sc,cam)};loop();
+  return{root,s,set(g){while(root.children.length)root.remove(root.children[0]);root.add(g)}};
+}
+const M={};const mat=(c,o={})=>{const k=c+JSON.stringify(o);return M[k]||(M[k]=new THREE.MeshStandardMaterial({color:c,roughness:.5,metalness:0,...o}))};
+function bx(w,h,d,c,x,y,z,p,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,o));m.position.set(x,y,z);p&&p.add(m);return m}
+function cyl(r,h,c,x,y,z,p,rot,o){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),mat(c,o));m.position.set(x,y,z);if(rot)m.rotation.set(...rot);p&&p.add(m);return m}
+function boardModel(b){
+  const g=new THREE.Group(),L=b.sz[0]/10,W=b.sz[1]/10,t=.16;
+  bx(L,t,W,b.col,0,0,0,g);
+  const metal={metalness:.8,roughness:.3},gold={metalness:.9,roughness:.25};
+  if(b.hp){const len=Math.min(L*.88,b.hp*.254);[1,-1].forEach(sd=>{const z=sd*(W/2-.22);bx(len,.25,.25,'#151515',0,.2,z,g);for(let i=0;i<b.hp;i++)bx(.06,.32,.06,'#d9b54a',-len/2+.127+i*(len/b.hp),.3,z,g,gold)})}
+  const f=b.f;
+  if(f.includes('esp')){bx(1.8,.08,2.5>L*.6?L*.45:1.8,'#1b1b1b',L/2-1.1,.12,0,g);bx(1.5,.25,1.5,'#c7ccd3',L/2-1.25,.25,0,g,metal)}
+  else if(f.includes('escm')){bx(.9,.2,.9,'#c7ccd3',0,.18,0,g,metal)}
+  else if(!f.includes('pi')&&!f.includes('mb')){const c=Math.min(L,W)*.28;bx(c,.12,c,'#111',0,.14,0,g)}
+  const usb=f.find(x=>x.startsWith('usb'));
+  if(usb){const big=usb==='usbB';bx(big?1.6:.6,big?1.1:.3,big?1.2:.8,'#c7ccd3',-L/2+(big?.6:.25),big?.6:.23,f.includes('jack')?-W*.22:0,g,metal)}
+  if(f.includes('jack'))bx(1.4,1.1,.9,'#111',-L/2+.7,.6,W*.3,g);
+  if(f.includes('cam')){bx(.85,.3,.85,'#111',-L*.15,.25,0,g);cyl(.3,.4,'#0b0f1a',-L*.15,.55,0,g,null,{metalness:.6})}
+  if(f.includes('pi')){const len=5.1;bx(len,.25,.5,'#151515',.2,.2,-W/2+.45,g);for(let i=0;i<20;i++)for(let j=0;j<2;j++)bx(.06,.32,.06,'#d9b54a',.2-len/2+.13+i*.254,.3,-W/2+.33+j*.25,g,gold);
+    bx(1.6,1.4,1.3,'#c7ccd3',L/2-.9,.75,W*.3,g,metal);bx(1.6,1.5,1.3,'#c7ccd3',L/2-.9,.75,-W*.05,g,metal);bx(1.4,.15,1.4,'#c7ccd3',-.5,.15,.6,g,metal);bx(.8,.3,.6,'#c7ccd3',-L/2+.35,.25,W*.3,g,metal)}
+  if(f.includes('mb')){for(let i=0;i<5;i++)for(let j=0;j<5;j++)bx(.18,.08,.3,'#ff3b30',-.9+i*.45,.12,-.9+j*.45,g,{emissive:'#ff1a10',emissiveIntensity:.6});
+    [[-1.8,0],[1.8,0]].forEach(([x])=>{bx(.6,.2,.6,'#222',x,.15,0,g);cyl(.18,.1,'#111',x,.28,0,g)});bx(L*.9,.04,.5,'#d9b54a',0,0,W/2-.25,g,gold)}
+  if(f.includes('matrix'))for(let i=0;i<12;i++)for(let j=0;j<8;j++)bx(.12,.06,.12,'#f2f2f2',-1.4+i*.22,.12,-.6+j*.2,g);
+  bx(.14,.07,.08,'#33ff66',L*.25,.12,W*.3,g,{emissive:'#22ff55',emissiveIntensity:.8});
+  bx(.14,.07,.08,'#ff4433',L*.25+.25,.12,W*.3,g,{emissive:'#ff3322',emissiveIntensity:.8});
+  return g;
+}
+
+/* ---------- SHOP LINKS ---------- */
+const SITE='https://electroflytechstudio.in/';
+const BUY={}; // part id -> shop product id, when it differs from "efl-<part id>"
+const buyUrl=id=>SITE+'#item-'+(BUY[id]||'efl-'+id);
+const SHOP=SITE+'#shop';
+const NOBUY=new Set(['printer']);
+
+/* ---------- REALISTIC PART MODELS ---------- */
+const MET={metalness:.85,roughness:.3},GLD={metalness:.9,roughness:.25},GLS={transparent:true,opacity:.55,roughness:.1};
+const TX={};
+function tex(key,w,h,fn){if(TX[key])return TX[key];const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return TX[key]=new THREE.MeshStandardMaterial({map:t,roughness:.55})}
+function tbx(w,h,d,m,x,y,z,p,side){const mats=[0,0,0,0,0,0].map(()=>mat('#151515'));mats[side??2]=m;const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mats);o.position.set(x,y,z);p.add(o);return o}
+function sph(r,c,x,y,z,p,o,half){const m=new THREE.Mesh(new THREE.SphereGeometry(r,28,18,0,Math.PI*2,0,half?Math.PI/2:Math.PI),mat(c,o));m.position.set(x,y,z);p.add(m);return m}
+function tor(r,t,c,x,y,z,p,o){const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,14,56),mat(c,o));m.rotation.x=Math.PI/2;m.position.set(x,y,z);p.add(m);return m}
+function tube(pts,r,c,p){const cv=new THREE.CatmullRomCurve3(pts.map(q=>new THREE.Vector3(...q)));p.add(new THREE.Mesh(new THREE.TubeGeometry(cv,40,r,8,false),mat(c)))}
+const X=[0,0,Math.PI/2],Z=[Math.PI/2,0,0];
+function pcb(g,L,W,c){bx(L,.16,W,c,0,0,0,g);[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{if(L>1.6&&W>1.2)cyl(.16,.18,'#d9c27a',a*(L/2-.28),.005,b*(W/2-.28),g,null,GLD)})}
+function pins(g,n,L,W,side='x'){const len=n*.254;if(side==='x'){bx(.25,.25,len,'#111',-L/2+.18,.2,0,g);for(let i=0;i<n;i++)bx(.9,.06,.06,'#d9b54a',-L/2-.27,.2,-len/2+.127+i*.254,g,GLD)}else{bx(len,.25,.25,'#111',0,.2,W/2-.18,g);for(let i=0;i<n;i++)bx(.06,.06,.9,'#d9b54a',-len/2+.127+i*.254,.2,W/2+.27,g,GLD)}}
+function vpins(g,n,x,z,along='x'){const len=n*.254;bx(along==='x'?len:.25,.25,along==='x'?.25:len,'#111',x,-.2,z,g);for(let i=0;i<n;i++){const o=-len/2+.127+i*.254;bx(.06,.7,.06,'#d9b54a',along==='x'?x+o:x,-.55,along==='x'?z:z+o,g,GLD)}}
+const chip=(g,x,z,s=.6,c='#141414',h=.12)=>bx(s,h,s,c,x,.08+h/2,z,g);
+const led=(g,x,z,c)=>bx(.18,.08,.1,c,x,.12,z,g,{emissive:c,emissiveIntensity:.9});
+function pot(g,x,z){bx(.62,.5,.62,'#2a62d9',x,.33,z,g);cyl(.2,.1,'#eceff2',x,.62,z,g,null,MET);bx(.28,.02,.06,'#888',x,.68,z,g)}
+function term(g,n,x,z,c='#2a62d9'){const len=n*.5;bx(.8,.85,len,c,x,.5,z,g);for(let i=0;i<n;i++)cyl(.16,.06,'#c7ccd3',x,.95,z-len/2+.25+i*.5,g,null,MET)}
+function cap(g,x,z,r=.3,h=.8,c='#1b1b1b'){cyl(r,h,c,x,.08+h/2,z,g);cyl(r*.98,.02,'#c7ccd3',x,.09+h,z,g,null,MET)}
+function legs(g,n,x,y,z,len=1.2){for(let i=0;i<n;i++)bx(.05,len,.05,'#c7ccd3',x+(i-(n-1)/2)*.254,y-len/2,z,g,MET)}
+function to92(g,x,z,c='#141414'){const m=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.5,24,1,false,0,Math.PI),mat(c));m.position.set(x,.5,z);m.rotation.y=Math.PI/2;g.add(m);legs(g,3,x,.25,z,.9)}
+function to220(g,x,z,tab=true){bx(1,1.5,.45,'#141414',x,.95,z,g);if(tab)bx(1,1.1,.12,'#c7ccd3',x,2.1,z-.17,g,MET);legs(g,3,x,.2,z,.4)}
+function screen(key,w,h,bg,fg,lines,font,glow){return tex(key,w,h,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=fg;c.font=font;c.textBaseline='middle';if(glow){c.shadowColor=fg;c.shadowBlur=6}lines.forEach((t,i)=>c.fillText(t,W*.06,H*(i+.5)/lines.length))})}
+function ant(key){return tex(key,128,64,(c,W,H)=>{c.fillStyle='#0d6b3a';c.fillRect(0,0,W,H);c.strokeStyle='#d9b54a';c.lineWidth=5;c.beginPath();c.moveTo(6,H-10);for(let i=0;i<7;i++){const x=10+i*16;c.lineTo(x,10);c.lineTo(x+8,10);c.lineTo(x+8,H-10);c.lineTo(x+16,H-10)}c.stroke()})}
+function breakout(g,c,L,W,n,chipC='#141414',cs=.45){pcb(g,L,W,c);chip(g,.2,0,cs,chipC);chip(g,-.35,.45,.25);chip(g,.7,-.4,.25,'#7a5a2a');led(g,.8,.5,'#30ff60');vpins(g,n,0,-W/2+.25)}
+function irMod(g,eye,col='#1d3fa8'){pcb(g,3.2,1.45,col);pot(g,.15,-.1);chip(g,-.75,0,.5);led(g,-.25,.5,'#ff3030');led(g,.55,.5,'#30ff60');eye(g);pins(g,3,3.2,1.45,'x')}
+function motorCan(g,x,y,z,r=1,l=2.4,c='#c7ccd3'){cyl(r,l,c,x,y,z,g,X,MET);cyl(r*.4,.12,'#222',x+l/2,y,z,g,X);bx(.06,.4,.3,'#d9b54a',x+l/2+.05,y+r*.5,z,g,GLD)}
+function servoBody(g,c,L,H,W){bx(L,H,W,c,0,H/2,0,g,{transparent:c==='#2f6fe0',opacity:.85,roughness:.3});bx(L*1.42,.25,W,c,0,H*.72,0,g);cyl(W*.42,.5,c,L*.22,H+.25,0,g);cyl(.2,.4,'#eee',L*.22,H+.6,0,g);bx(.32,.18,L*.95,'#f5f5f5',L*.22,H+.82,0,g);cyl(.22,.18,'#f5f5f5',L*.22,H+.82,0,g);[['#6b3a1e',-.12],['#d32f2f',0],['#ff8a1f',.12]].forEach(([cc,o])=>tube([[-L/2,.4,o],[-L/2-1.2,.3,o],[-L/2-2.2,.1,o*2]],.06,cc,g))}
+const MD={};const meshT=()=>tex('mesh',64,64,(c,W)=>{c.fillStyle='#333';c.fillRect(0,0,W,W);c.fillStyle='#777';for(let i=0;i<W;i+=6)for(let j=0;j<W;j+=6)c.fillRect(i,j,3,3)});
+MD.hcsr04=g=>{pcb(g,4.5,2,'#1f5fd1');[-1.3,1.3].forEach(x=>{cyl(.8,1.2,'#d0d4da',x,.68,0,g,null,MET);tbx(1.32,.02,1.32,meshT(),x,1.29,0,g,2)});bx(.55,.3,.22,'#d0d4da',0,.25,-.65,g,MET);chip(g,0,.3,.4);pins(g,4,4.5,2,'z')};
+MD.ir=g=>irMod(g,g=>{cyl(.25,.7,'#e8eefc',1.85,.38,.32,g,X,GLS);cyl(.25,.7,'#151515',1.85,.38,-.32,g,X)});
+MD.tcrt=g=>irMod(g,g=>{bx(.62,.55,1.05,'#141414',1.25,.38,0,g);[-.25,.25].forEach(z=>cyl(.14,.05,z<0?'#355':'#69c',1.25,.67,z,g))});
+MD.flame=g=>irMod(g,g=>cyl(.25,.7,'#141414',1.85,.38,0,g,X));
+MD.sound=g=>irMod(g,g=>{cyl(.5,.6,'#c7ccd3',1.25,.38,0,g,null,MET);cyl(.42,.02,'#222',1.25,.69,0,g)});
+MD.ldr=g=>irMod(g,g=>{cyl(.26,.1,'#c9772f',1.3,.68,0,g);bx(.3,.105,.04,'#5a3510',1.3,.69,0,g);legs(g,2,1.3,.62,0,.5)});
+MD.pir=g=>{pcb(g,3.2,2.4,'#167a3b');bx(2.3,.4,2.3,'#f2f2f2',0,.3,0,g);sph(1.1,'#fafafa',0,.5,0,g,{roughness:.8},true);vpins(g,3,0,-.9);pot(g,1.2,.9);pot(g,-1.2,.9)};
+const dht=(c)=>g=>{pcb(g,2.8,1.6,'#1f4fa0');const gr=tex('grille'+c,64,96,(x,W,H)=>{x.fillStyle=c;x.fillRect(0,0,W,H);x.fillStyle='#0004';for(let i=8;i<W-6;i+=12)for(let j=8;j<H*.75;j+=12)x.fillRect(i,j,7,7)});tbx(1.55,1.95,.6,gr,.3,1.05,0,g,4);bx(1.55,1.95,.6,c,.3,1.05,-.01,g);led(g,-.9,.5,'#ff3030');pins(g,3,2.8,1.6,'x')};
+MD.dht11=dht('#2f7bd6');MD.dht22=dht('#f3f3f3');
+MD.ds18b20=g=>{cyl(.3,3.2,'#cfd4da',1.6,.3,0,g,X,MET);sph(.3,'#cfd4da',3.2,.3,0,g,MET);cyl(.33,.8,'#111',-.3,.3,0,g,X);tube([[-.7,.3,0],[-2,.3,.6],[-3.5,.3,-.2],[-4.8,.3,.4]],.22,'#111',g)};
+MD.lm35=g=>to92(g,0,0);MD.hall=g=>to92(g,0,0,'#222');
+const brk=(c,L=2,W=1.6,n=4,cc,cs)=>g=>breakout(g,c,L,W,n,cc,cs);
+MD.bmp280=brk('#6a2fb5',1.5,1.15,4,'#c7ccd3',.3);MD.bme280=brk('#6a2fb5',1.5,1.3,4,'#c7ccd3',.3);MD.mpu6050=brk('#1f4fa0',2.1,1.6,8);MD.qmc5883=brk('#1f4fa0',1.4,1.4,5);MD.adxl345=brk('#c8102e',2,1.5,8);MD.vl53l0x=brk('#6a2fb5',1.3,1.1,6,'#222',.35);MD.tcs34725=g=>{breakout(g,'#1f4fa0',2,2,7);led(g,-.5,0,'#ffffff');led(g,.6,.1,'#ffffff')};MD.apds9960=brk('#6a2fb5',2,1.5,6);MD.max30102=brk('#6a2fb5',1.5,1.5,7,'#ddd',.5);MD.ina219=g=>{breakout(g,'#6a2fb5',2.6,2.2,6);term(g,2,.9,.2)};
+MD.sharp=g=>{bx(4.4,1.3,1.3,'#3a3a3a',0,.65,0,g);[-.9,.9].forEach(x=>cyl(.45,.06,x<0?'#0b0f1a':'#2a1010',x,.65,.66,g,Z,{metalness:.4}));bx(.6,.6,.5,'#eee',-1.6,.5,-.9,g)};
+const mq=g=>{pcb(g,3.2,2.2,'#1f4fa0');cyl(1.0,1.2,'#bfc5cc',.5,.7,0,g,null,MET);tbx(1.6,.02,1.6,meshT(),.5,1.31,0,g,2);cyl(1.05,.25,'#222',.5,.2,0,g);pot(g,-1,-.5);led(g,-1,.6,'#ff3030');pins(g,4,3.2,2.2,'x')};MD.mq2=mq;MD.mq135=mq;
+MD.touch=g=>{pcb(g,2.4,1.5,'#c8102e');cyl(.55,.02,'#e6c26a',.4,.09,0,g,null,GLD);chip(g,-.5,0,.3);vpins(g,3,-1.05,0,'z')};
+MD.reed=g=>{cyl(.22,2.2,'#dff1ff',0,.3,0,g,X,GLS);bx(.9,.04,.06,'#d9b54a',-.4,.3,0,g,GLD);bx(.9,.04,.06,'#d9b54a',.4,.32,0,g,GLD);[-1.6,1.6].forEach(x=>bx(1,.05,.05,'#ccc',x,.3,0,g,MET))};
+MD.encoder=g=>{pcb(g,2.6,1.9,'#1f4fa0');bx(1.3,.7,1.3,'#c7ccd3',.2,.45,0,g,MET);cyl(.35,.9,'#c7ccd3',.2,1.25,0,g,null,MET);cyl(.6,.8,'#151515',.2,1.95,0,g);pins(g,5,2.6,1.9,'x')};
+MD.speedenc=g=>{pcb(g,3.2,1.4,'#1f4fa0');bx(.5,1,1,'#151515',1,.6,-.35,g);bx(.5,1,1,'#151515',1,.6,.55,g);pot(g,-.3,0);pins(g,3,3.2,1.4,'x')};
+MD.pot=g=>{cyl(.85,.6,'#c7ccd3',0,.3,0,g,null,MET);cyl(.3,.6,'#c7ccd3',0,.9,0,g,null,MET);cyl(.12,1.2,'#d9d9d9',0,1.6,0,g,null,MET);cyl(.6,.9,'#1f1f1f',0,1.9,0,g);legs(g,3,0,.05,.85,.7)};
+MD.joy=g=>{pcb(g,3.4,2.6,'#141414');bx(1.6,.9,1.6,'#2a2a2a',.2,.55,0,g);sph(.7,'#1d1d1d',.2,1.1,0,g,{},true);cyl(.18,1.1,'#111',.2,1.7,0,g);cyl(.65,.3,'#111',.2,2.3,0,g);pins(g,5,3.4,2.6,'x')};
+MD.btn=g=>{bx(1.2,.35,1.2,'#141414',0,.18,0,g);bx(1.2,.05,1.2,'#c7ccd3',0,.38,0,g,MET);cyl(.35,.3,'#e33',0,.55,0,g);[[-1,-1],[1,1],[1,-1],[-1,1]].forEach(([a,b])=>bx(.06,.5,.12,'#ccc',a*.6,-.1,b*.4,g,MET))};
+MD.tilt=g=>{cyl(.3,1,'#c7ccd3',0,.6,0,g,null,MET);legs(g,2,0,.1,0,.8)};
+MD.keypad=g=>{tbx(6.9,.08,7.6,tex('keys',256,280,(c,W,H)=>{c.fillStyle='#111';c.fillRect(0,0,W,H);const k='123A456B789C*0#D';c.font='bold 30px Archivo';c.textAlign='center';c.textBaseline='middle';for(let i=0;i<16;i++){const x=12+(i%4)*60,y=12+Math.floor(i/4)*66;c.fillStyle=i%4===3?'#d22':'#1f5fd1';c.fillRect(x,y,52,56);c.fillStyle='#fff';c.fillText(k[i],x+26,y+30)}}),0,.04,0,g,2);bx(2,.04,3,'#151515',0,.01,5.2,g);for(let i=0;i<8;i++)bx(.06,.06,.6,'#d9b54a',-.9+i*.254,.01,7,g,GLD)};
+MD.rc522=g=>{tbx(6,.16,4,tex('rfid',240,160,(c,W,H)=>{c.fillStyle='#1f4fa0';c.fillRect(0,0,W,H);c.strokeStyle='#d9b54a';c.lineWidth=4;for(let i=0;i<4;i++)c.strokeRect(70+i*8,12+i*8,155-i*16,136-i*16)}),0,0,0,g,2);chip(g,-2,0,.7);bx(.5,.3,.25,'#c7ccd3',-2.2,.25,1.2,g,MET);pins(g,8,6,4,'x')};
+MD.finger=g=>{bx(4.2,2,2,'#2a2a2a',0,1,0,g);cyl(.8,.1,'#4fa8ff',0,2.02,0,g,null,{transparent:true,opacity:.7,emissive:'#2266ff',emissiveIntensity:.4});tube([[-2.1,.6,0],[-3,.6,.5],[-4,.4,0]],.12,'#d32f2f',g)};
+MD.gps=g=>{pcb(g,3.6,2.6,'#1f4fa0');bx(2.5,.4,2.5,'#c9a46a',0,.32,0,g);bx(.9,.02,.9,'#d9d9d9',0,.53,0,g,MET);vpins(g,4,-1,-1.1)};
+MD.hx711=g=>{bx(8,1.27,1.27,'#c4cad0',0,.64,0,g,{metalness:.6,roughness:.4});cyl(.4,1.3,'#9aa',0,.64,0,g,Z);[-1.1,1.1].forEach(x=>cyl(.28,1.3,'#9aa',x,.64,0,g,Z));[['#d32f2f',.15],['#111',.05],['#2f7d32',-.05],['#eee',-.15]].forEach(([c,o])=>tube([[-4,.9,o],[-5,1,o],[-6,.8,o*3]],.05,c,g))};
+MD.acs712=g=>{pcb(g,3.1,1.4,'#c8102e');term(g,2,.9,0);chip(g,-.3,0,.5);pins(g,3,3.1,1.4,'x')};
+MD.volt=g=>{pcb(g,3,1.4,'#c8102e');term(g,2,.8,0,'#2a62d9');chip(g,-.4,.3,.3,'#d9b54a');pins(g,3,3,1.4,'x')};
+MD.irrx=g=>{bx(.65,.8,.35,'#141414',0,.6,0,g);sph(.25,'#141414',0,.65,.18,g,{roughness:.2});legs(g,3,0,.2,0,.8)};
+const arr=n=>g=>{pcb(g,1+n*1,1.5,'#141414');for(let i=0;i<n;i++)bx(.5,.35,.7,'#0f0f0f',-n/2+.5+i,.25,.2,g);pins(g,n+2,1+n,1.5,'z')};MD.ir5=arr(5);MD.qtr8=arr(8);
+MD.bo=g=>{bx(6.5,2.25,2.25,'#ffc02e',0,1.12,0,g,{roughness:.45});motorCan(g,4.4,1.12,0,1,2.4);cyl(.27,4.2,'#f2f2f2',-1.6,1.12,0,g,Z);[[-2.8,1.6],[-2.8,.6]].forEach(([x,y])=>cyl(.17,2.3,'#a07a10',x,y,0,g,Z))};
+MD.n20=g=>{bx(1,1.2,1.2,'#c7ccd3',0,.6,0,g,MET);motorCan(g,1.2,.6,0,.62,1.5);cyl(.15,1,'#ddd',-1,.6,0,g,X,MET)};
+MD.sg90=g=>servoBody(g,'#2f6fe0',2.3,2.2,1.2);MD.mg996r=g=>servoBody(g,'#151515',4,3.6,2);
+MD.byj=g=>{cyl(1.4,1.9,'#c7ccd3',0,.95,0,g,null,MET);bx(1.6,1.6,.9,'#2f6fe0',0,.8,1.6,g);bx(3.5,.12,.6,'#c7ccd3',0,1.85,0,g,MET);cyl(.25,1,'#eee',0,2.4,-.8,g,null,MET);tube([[0,.9,2],[0,.5,3.5],[0,.2,5]],.15,'#d32f2f',g)};
+MD.nema17=g=>{bx(4.2,.8,4.2,'#2a2a2a',0,.4,0,g);bx(4.2,2.4,4.2,'#c7ccd3',0,2,0,g,MET);bx(4.2,.8,4.2,'#2a2a2a',0,3.6,0,g);cyl(1.1,.2,'#c7ccd3',0,4.1,0,g,null,MET);cyl(.25,2.2,'#e9e9e9',0,5.1,0,g,null,MET);bx(1.2,.7,.8,'#f2f2f2',-1.4,.4,2.2,g)};
+const drv=(c,hs)=>g=>{pcb(g,2,1.55,c);chip(g,0,0,.55);if(hs)for(let i=0;i<5;i++)bx(.08,.5,.9,'#c7ccd3',-.32+i*.16,.5,0,g,MET);pot(g,.7,.45);vpins(g,8,0,-.65);vpins(g,8,0,.65)};
+MD.a4988=drv('#2f8a3a',true);MD.tb6612=drv('#c8102e');MD.drv8833=drv('#6a2fb5');
+MD.l298n=g=>{pcb(g,4.3,4.3,'#c8102e');bx(1.6,.3,2.4,'#141414',-.6,.25,0,g);for(let i=0;i<8;i++)bx(1.6,2.2,.12,'#141414',-.6,1.4,-1.1+i*.31,g,{roughness:.3,metalness:.4});term(g,2,1.7,1.5);term(g,2,1.7,-1.5);term(g,3,-1.75,0);[[1,.3],[1.1,-.4]].forEach(([x,z])=>cap(g,x,z,.4,1));chip(g,.9,-.1,.45);led(g,.2,1.8,'#ff3030');vpins(g,6,1.6,0,'z')};
+MD.l293d=g=>{pcb(g,3,2.2,'#1f4fa0');bx(2,.35,.65,'#141414',0,.25,0,g);for(let i=0;i<8;i++)[-.4,.4].forEach(z=>bx(.06,.3,.12,'#c7ccd3',-.88+i*.254,.15,z,g,MET));term(g,2,1.2,.6);term(g,2,1.2,-.6)};
+MD.bldc=g=>{cyl(1.4,.4,'#222',0,.2,0,g);cyl(1.4,1.3,'#c8102e',0,1.05,0,g,null,{metalness:.6,roughness:.3});cyl(1.1,.2,'#141414',0,1.8,0,g);cyl(.25,1.2,'#ddd',0,2.3,0,g,null,MET);bx(4.5,.6,2.4,'#2f6fe0',4,.3,0,g);[['#d32f2f',-.6],['#111',.6]].forEach(([c,z])=>tube([[6.2,.3,z],[7.2,.3,z*1.4]],.18,c,g))};
+MD.relay=g=>{pcb(g,5,2.6,'#1f4fa0');tbx(1.9,1.55,1.55,tex('relay',128,104,(c,W,H)=>{c.fillStyle='#1d5fd8';c.fillRect(0,0,W,H);c.fillStyle='#fff';c.font='bold 16px Archivo';c.fillText('SRD-05VDC',10,34);c.font='12px Archivo';c.fillText('10A 250VAC',10,58);c.fillText('10A 30VDC',10,78)}),.4,.86,0,g,2);bx(1.9,1.55,1.55,'#1d5fd8',.4,.86,-.01,g);term(g,3,2,0);chip(g,-1.3,.6,.3);led(g,-1.3,-.6,'#ff3030');pins(g,3,5,2.6,'x')};
+MD.buzzer=g=>{cyl(.6,.95,'#141414',0,.48,0,g);cyl(.12,.02,'#555',0,.96,0,g);legs(g,2,0,.05,0,.8)};
+MD.vib=g=>{cyl(.5,.27,'#c7ccd3',0,.14,0,g,null,MET);[['#d32f2f',.1],['#1f5fd1',-.1]].forEach(([c,z])=>tube([[.5,.14,z],[1.4,.14,z],[2.4,.1,z*3]],.05,c,g))};
+MD.solenoid=g=>{bx(5.4,2.7,4,'#bfc5cc',0,1.35,0,g,MET);bx(1.2,1,1.4,'#d9d9d9',3.2,1.6,0,g,MET);[['#d32f2f',.3],['#111',-.3]].forEach(([c,z])=>tube([[-2.7,1,z],[-4,1,z*2]],.08,c,g))};
+MD.pump=g=>{cyl(1.2,3.5,'#cfd3d8',0,1.2,0,g,X);cyl(.4,1.3,'#f2f2f2',1.2,2.7,0,g);cyl(.35,1,'#f2f2f2',-1.8,1.2,0,g,X)};
+MD.mosfet=g=>{pcb(g,3.3,2.4,'#1f4fa0');to220(g,0,.3);term(g,2,1.2,.4);term(g,2,-1.2,.4);vpins(g,3,0,-.9)};
+MD.led=g=>{cyl(.25,.55,'#ff2a2a',0,.4,0,g,null,{transparent:true,opacity:.85,emissive:'#ff1010',emissiveIntensity:.5});sph(.25,'#ff2a2a',0,.68,0,g,{transparent:true,opacity:.85,emissive:'#ff1010',emissiveIntensity:.5},true);cyl(.29,.08,'#ff2a2a',0,.12,0,g,null,{transparent:true,opacity:.85});legs(g,2,0,.1,0,2.2)};
+MD.rgbled=g=>{cyl(.25,.55,'#f2f2f2',0,.4,0,g,null,GLS);sph(.25,'#f2f2f2',0,.68,0,g,GLS,true);legs(g,4,0,.1,0,2.2)};
+MD.ws2812=g=>{tor(2.2,.45,'#141414',0,.1,0,g);for(let i=0;i<12;i++){const a=i/12*Math.PI*2,c=new THREE.Color().setHSL(i/12,1,.55).getStyle();bx(.5,.15,.5,'#f2f2f2',Math.cos(a)*2.2,.6,Math.sin(a)*2.2,g);bx(.3,.06,.3,c,Math.cos(a)*2.2,.7,Math.sin(a)*2.2,g,{emissive:c,emissiveIntensity:1})}};
+const lcd=(rows,key,L,W)=>g=>{pcb(g,L,W,'#167a3b');bx(L*.89,.75,W*.72,'#151515',0,.46,0,g);tbx(L*.8,.02,W*.48,screen(key,512,rows*56,'#1f5fd1','#e9f4ff',rows===2?['Electrofly Lab','Learn. Build.']:['Electrofly Lab','Learn. Build.','Temp 28.4 C','Dist  42 cm'],'bold 40px "JetBrains Mono"'),0,.85,0,g,2);bx(4.2,.16,1.9,'#141414',0,-.3,0,g);for(let i=0;i<16;i++)cyl(.08,.1,'#d9c27a',-L/2+1+i*.254,.1,-W/2+.3,g,null,GLD)};
+MD.lcd1602=lcd(2,'l2',8,3.6);MD.lcd2004=lcd(4,'l4',9.8,6);
+const eyes=(c,W,H,col)=>{c.fillStyle='#000';c.fillRect(0,0,W,H);c.fillStyle=col;const r=(x,y,w,h)=>{c.beginPath();c.roundRect(x,y,w,h,20);c.fill()};r(W*.14,H*.2,W*.28,H*.6);r(W*.58,H*.2,W*.28,H*.6)};
+MD.oled=g=>{pcb(g,2.7,2.8,'#141c4a');bx(2.6,.15,1.8,'#111',0,.16,.1,g);tbx(2.3,.02,1.25,tex('oled',256,128,(c,W,H)=>eyes(c,W,H,'#7fdcff')),0,.25,.1,g,2);vpins(g,4,0,-1.1)};
+MD.oled13=g=>{pcb(g,3.6,3.6,'#141c4a');bx(3.4,.15,2.3,'#111',0,.16,.2,g);tbx(3,.02,1.6,tex('oled13',256,128,(c,W,H)=>eyes(c,W,H,'#ffffff')),0,.25,.2,g,2);vpins(g,4,0,-1.5)};
+MD.tm1637=g=>{pcb(g,4.2,2.4,'#1f4fa0');tbx(3,.6,1.4,tex('seg4',256,110,(c,W,H)=>{c.fillStyle='#161616';c.fillRect(0,0,W,H);c.fillStyle='#ff2a2a';c.shadowColor='#f00';c.shadowBlur=8;c.font='bold 92px "JetBrains Mono"';c.textBaseline='middle';c.fillText('12:34',8,H/2+4)}),0,.4,0,g,2);pins(g,4,4.2,2.4,'x')};
+MD.max7219=g=>{pcb(g,3.2,5,'#167a3b');tbx(3.2,.7,3.2,tex('mx',160,160,(c,W)=>{c.fillStyle='#1a1a1a';c.fillRect(0,0,W,W);const hrt=['01100110','11111111','11111111','11111111','01111110','00111100','00011000','00000000'];for(let i=0;i<8;i++)for(let j=0;j<8;j++){c.fillStyle=hrt[j][i]==='1'?'#ff3030':'#4a1515';c.beginPath();c.arc(10+i*20,10+j*20,7,0,7);c.fill()}}),0,.5,.4,g,2);chip(g,0,-1.8,.8);pins(g,5,3.2,5,'x')};
+const tft=(L,W,key)=>g=>{pcb(g,L,W,'#c8102e');tbx(L*.82,.25,W*.86,tex(key,320,240,(c,w,h)=>{const gr=c.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0b2559');gr.addColorStop(1,'#00a6e0');c.fillStyle=gr;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 38px Archivo';c.fillText('Electrofly',30,100);c.font='24px Archivo';c.fillText('Learn. Build. Innovate.',30,150);c.fillStyle='#ff8a1f';c.fillRect(30,175,120,10)}),.25,.2,0,g,2);pins(g,8,L,W,'x')};
+MD.st7735=tft(5.6,3.4,'tft1');MD.ili9341=tft(8.6,5.4,'tft2');
+MD.epaper=g=>{pcb(g,8.9,3.8,'#141414');tbx(7.6,.1,3.2,screen('ep',512,200,'#e9e9e2','#111',['Electrofly Tech Studio','Robotics · AI · STEM'],'bold 44px Archivo'),0,.12,0,g,2)};
+MD.seg7=g=>{tbx(1.3,.8,1.9,tex('seg1',80,120,(c,W,H)=>{c.fillStyle='#f4f4f4';c.fillRect(0,0,W,H);c.fillStyle='#ff2a2a';c.font='bold 110px "JetBrains Mono"';c.textBaseline='middle';c.fillText('8',8,H/2+6)}),0,.4,0,g,2);legs(g,5,0,0,.8,.8);legs(g,5,0,0,-.8,.8)};
+const bt=n=>g=>{pcb(g,3.7,1.6,'#1f4fa0');bx(2.7,.12,1.35,'#167a3b',.35,.14,0,g);tbx(.9,.02,1.2,ant('ant'),1.25,.21,0,g,2);chip(g,.1,0,.55);led(g,-1.2,.5,'#ff3030');pins(g,n,3.7,1.6,'x')};
+MD.hc05=bt(6);MD.hc06=bt(4);
+MD.nrf24=g=>{pcb(g,2.9,1.55,'#167a3b');tbx(1.1,.02,1.4,ant('ant'),.85,.09,0,g,2);chip(g,-.2,0,.45);bx(.45,.25,.2,'#c7ccd3',-.2,.2,.5,g,MET);vpins(g,4,-1.2,-.13,'z');vpins(g,4,-1.2,.13,'z')};
+MD.esp01=g=>{pcb(g,2.5,1.45,'#141414');tbx(.8,.02,1.3,ant('ant'),.8,.09,0,g,2);chip(g,-.2,0,.5);chip(g,-.9,.3,.35);vpins(g,4,-1.1,-.13,'z');vpins(g,4,-1.1,.13,'z')};
+MD.lora=g=>{pcb(g,1.7,1.7,'#1f4fa0');bx(1.5,.25,1.5,'#c7ccd3',0,.2,0,g,MET);cyl(.12,.15,'#d9b54a',.6,.4,.6,g,null,GLD)};
+MD.sim800=g=>{pcb(g,2.5,2.4,'#167a3b');bx(1.6,.25,1.6,'#c7ccd3',-.2,.2,0,g,MET);bx(1.5,.18,1.3,'#d9d9d9',.4,-.2,0,g,MET);for(let i=0;i<8;i++)tor(.25,.04,'#d9b54a',1.6,.4+i*.12,0,g,GLD)};
+MD.rf433=g=>{pcb(g,1.9,1.9,'#167a3b');chip(g,0,0,.5);vpins(g,3,0,-.8);const r=new THREE.Group();r.position.set(3,0,0);g.add(r);pcb(r,3,1.4,'#167a3b');chip(r,0,0,.6);pot(r,.9,0);vpins(r,4,0,-.55)};
+MD.rs485=g=>{pcb(g,4.4,1.5,'#1f4fa0');chip(g,0,0,.6);term(g,2,1.6,0);pins(g,4,4.4,1.5,'x')};
+MD.can=g=>{pcb(g,4,2.8,'#1f4fa0');chip(g,-.3,.4,.8);chip(g,.8,-.6,.5);bx(.6,.4,.25,'#c7ccd3',.6,.28,.6,g,MET);term(g,2,1.6,.4);pins(g,7,4,2.8,'x')};
+MD.w5500=g=>{pcb(g,5.5,2.8,'#1f4fa0');bx(2.1,1.4,1.6,'#c7ccd3',1.6,.78,0,g,MET);chip(g,-.6,0,.8);vpins(g,5,-2.3,-.13,'z');vpins(g,5,-2.3,.13,'z')};
+MD.flysky=g=>{bx(9,4.5,3,'#1a1a1a',0,2.25,0,g);bx(7,1.8,.1,'#2f3a4a',0,3.4,1.52,g,{roughness:.2});[-2.2,2.2].forEach(x=>{cyl(.9,.15,'#333',x,1.6,1.55,g,Z);cyl(.12,1,'#111',x,1.6,2,g,Z);cyl(.3,.3,'#111',x,1.6,2.55,g,Z)});cyl(.25,5,'#111',3.5,6.5,-.5,g,[0,0,-.3])};
+MD['18650']=g=>{bx(7.8,1.5,4.2,'#151515',0,.4,0,g);[-1,1].forEach(z=>{cyl(.9,6.5,'#2a6fd6',0,1.15,z,g,X,{roughness:.3});cyl(.9,.1,'#c7ccd3',3.28,1.15,z,g,X,MET);cyl(.4,.15,'#c7ccd3',3.38,1.15,z,g,X,MET)});tube([[-3.9,.5,1.4],[-5,.5,1.6],[-6,.5,1]],.08,'#d32f2f',g);tube([[-3.9,.5,-1.4],[-5,.5,-1.6],[-6,.5,-1]],.08,'#111',g)};
+MD.lipo=g=>{tbx(10,2.4,3.4,tex('lipo',300,90,(c,W,H)=>{c.fillStyle='#ffc02e';c.fillRect(0,0,W,H);c.fillStyle='#111';c.fillRect(0,H*.55,W,H*.45);c.font='bold 30px Archivo';c.fillText('2200mAh 3S 11.1V',14,36);c.fillStyle='#ffc02e';c.font='bold 22px Archivo';c.fillText('25C  LiPo',14,74)}),0,1.2,0,g,0);bx(10,2.4,3.4,'#ffc02e',0,1.2,-.01,g);tube([[5,1.4,.5],[6.2,1.4,.5],[7,1.2,.3]],.18,'#d32f2f',g);tube([[5,1,.5],[6.2,1,.2],[7,1,.1]],.18,'#111',g);bx(.9,.8,1.6,'#ffd400',7.4,1.1,.2,g)};
+MD.lifepo4=g=>{cyl(1.6,7,'#2f9a6a',0,1.6,0,g,X,{roughness:.35});cyl(1.6,.12,'#c7ccd3',3.55,1.6,0,g,X,MET);cyl(.6,.2,'#c7ccd3',3.65,1.6,0,g,X,MET)};
+MD.tp4056=g=>{pcb(g,2.6,1.7,'#1f4fa0');bx(.8,.32,.9,'#c7ccd3',-1.1,.25,0,g,MET);chip(g,.2,0,.5);led(g,-.3,.55,'#ff3030');led(g,-.3,-.55,'#3080ff');[[1.1,.6],[1.1,-.6],[.6,.6],[.6,-.6]].forEach(([x,z])=>cyl(.15,.18,'#d9c27a',x,.01,z,g,null,GLD))};
+MD.bms=g=>{pcb(g,5,2.2,'#167a3b');for(let i=0;i<6;i++)chip(g,-1.5+i*.6,.3,.45);for(let i=0;i<4;i++)bx(.6,.05,.4,'#c7ccd3',-1.8+i*1.2,.11,-.8,g,MET)};
+MD.mt3608=g=>{pcb(g,3.7,1.7,'#1f4fa0');cyl(.45,.4,'#141414',.4,.28,0,g);pot(g,-.7,0);chip(g,.4,-.6,.25)};
+MD.lm2596=g=>{pcb(g,4.3,2.1,'#1f4fa0');cyl(.65,.7,'#222',0,.43,.3,g);cap(g,-1.3,.2,.4,.9);cap(g,1.3,.2,.4,.9);chip(g,0,-.6,.5);pot(g,-.4,-.6)};
+MD.ams1117=g=>{pcb(g,2.2,1.2,'#1f4fa0');bx(.7,.18,.65,'#141414',0,.17,0,g);bx(.5,.05,.25,'#c7ccd3',0,.11,.4,g,MET);vpins(g,3,0,-.4)};
+MD['7805']=g=>to220(g,0,0);
+MD.mb102=g=>{pcb(g,5.4,3.2,'#c8102e');bx(1.4,1.1,.9,'#141414',-2,.6,-.9,g);bx(1.3,.6,1,'#c7ccd3',-2.1,.38,.7,g,MET);bx(.6,.4,.4,'#e8e8e8',0,.28,-1.2,g);to220(g,.8,.4,false)};
+MD.solar=g=>{tbx(11,.2,7,tex('pv',330,210,(c,W,H)=>{c.fillStyle='#0e2a6b';c.fillRect(0,0,W,H);c.strokeStyle='#c7d3e8';c.lineWidth=2;for(let i=0;i<=6;i++){c.beginPath();c.moveTo(i*W/6,0);c.lineTo(i*W/6,H);c.stroke()}for(let j=0;j<=4;j++){c.beginPath();c.moveTo(0,j*H/4);c.lineTo(W,j*H/4);c.stroke()}c.strokeStyle='#6a86c0';c.lineWidth=.8;for(let i=0;i<W;i+=9){c.beginPath();c.moveTo(i,0);c.lineTo(i,H);c.stroke()}}),0,.1,0,g,2);bx(11.2,.25,7.2,'#c7ccd3',0,.05,0,g,MET)};
+MD.breadboard=g=>{tbx(16.5,.9,5.5,tex('bb',660,220,(c,W,H)=>{c.fillStyle='#f3f3ee';c.fillRect(0,0,W,H);c.fillStyle='#e04040';c.fillRect(10,12,W-20,2);c.fillRect(10,H-14,W-20,2);c.fillStyle='#3a6bd6';c.fillRect(10,36,W-20,2);c.fillRect(10,H-38,W-20,2);c.fillStyle='#333';for(let i=0;i<63;i++){for(let j=0;j<2;j++){c.fillRect(18+i*10.1,18+j*10,4,4);c.fillRect(18+i*10.1,H-30+j*10,4,4)}for(let j=0;j<5;j++){c.fillRect(18+i*10.1,52+j*10,4,4);c.fillRect(18+i*10.1,H-102+j*10,4,4)}}c.fillStyle='#ddd';c.fillRect(10,H/2-5,W-20,10)}),0,.45,0,g,2)};
+MD.jumpers=g=>{['#d32f2f','#111','#ffc02e','#2f7d32','#1f5fd1','#ff8a1f','#7a32c8','#eee'].forEach((c,i)=>{const z=-1.4+i*.4;tube([[-5,.3,z],[-2,1.2+i*.1,z*.6],[2,.8,z*.8],[5,.3,z]],.09,c,g);[-5,5].forEach(x=>bx(.6,.25,.25,'#111',x+(x<0?-.3:.3),.3,z,g))})};
+MD.multimeter=g=>{bx(7.5,2.6,14,'#ffc02e',0,1.3,0,g);bx(6.4,.3,12.5,'#1a1a1a',0,2.65,0,g);tbx(5,.05,2.6,screen('dmm',300,130,'#9fb08a','#111',['5.02 V'],'bold 96px "JetBrains Mono"'),0,2.82,-4,g,2);cyl(1.8,.4,'#2a2a2a',0,2.9,.8,g);bx(.4,.45,2.4,'#eee',0,3.1,.8,g);[[-1.8,'#d32f2f'],[0,'#111'],[1.8,'#d32f2f']].forEach(([x,c])=>cyl(.35,.2,c,x,2.85,5,g))};
+MD.iron=g=>{cyl(.7,8,'#1f5fd1',0,.7,0,g,X,{roughness:.6});cyl(.4,4,'#c7ccd3',-6,.7,0,g,X,MET);cyl(.08,1.5,'#9a9a9a',-8.6,.7,0,g,X,MET);tube([[4,.7,0],[6,.7,.5],[8,.3,1.5]],.2,'#222',g)};
+MD.perf=g=>{tbx(9,.16,7,tex('perf',360,280,(c,W,H)=>{c.fillStyle='#2f8a3a';c.fillRect(0,0,W,H);for(let i=8;i<W;i+=10)for(let j=8;j<H;j+=10){c.fillStyle='#d9b54a';c.beginPath();c.arc(i,j,3.6,0,7);c.fill();c.fillStyle='#103010';c.beginPath();c.arc(i,j,1.5,0,7);c.fill()}}),0,0,0,g,2)};
+MD.chassis=g=>{bx(20,.3,13,'#7fd8f5',0,2,0,g,{transparent:true,opacity:.7,roughness:.15});[[-6,1],[6,1],[-6,-1],[6,-1]].forEach(([x,s])=>{bx(6.5,2.2,2.2,'#ffc02e',x,.9,s*4.4,g);cyl(3.25,2.6,'#1d1d1d',x+1.6,.9,s*7.4,g,Z);cyl(1.4,2.7,'#ffc02e',x+1.6,.9,s*7.4,g,Z)})};
+MD.printer=g=>{bx(20,1.5,20,'#222',0,.75,0,g);[[-9,-9],[9,-9],[-9,9],[9,9]].forEach(([x,z])=>bx(1.2,22,1.2,'#333',x,11,z,g));bx(20,1.2,20,'#333',0,22.5,0,g);bx(16,.4,16,'#c7ccd3',0,5,0,g,MET);bx(3,3,3,'#00a6e0',0,15,0,g);cyl(.3,1,'#d9b54a',0,13,0,g,null,GLD)};
+MD.glue=g=>{for(let i=0;i<4;i++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,2,6),mat('#d9b54a',GLD));m.position.set(-2+i*1.3,1,0);g.add(m)}for(let i=0;i<3;i++){cyl(.15,1.6,'#c7ccd3',-1.5+i*1.5,.15,2,g,X,MET);cyl(.3,.2,'#c7ccd3',-2.35+i*1.5,.15,2,g,X,MET)}};
+const GEN={sensor:g=>irMod(g,()=>{}),motor:MD.bo,display:MD.oled,comm:MD.hc05,power:MD.lm2596,tool:MD.breadboard};
+function modelFor(id){const p=PI[id];if(p.b)return boardModel(p.b);const g=new THREE.Group();(MD[id]||GEN[p.c])(g);return g}
+let TR=null;const THB={};
+function thumb(id){
+  if(THB[id])return THB[id];if(!HAS3D)return'';
+  if(!TR){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(400,280);const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x8899bb,1));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,10,6);sc.add(dl);TR={r,sc,cam:new THREE.PerspectiveCamera(30,400/280,.1,800)}}
+  const g=modelFor(id);TR.sc.add(g);const bs=new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());const d=bs.radius*3.7;
+  TR.cam.position.set(bs.center.x+d*.5,bs.center.y+d*.62,bs.center.z+d*.6);TR.cam.lookAt(bs.center);TR.r.render(TR.sc,TR.cam);
+  THB[id]=TR.r.domElement.toDataURL('image/png');TR.sc.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());return THB[id];
+}
+const thObs=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const im=e.target;thObs.unobserve(im);requestAnimationFrame(()=>{im.src=thumb(im.dataset.th)||'';im.classList.add('ok')})}}),{rootMargin:'300px'}):null;
+function hydrate(){document.querySelectorAll('img[data-th]:not(.q)').forEach(im=>{im.classList.add('q');if(thObs)thObs.observe(im);else im.src=thumb(im.dataset.th)})}
+new MutationObserver(()=>hydrate()).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- HOME ---------- */
+let hero=null,heroB='esp32';
+function home(){
+  $('#stats').innerHTML=[[B.length,'boards'],[P.length-B.length,'sensors, modules & parts'],[L.length,'lessons with code'],[R.length,'robot builds']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
+  $('#homeCats').innerHTML=CATS.map(([k,n])=>`<a class="card" href="#parts" data-cat="${k}"><div class="ic">${IC[k]}</div><h3>${n}</h3><p>${P.filter(p=>p.c===k).length} items</p></a>`).join('')+
+   `<a class="card" href="#learn"><div class="ic">${IC.book}</div><h3>Lessons</h3><p>${L.length} step-by-step lessons</p></a><a class="card" href="#robots"><div class="ic">${IC.robot}</div><h3>Robots</h3><p>${R.length} complete builds</p></a>`;
+  $('#homeBots').innerHTML=R.slice(0,4).map(botCard).join('');
+  $('#heroPick').innerHTML='<span class="note">View in 3D:</span>'+['uno','nano','esp32','esp32c3','pico','rpi5','microbit','esp32cam'].map(id=>`<button class="btn ${id===heroB?'on':''}" style="min-height:38px;padding:4px 12px;font-size:14px" data-hb="${id}">${B.find(b=>b.id===id).n.replace('Arduino ','').replace('Raspberry ','R.').split(' /')[0]}</button>`).join('');
+  if(!hero){hero=Viewer($('#heroStage'),{d:11,ph:.9});}
+  hero&&hero.set(boardModel(B.find(b=>b.id===heroB)));
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest&&e.target.closest('.card[data-part]');if(c)openPart(c.dataset.part)}});
+document.addEventListener('click',e=>{if(e.target.closest('a.buy'))return;const h=e.target.closest('[data-hb]');if(h){heroB=h.dataset.hb;home()}
+  const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat}
+  const pp=e.target.closest('[data-part]');if(pp){e.preventDefault();openPart(pp.dataset.part)}
+  const rb=e.target.closest('[data-bot]');if(rb){e.preventDefault();openBot(rb.dataset.bot)}
+  const cp=e.target.closest('[data-copy]');if(cp){const t=cp.parentElement.querySelector('pre').innerText;navigator.clipboard.writeText(t).then(()=>{cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy',1500)},()=>{cp.textContent='Select & copy'})}
+  const vv=e.target.closest('[data-verse]');if(vv){const t=vv.parentElement.querySelector('pre').innerText;openInVerse(t,vv.dataset.b,vv.dataset.t)}
+  if(e.target.closest('[data-academy]'))toVerse({type:'efl-academy'});
+  if(e.target.closest('#toVerse')&&IN_VERSE){e.preventDefault();toVerse({type:'efl-close'})}
+  if(e.target.id==='sheet'||e.target.closest('.close'))closeSheet();
+});
+
+/* ---------- PARTS ---------- */
+let cat='all';
+const pinHtml=ps=>`<div class="pins">${ps.map(s=>{const[a,b]=s.split(':');return`<span class="pin ${b}">${esc(a)}</span>`}).join('')}</div>`;
+const buyBtn=(id,cls='')=>NOBUY.has(id)?'':`<a class="btn buy ${cls}" href="${buyUrl(id)}" target="_blank" rel="noopener">Buy on Electrofly</a>`;
+const partCard=p=>`<div class="card" role="button" tabindex="0" data-part="${p.id}"><div class="thumb">${HAS3D?`<img data-th="${p.id}" alt="${esc(p.n)}">`:`<div class="ic">${IC[p.c]}</div>`}</div><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">${esc(p.v.split(' ·')[0])}</span><span class="chip s">${esc(p.i||'—')}</span></div>${buyBtn(p.id)}</div>`;
+function parts(){
+  $('#partsLead').textContent=`${P.length} parts across ${CATS.length} bins — tap any card for specs, pinout, wiring and code.`;
+  $('#catF').innerHTML=[['all','All'],...CATS].map(([k,n])=>`<button class="btn ${k===cat?'on':''}" data-cf="${k}">${n} <span class="note">${k==='all'?P.length:P.filter(p=>p.c===k).length}</span></button>`).join('');
+  const q=$('#pq').value.toLowerCase().trim();
+  const list=P.filter(p=>(cat==='all'||p.c===cat)&&(!q||(p.n+p.d+p.i+p.v+(p.lib||'')).toLowerCase().includes(q)));
+  $('#partsGrid').innerHTML=list.length?list.map(partCard).join(''):'<p class="note">No parts match that filter.</p>';
+}
+$('#catF').addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(b){cat=b.dataset.cf;parts()}});
+$('#pq').addEventListener('input',parts);
+
+let mini=null;
+function openSheet(h){$('#sheetBox').innerHTML='<button class="btn close" aria-label="Close">✕</button>'+h;$('#sheet').classList.add('on');document.body.style.overflow='hidden'}
+function closeSheet(){$('#sheet').classList.remove('on');document.body.style.overflow='';mini=null}
+const codeBox=(c,b='uno',t='')=>`<div class="codebox"><button class="btn ov" data-verse data-b="${esc(b)}" data-t="${esc(t)}" title="Open this code in the Electrofly Verse C++ editor">Open in Verse</button><button class="btn" data-copy>Copy</button><pre><code>${esc(c)}</code></pre></div>`;
+function openPart(id){
+  const p=PI[id];if(!p)return;
+  const usedIn=L.filter(l=>l.parts.includes(id)),bots=R.filter(r=>r.parts.some(x=>x[0]===id));
+  const b=p.b;
+  const kv=b?[['Chip',b.mcu],['Clock',b.clk],['Flash',b.fl],['RAM',b.ram],['I/O',b.io],['Power',b.v],['Wireless',b.w],['Size',b.sz.join(' × ')+' mm']]:[['Category',CATS.find(c=>c[0]===p.c)[1]],['Voltage',p.v],['Interface',p.i],...(p.lib?[['Library',p.lib]]:[])];
+  const code=partCode(p);
+  openSheet(`<h2 style="margin:0 50px 0 0">${esc(p.n)}</h2>
+  <p class="lead" style="margin-top:10px">${esc(p.d)}</p>
+  <div class="row" style="margin-bottom:12px">${buyBtn(p.id,'sm')}<a class="btn sm" style="min-height:36px;padding:4px 12px;font-size:14px" href="${SHOP}" target="_blank" rel="noopener">Browse the shop</a></div><div class="${HAS3D?'two':''}">${HAS3D?'<div class="mini3d" id="mini3d"><span class="hint" style="position:absolute;left:10px;bottom:8px;font-size:12.5px;color:var(--mut)">Drag to turn · pinch to zoom</span></div>':''}<div><div class="kv">${kv.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+  ${p.pins.length?`<h3>Pins</h3>${pinHtml(p.pins)}<p class="note" style="margin-top:6px">Red power · black ground · blue digital · green analog · purple bus · yellow SPI/special</p>`:''}</div></div>
+  ${code?`<h3 style="margin-top:18px">Starter code</h3>${codeBox(code,'uno',p.n+' – starter')}`:`<p class="note">No code needed — this is a ${p.c==='power'?'power':'tool'} part. Always check polarity and voltage with a multimeter first.</p>`}
+  ${usedIn.length?`<h3 style="margin-top:18px">Lessons using it</h3><div class="row">${usedIn.map(l=>`<a class="btn" href="#learn" data-les="${l.id}">${l.id}. ${esc(l.t)}</a>`).join('')}</div>`:''}
+  ${bots.length?`<h3 style="margin-top:18px">Robots using it</h3><div class="row">${bots.map(r=>`<button class="btn" data-bot="${r.id}">${esc(r.n)}</button>`).join('')}</div>`:''}`);
+  if(HAS3D){const g=modelFor(id),bs=new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());g.position.sub(bs.center);mini=Viewer($('#mini3d'),{d:bs.radius*3.6,ph:.95});mini&&mini.set(g)}
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-les]');if(a){curL=+a.dataset.les;closeSheet();if(location.hash==='#learn')learn()}});
+
+/* ---------- ROBOTS ---------- */
+let botLv=-1;
+function botCard(r){return`<button class="card" data-bot="${r.id}"><div class="row" style="justify-content:space-between"><div class="ic">${IC.robot}</div><span class="chip ${r.l>2?'s':r.l<1?'g':''}">${LV[r.l]}</span></div><h3>${esc(r.n)}</h3><p>${esc(r.how)}</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">${esc(PI[r.b].n.split(' ')[0]==='Arduino'?PI[r.b].n.replace('Arduino ',''):PI[r.b].n.split(' ')[0])}</span><span class="chip">${r.parts.length} part types</span></div></button>`}
+function robots(){
+  $('#botF').innerHTML=['All',...LV].map((n,i)=>`<button class="btn ${i-1===botLv?'on':''}" data-bl="${i-1}">${n}</button>`).join('');
+  $('#botsGrid').innerHTML=R.filter(r=>botLv<0||r.l===botLv).map(botCard).join('');
+}
+$('#botF').addEventListener('click',e=>{const b=e.target.closest('[data-bl]');if(b){botLv=+b.dataset.bl;robots()}});
+function openBot(id){
+  const r=R.find(x=>x.id===id),les=L.find(l=>l.id===r.les);
+  openSheet(`<span class="chip">${LV[r.l]}</span><h2 style="margin-top:8px">${esc(r.n)}</h2><p class="lead">${esc(r.how)}</p>
+  <div class="two"><div><h3>Parts list</h3><table><thead><tr><th>Part</th><th style="text-align:right">Qty</th><th></th></tr></thead><tbody>${r.parts.map(([pid,q])=>`<tr><td><a href="#" data-part="${pid}">${esc(PI[pid].n)}</a></td><td style="text-align:right">${q}</td><td style="text-align:right">${buyBtn(pid,'sm')}</td></tr>`).join('')}<tr><td><a href="#" data-part="jumpers">Jumper wires</a>, screws, spacers</td><td style="text-align:right">1 set</td><td style="text-align:right">${buyBtn('jumpers','sm')}</td></tr></tbody></table><a class="btn buy" href="${SHOP}" target="_blank" rel="noopener" style="width:100%">Shop all parts for this robot</a></div>
+  <div><h3>Build steps</h3><ol class="steps">${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  ${les?`<p style="margin-top:14px">Code to start from: <a href="#learn" data-les="${les.id}">Lesson ${les.id} — ${esc(les.t)}</a></p>`:''}
+  ${les&&les.b==='uno'?`<div class="row"><a class="btn p" href="#sim" data-sim="${les.id}">▶ Run lesson ${les.id} in the simulator</a></div>`:''}</div></div>`);
+}
+
+/* ---------- LESSONS ---------- */
+let curL=store.get('cur',1),done=new Set(store.get('done',[])),lvlF=-1,ltab='overview';
+function learn(){
+  $('#progTxt').textContent=`${done.size} of ${L.length} done`;$('#progBar').style.width=(done.size/L.length*100)+'%';
+  $('#lvlF').innerHTML=['All',...LV].map((n,i)=>`<button class="btn ${i-1===lvlF?'on':''}" style="min-height:36px;padding:3px 10px;font-size:14px" data-lf="${i-1}">${n}</button>`).join('');
+  $('#lessonList').innerHTML=L.filter(l=>lvlF<0||l.l===lvlF).map(l=>`<button class="${l.id===curL?'on':''} ${done.has(l.id)?'done':''}" data-l="${l.id}"><span class="n">${done.has(l.id)?'✓':l.id}</span><span><b style="font-size:15px">${esc(l.t)}</b><br><span class="note">${LV[l.l]} · ${l.b==='esp32'?'ESP32':'Arduino UNO'}</span></span></button>`).join('');
+  const l=L.find(x=>x.id===curL)||L[0];store.set('cur',l.id);
+  const tabs=[['overview','Overview'],['wiring','Wiring'],['code','Code'],['specs','Parts & specs']];
+  let body='';
+  if(ltab==='overview')body=`<p class="lead">${esc(l.g)}</p><div class="kv"><div><span>Level</span><b>${LV[l.l]}</b></div><div><span>Board</span><b>${l.b==='esp32'?'ESP32 DevKit':'Arduino UNO'}</b></div><div><span>Parts</span><b>${l.parts.length}</b></div><div><span>Serial baud</span><b>${/115200/.test(l.c)?'115200':'9600'}</b></div></div><h3>Challenge</h3><p>${esc(l.x)}</p>`;
+  if(ltab==='wiring')body=`<ol class="steps">${l.w.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="note" style="margin-top:10px">Always connect every ground together, and unplug USB before re-wiring.</p>`;
+  if(ltab==='code')body=codeBox(l.c,l.b,'Lesson '+l.id+' – '+l.t);
+  if(ltab==='specs')body=`<div class="grid">${l.parts.map(id=>partCard(PI[id])).join('')}</div>`;
+  $('#lesson').innerHTML=`<span class="note">Lesson ${l.id} of ${L.length}</span><h2>${esc(l.t)}</h2>
+  <div class="ltabs">${tabs.map(([k,n])=>`<button class="${k===ltab?'on':''}" data-lt="${k}">${n}</button>`).join('')}</div>${body}
+  ${l.b==='uno'?`<div class="simcta"><div><h3 style="margin:0">Try it in the circuit simulator</h3><p class="note" style="margin:4px 0 0">This exact code is compiled and runs on a virtual Arduino UNO with real-looking parts you can press, turn and slide.</p></div><a class="btn c" href="#sim" data-sim="${l.id}">▶ Run lesson ${l.id}</a></div>`:`<h3 style="margin-top:22px">Sample output</h3><p class="note" style="margin:0 0 8px">ESP32 lessons can't run in the browser simulator yet, so this shows what the Serial Monitor prints on a real board.</p>
+  <div class="row" style="margin-bottom:8px"><button class="btn c" id="runSer">▶ Show sample</button><button class="btn" id="stopSer">Stop</button><span class="note" id="serState">Stopped</span></div>
+  <div class="serial" id="lser" style="height:150px"></div>`}
+  <div class="row" style="margin-top:16px;justify-content:space-between"><button class="btn" data-l="${Math.max(1,l.id-1)}">← Previous</button><button class="btn" id="askEl" title="Ask Electro AI about this lesson">✦ Ask Electro</button><button class="btn ${done.has(l.id)?'on':'p'}" id="markDone">${done.has(l.id)?'Completed ✓':'Mark complete'}</button><button class="btn" data-l="${Math.min(L.length,l.id+1)}">Next →</button></div>`;
+}
+let serT=null;
+function runSerial(l){clearInterval(serT);const box=$('#lser');if(!box)return;box.textContent='';$('#serState').textContent='Running · '+(/115200/.test(l.c)?'115200':'9600')+' baud';const lines=l.o.split('\n');let i=0;
+  serT=setInterval(()=>{if(!document.body.contains(box)){clearInterval(serT);return}const s=lines[i++%lines.length].replace(/\{(-?\d+)-(-?\d+)\}/g,(m,a,b)=>Math.round(+a+Math.random()*(b-a)));box.textContent+=s+'\n';box.scrollTop=1e9;if(box.textContent.length>4000)box.textContent=box.textContent.slice(-2000)},650)}
+$('#v-learn').addEventListener('click',e=>{const t=e.target.closest('[data-l]');if(t){curL=+t.dataset.l;ltab='overview';clearInterval(serT);learn();if(innerWidth<900)$('#lesson').scrollIntoView({behavior:'smooth'});return}
+  const lt=e.target.closest('[data-lt]');if(lt){ltab=lt.dataset.lt;learn();return}
+  const lf=e.target.closest('[data-lf]');if(lf){lvlF=+lf.dataset.lf;learn();return}
+  if(e.target.id==='markDone'){const was=done.has(curL);was?done.delete(curL):done.add(curL);store.set('done',[...done]);if(!was){const ll=L.find(x=>x.id===curL);toVerse({type:'efl-done',id:curL,title:ll&&ll.t})}learn()}
+  if(e.target.id==='askEl'){const ll=L.find(x=>x.id===curL);toVerse({type:'efl-ask',text:'I am on Learn Lab lesson '+ll.id+' "'+ll.t+'" ('+(ll.b==='esp32'?'ESP32':'Arduino UNO')+'). Explain how this code works step by step and how to wire it:\n'+ll.c})}
+  if(e.target.id==='runSer')runSerial(L.find(x=>x.id===curL));
+  if(e.target.id==='stopSer'){clearInterval(serT);$('#serState').textContent='Stopped'}
+  if(e.target.id==='resetProg'){done.clear();store.set('done',[]);learn()}});
+
+/* ---------- BUILD A ROVER ---------- */
+let bStep=0,bBoard='uno',bv=null,bGroups=[];
+const BS=[
+{t:'Gather the parts',d:'Here is everything for a 4WD smart rover. Turn the model to see the finished build.',parts:[['chassis',1],['bo',4],['l298n',1],['18650',2],['hcsr04',1],['sg90',1],['led',1],['buzzer',1],['jumpers',1]]},
+{t:'Chassis plate',d:'Peel the acrylic film. Fit brass spacers so the top plate sits ~3 cm above the base.'},
+{t:'Mount four BO motors',d:'Clamp each motor with its acrylic brackets and M3 × 30 screws, shafts pointing outwards. Solder wires to the tabs first — red on the same side for every motor.'},
+{t:'Fit the wheels',d:'Push the 65 mm wheels straight onto the D-shafts until snug. Spin each by hand to check it runs free.'},
+{t:'Motor driver',d:'Screw the L298N at the rear. Twist the two left motors together into OUT1/OUT2 and the two right motors into OUT3/OUT4.',pins:[['OUT1/OUT2','Left motors'],['OUT3/OUT4','Right motors']]},
+{t:'Battery pack',d:'Mount the 2 × 18650 holder (7.4 V) under the top plate. Add a switch on the red wire.',pins:[['Battery +','Switch → L298N 12V'],['Battery −','L298N GND']]},
+{t:'Controller board',d:'',pins:[]},
+{t:'Ultrasonic "eyes" on a servo',d:'Centre the SG90 at 90° before fitting the horn. Hot-glue or bracket the HC-SR04 facing forward.',pins:[]},
+{t:'LED and buzzer',d:'A status LED and buzzer let the rover signal what it is doing.',pins:[]},
+{t:'Wire it up & upload',d:'Join every GND together. Upload the code below, put the rover on the floor and switch on.',pins:[]}];
+function bPins(){return bBoard==='uno'?{ctrl:[['ENA','D5'],['IN1','D7'],['IN2','D8'],['IN3','D9'],['IN4','D10'],['ENB','D6'],['L298N 5V','UNO 5V'],['GND','GND']],us:[['Trig','D12'],['Echo','D11'],['Servo signal','D3'],['VCC','5V']],io:[['LED (+220 Ω)','D13'],['Buzzer +','D4']]}:
+{ctrl:[['ENA','GPIO14'],['IN1','GPIO27'],['IN2','GPIO26'],['IN3','GPIO25'],['IN4','GPIO33'],['ENB','GPIO32'],['L298N 5V','ESP32 VIN'],['GND','GND']],us:[['Trig','GPIO5'],['Echo','GPIO18 via 1k/2k divider'],['Servo signal','GPIO13'],['VCC','5V (VIN)']],io:[['LED (+220 Ω)','GPIO2'],['Buzzer +','GPIO4']]}}
+function roverCode(){const p=bPins(),g=n=>n.replace(/GPIO|D/,'').split(' ')[0];const m=Object.fromEntries([...p.ctrl,...p.us,...p.io].map(([a,b])=>[a,g(b)]));
+return`// Electrofly 4WD smart rover — ${bBoard==='uno'?'Arduino UNO':'ESP32'}
+// Obstacle avoiding with a scanning ultrasonic sensor
+#include <${bBoard==='uno'?'Servo.h':'ESP32Servo.h'}>
+Servo neck;
+const int ENA = ${m.ENA}, IN1 = ${m.IN1}, IN2 = ${m.IN2}, IN3 = ${m.IN3}, IN4 = ${m.IN4}, ENB = ${m.ENB};
+const int TRIG = ${m.Trig}, ECHO = ${m.Echo}, SERVO = ${m['Servo signal']};
+const int LED = ${m['LED (+220 Ω)']}, BUZ = ${m['Buzzer +']};
+int SPEED = 180;
+
+void motors(int l, int r) {
+  digitalWrite(IN1, l > 0); digitalWrite(IN2, l < 0); analogWrite(ENA, abs(l));
+  digitalWrite(IN3, r > 0); digitalWrite(IN4, r < 0); analogWrite(ENB, abs(r));
+}
+
+int dist() {
+  digitalWrite(TRIG, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10); digitalWrite(TRIG, LOW);
+  long t = pulseIn(ECHO, HIGH, 25000);
+  return t ? t * 0.0343 / 2 : 400;
+}
+
+int look(int a) { neck.write(a); delay(300); return dist(); }
+
+void setup() {
+  int outs[] = {ENA, IN1, IN2, IN3, IN4, ENB, TRIG, LED, BUZ};
+  for (int p : outs) pinMode(p, OUTPUT);
+  pinMode(ECHO, INPUT);
+  neck.attach(SERVO); neck.write(90);
+  Serial.begin(${bBoard==='uno'?9600:115200});
+  digitalWrite(LED, HIGH);
+}
+
+void loop() {
+  int d = dist();
+  Serial.print("Distance: "); Serial.println(d);
+  if (d > 30) { motors(SPEED, SPEED); return; }
+  motors(0, 0); digitalWrite(BUZ, HIGH); delay(120); digitalWrite(BUZ, LOW);
+  motors(-SPEED, -SPEED); delay(250); motors(0, 0);
+  int l = look(160), r = look(20); neck.write(90);
+  if (l > r) motors(-SPEED, SPEED); else motors(SPEED, -SPEED);
+  delay(350);
+}`}
+function roverModel(){
+  const T=THREE,all=new T.Group(),G=[];for(let i=0;i<10;i++){const g=new T.Group();G.push(g);all.add(g)}
+  const acr={transparent:true,opacity:.75,roughness:.2};
+  bx(20,.3,12,'#7fd8f5',0,1.6,0,G[1],acr);bx(18,.3,11,'#7fd8f5',0,4.4,0,G[1],acr);
+  [[-6.5,-4.5],[6.5,-4.5],[-6.5,4.5],[6.5,4.5]].forEach(([x,z])=>{cyl(.25,2.8,'#d4b04a',x*1.1,3,z*.95,G[1],null,{metalness:.8})});
+  [[-6,1],[6,1],[-6,-1],[6,-1]].forEach(([x,s])=>{bx(6.5,2.2,2.2,'#ffc02e',x,.8,s*4.6,G[2]);cyl(.25,1.4,'#eee',x+1.6,.8,s*6.1,G[2],[Math.PI/2,0,0])});
+  [[-6,1],[6,1],[-6,-1],[6,-1]].forEach(([x,s])=>{cyl(3.25,2.6,'#1d1d1d',x+1.6,.8,s*7.6,G[3],[Math.PI/2,0,0]);cyl(1.4,2.7,'#ffc02e',x+1.6,.8,s*7.6,G[3],[Math.PI/2,0,0])});
+  bx(4.3,.16,4.3,'#c8102e',-6.5,4.7,0,G[4]);bx(2.2,2.2,1.6,'#111',-6.5,5.8,0,G[4]);[-1.2,1.2].forEach(z=>bx(.8,.8,1.2,'#1f8a3a',-8.3,5.1,z,G[4]));
+  bx(7.8,1.9,4.2,'#151515',1,2.6,0,G[5]);[-1,1].forEach(z=>cyl(.9,6.5,'#2a6fd6',1,3,z,G[5],[0,0,Math.PI/2]));
+  const bm=boardModel(B.find(b=>b.id===bBoard));bm.position.set(1.5,4.7,0);if(bBoard==='esp32')bm.rotation.y=Math.PI/2;G[6].add(bm);
+  bx(2.3,1.2,1.2,'#1f5fd1',8.4,5.2,0,G[7]);const us=new T.Group();us.position.set(9.4,6.6,0);bx(.2,2,4.5,'#1f5fd1',0,0,0,us);[-1.3,1.3].forEach(z=>cyl(.8,1.2,'#c7ccd3',.6,0,z,us,[0,0,Math.PI/2],{metalness:.8}));G[7].add(us);
+  const led=new T.Mesh(new T.SphereGeometry(.45,16,12),mat('#ff2a2a',{emissive:'#ff1010',emissiveIntensity:.9}));led.position.set(6.5,5,4);G[8].add(led);cyl(.7,.8,'#111',6.5,5,-4,G[8]);
+  const wire=(pts,c)=>{const cv=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));G[9].add(new T.Mesh(new T.TubeGeometry(cv,40,.12,8,false),mat(c)))};
+  wire([[-5,5,1.5],[-2,6.2,1.8],[0,5.4,1.4]],'#ffd400');wire([[-5,5,-1.5],[-2,6.4,-1.8],[0,5.4,-1]],'#3a7bff');wire([[2.5,5.2,1],[6,6.8,1],[9,6.2,.5]],'#18b45a');wire([[2.5,5.2,-1],[6,7.2,-1.5],[8.4,5.9,-.4]],'#ff8a1f');
+  wire([[-6.5,4.6,1.5],[-3,3.2,2.5],[1,2.6,2.2]],'#e3262b');wire([[-6.5,4.6,-1.5],[-3,3.2,-2.5],[1,2.6,-2.2]],'#222');
+  all.position.y=-2;bGroups=G;return all;
+}
+function build(){
+  if(!bv&&HAS3D)bv=Viewer($('#buildStage'),{d:42,ph:1,th:.9});
+  if(bv&&(!bv.built||bv.built!==bBoard)){bv.set(roverModel());bv.built=bBoard}
+  bGroups.forEach((g,i)=>g.visible=bStep===0||i<=bStep);
+  const s=BS[bStep],p=bPins();
+  $('#bStepN').textContent=`${bStep<3?'Get ready':bStep<6?'Mechanics':bStep<9?'Electronics':'Program'} · Step ${bStep+1} of ${BS.length}`;
+  $('#buildHint').textContent=`Step ${bStep+1} of ${BS.length} · drag to turn`;
+  $('#bTitle').textContent=s.t;$('#bBar').style.width=((bStep+1)/BS.length*100)+'%';
+  let pins=s.pins,d=s.d;
+  if(bStep===6){d=bBoard==='uno'?'Fix the UNO on spacers in the middle. Its 5V pin takes power from the L298N\'s 5V output (keep the 12V-regulator jumper on).':'Fix the ESP32 on a mini breadboard. Feed VIN from the L298N 5V output. Remember: ESP32 pins are 3.3 V.';pins=p.ctrl}
+  if(bStep===7)pins=p.us;if(bStep===8)pins=p.io;
+  let h=`<p>${esc(d)}</p>`;
+  if(s.parts)h+=`<table><thead><tr><th>Part</th><th style="text-align:right">Qty</th></tr></thead><tbody>${s.parts.map(([id,q])=>`<tr><td><a href="#" data-part="${id}">${esc(PI[id].n)}</a></td><td style="text-align:right">${q}</td><td style="text-align:right">${buyBtn(id,'sm')}</td></tr>`).join('')}<tr><td><a href="#" data-part="${bBoard}">${esc(PI[bBoard].n)}</a></td><td style="text-align:right">1</td><td style="text-align:right">${buyBtn(bBoard,'sm')}</td></tr></tbody></table><a class="btn buy" href="${SHOP}" target="_blank" rel="noopener" style="width:100%">Buy the full rover parts on Electrofly</a>`;
+  if(pins&&pins.length)h+=`<table><thead><tr><th>From</th><th>To</th></tr></thead><tbody>${pins.map(([a,b])=>`<tr><td>${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table>`;
+  if(bStep===9)h+=codeBox(roverCode(),typeof bBoard==='string'?bBoard:'uno','Rover firmware')+`<div class="row" style="margin-top:12px"><a class="btn c" href="#sim" data-sim="26">Run the obstacle-avoider firmware in the simulator →</a></div>`;
+  $('#bBody').innerHTML=h;$('#bPrev').disabled=bStep===0;$('#bNext').textContent=bStep===9?'Start over':'Next →';
+}
+$('#bPrev').onclick=()=>{if(bStep>0){bStep--;build()}};$('#bNext').onclick=()=>{bStep=bStep===9?0:bStep+1;build()};
+$$('[data-bb]').forEach(b=>b.onclick=()=>{bBoard=b.dataset.bb;$$('[data-bb]').forEach(x=>x.classList.toggle('on',x===b));build()});
+
+/* ---------- SIMULATOR (loads lib/ on first visit) ---------- */
+let simLoading=null,simPick=0;
+function loadScript(src,mod){return new Promise((ok,no)=>{const e=document.createElement('script');if(mod)e.type='module';e.src=src;e.onload=ok;e.onerror=no;document.body.appendChild(e)})}
+function sim(){if(window.EFSIM&&window.EFSIM.ready){window.EFSIM.show(simPick);simPick=0;return}
+  simLoading=simLoading||Promise.all([loadScript('https://cdn.jsdelivr.net/npm/@wokwi/elements@1.9.2/dist/wokwi-elements.bundle.min.js'),loadScript('lib/avr.js',true)]).then(()=>loadScript('lib/circuit.js')).then(()=>fetch('lib/firmware.json')).then(r=>r.json()).then(fw=>{window.EFSIM.load(fw);$('#ckLoad').remove()});
+  simLoading.then(()=>{if(location.hash==='#sim'){window.EFSIM.show(simPick);simPick=0}}).catch(()=>{const l=$('#ckLoad');if(l)l.textContent='The simulator files could not load. Refresh the page to try again.'})}
+document.addEventListener('click',e=>{const s=e.target.closest('[data-sim]');if(s){simPick=+s.dataset.sim}});
+/* ---------- TOOLS ---------- */
+const fmt=(v,u)=>{if(!isFinite(v))return'—';const a=Math.abs(v);const pre=a>=1e6?[1e6,'M']:a>=1e3?[1e3,'k']:a<1&&a>=1e-3?[1e-3,'m']:a<1e-3&&a>0?[1e-6,'µ']:[1,''];return(+(v/pre[0]).toPrecision(4))+' '+pre[1]+u};
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+const nextE12=r=>{const d=10**Math.floor(Math.log10(r));for(const e of E12)if(e*d>=r-1e-9)return e*d;return 10*d};
+const CC=['#000','#7b3f00','#e01b1b','#ff8a1f','#f5d000','#18a04a','#1f5fd1','#7a32c8','#8a8a8a','#fff'],CN=['Black','Brown','Red','Orange','Yellow','Green','Blue','Violet','Grey','White'];
+$('#rcSel').innerHTML=[['Band 1',4],['Band 2',7],['Multiplier',1]].map(([n,d],i)=>`<div><label for="rc${i}">${n}</label><select id="rc${i}">${CN.map((c,j)=>`<option value="${j}" ${j===d?'selected':''}>${i===2?c+' ×'+fmt(10**j,''):c}</option>`).join('')}</select></div>`).join('');
+function calc(){
+  const n=id=>parseFloat($('#'+id).value),V=n('oV'),I=n('oI'),Rr=n('oR');
+  $('#oRes').textContent=isNaN(I)&&V&&Rr?`I = ${fmt(V/Rr,'A')} · P = ${fmt(V*V/Rr,'W')}`:isNaN(V)&&I&&Rr?`V = ${fmt(I*Rr,'V')} · P = ${fmt(I*I*Rr,'W')}`:isNaN(Rr)&&V&&I?`R = ${fmt(V/I,'Ω')} · P = ${fmt(V*I,'W')}`:'Fill exactly two boxes';
+  const r=(n('lS')-n('lF'))/(n('lI')/1000);$('#lRes').textContent=r>0?`${fmt(r,'Ω')} → use ${fmt(nextE12(r),'Ω')}`:'Supply too low for this LED';
+  const b=[+$('#rc0').value,+$('#rc1').value,+$('#rc2').value],ohm=(b[0]*10+b[1])*10**b[2],tol=$('#rc4').value;
+  $('#rcBands').innerHTML=b.map(i=>`<i style="background:${CC[i]}"></i>`).join('')+`<i style="background:${tol==='5'?'#c9a227':tol==='10'?'#c0c0c0':CC[1]};margin-left:14px"></i>`;$('#rcRes').textContent=`${fmt(ohm,'Ω')} ±${tol}%`;
+  const vo=n('dV')*n('d2')/(n('d1')+n('d2'));$('#dRes').textContent=`Vout = ${fmt(vo,'V')}`+(vo>3.3?' · too high for 3.3 V pins':'');
+  const h=n('bC')*n('bE')/100/n('bL');$('#bRes').textContent=`${h>=1?h.toFixed(1)+' h':Math.round(h*60)+' min'}`;
+  const sp=+$('#wR').value*n('wL')/100*Math.PI*n('wD')/1000/60;$('#wRes').textContent=`${sp.toFixed(2)} m/s · ${(sp*3.6).toFixed(1)} km/h`;
+  const pw=n('pV')*n('pI');$('#pRes').textContent=`${fmt(pw,'W')} · ${(pw*n('pH')/1000).toFixed(3)} kWh/day · min ${n('pI')<=1?'24':n('pI')<=3?'22':n('pI')<=5?'20':'18'} AWG`;
+  const a=+$('#sA').value;$('#sAv').textContent=a+'°';$('#sRes').textContent=`${Math.round(500+a/180*2000)} µs · ${((500+a/180*2000)/20000*100).toFixed(1)}% duty`;
+}
+$('#calcs').addEventListener('input',calc);calc();
+$('#gloss').innerHTML=[['GPIO','General-purpose input/output pin you can read or write in code.'],['PWM','Fast on/off switching that fakes an in-between voltage — dims LEDs, sets motor speed.'],['ADC','Analog-to-digital converter: turns a voltage into a number (0–1023 on UNO, 0–4095 on ESP32).'],['I2C','Two-wire bus (SDA, SCL) — many sensors share it, each with an address.'],['SPI','Fast four-wire bus (MOSI, MISO, SCK, CS) for displays, SD cards, RFID.'],['UART','Serial TX/RX link — Bluetooth modules, GPS, USB serial.'],['Pull-up','A resistor that holds a pin HIGH until a button pulls it LOW. INPUT_PULLUP turns on the internal one.'],['Logic level','The voltage that counts as HIGH: 5 V on UNO, 3.3 V on ESP32 and Pico. Mixing them needs a divider or level shifter.'],['H-bridge','Four switches that let a motor spin both ways — inside the L298N and TB6612.'],['PID','Proportional–integral–derivative control: corrects error smoothly — line followers, balancing robots, drones.'],['Baud rate','Serial speed in bits per second; both ends must match (9600, 115200).'],['Debounce','Ignoring the rapid flicker when a mechanical button is pressed.'],['Servo','Motor with feedback that holds an angle set by pulse width.'],['Stepper','Motor that moves in exact steps — no feedback needed for position.'],['ESC','Electronic speed controller for brushless motors.'],['BMS','Battery management system — protects lithium packs.'],['ESP-NOW','Espressif\'s direct, router-free radio protocol between ESP boards.'],['Firmware','The program stored on a microcontroller.'],['Common ground','All modules must share GND so signals have the same reference.'],['Flyback diode','Diode across a motor, relay or solenoid that absorbs voltage spikes.']].map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('');
+
+/* ---------- SEARCH ---------- */
+$('#q').addEventListener('input',()=>{const q=$('#q').value.toLowerCase().trim(),d=$('#drop');if(q.length<2){d.classList.remove('on');return}
+  const res=[...P.filter(p=>(p.n+p.d+p.i).toLowerCase().includes(q)).slice(0,8).map(p=>`<a href="#" data-part="${p.id}"><b>${esc(p.n)}</b><br><span class="note">${CATS.find(c=>c[0]===p.c)[1]}</span></a>`),
+    ...L.filter(l=>(l.t+l.g).toLowerCase().includes(q)).slice(0,5).map(l=>`<a href="#learn" data-les="${l.id}"><b>${esc(l.t)}</b><br><span class="note">Lesson ${l.id}</span></a>`),
+    ...R.filter(r=>(r.n+r.how).toLowerCase().includes(q)).slice(0,4).map(r=>`<a href="#" data-bot="${r.id}"><b>${esc(r.n)}</b><br><span class="note">Robot build</span></a>`)];
+  d.innerHTML=res.join('')||'<p class="note" style="padding:12px">Nothing found</p>';d.classList.add('on')});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('#drop').classList.remove('on')});
+
+/* ---------- ROUTER ---------- */
+window.EFL={L,esc,codeBox};
+const views={home,learn,parts,robots,build,sim,tools(){}};
+function route(){const h=(location.hash||'#home').slice(1),v=views[h]?h:'home';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));closeSheet();views[v]();if(v!=='learn')clearInterval(serT);if(v!=='sim'&&window.EFSIM&&window.EFSIM.hide)window.EFSIM.hide();scrollTo(0,0)}
+addEventListener('hashchange',route);addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+route();
+}
+</script>
+</body>
+</html>
