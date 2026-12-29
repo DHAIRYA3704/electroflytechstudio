@@ -36,11 +36,11 @@ const css=`
 .sp-askbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp-askbar select{height:34px;border:1px solid #d5dce5;border-radius:8px;padding:0 8px;font:600 13px Inter,Arial,sans-serif;background:#f6f8fb;color:#13233d}
 .sp-go{margin-left:auto;border:0;border-radius:9px;background:#00a6e0;color:#fff;font:800 14px Inter,Arial,sans-serif;padding:9px 16px;cursor:pointer;display:flex;gap:6px;align-items:center}.sp-go:disabled{opacity:.6}
 .sp-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.sp-chip{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:999px;padding:6px 12px;font:600 13px Inter,Arial,sans-serif;cursor:pointer}.sp-chip:hover{background:#ffffff2a}
-.sp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}.sp-card{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.sp-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}.sp-card{background:#fff;border:1px solid #e1e6ee;border-radius:14px;padding:16px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;text-align:left;font:inherit;color:#0b1f3a}
 .sp-card:hover{border-color:#00a6e0;box-shadow:0 6px 18px #00a6e01f}.sp-card i{width:40px;height:40px;border-radius:10px;background:#e8f6fd;display:grid;place-items:center;flex:none;font-style:normal;font-size:20px}.sp-card b{display:block;font:800 15px Inter,Arial,sans-serif}.sp-card span{font:13px/1.4 Inter,Arial,sans-serif;color:#5b6b80}
 .sp-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 12px}.sp-h h3{margin:0;font:800 18px Inter,Arial,sans-serif}.sp-h a{color:#0077b6;font:700 13px Inter,Arial,sans-serif;cursor:pointer}
 .sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.sp-tc{background:#fff;border:1px solid #e1e6ee;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0}
+.sp-tc{background:#fff;border:1px solid #e1e6ee;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left;font:inherit;color:#0b1f3a;padding:0}
 .sp-tc:hover{border-color:#00a6e0;box-shadow:0 8px 22px #0b25591a;transform:translateY(-1px)}.sp-tc .sp-thumb{height:118px;background:#0f1f3a;position:relative;overflow:hidden}
 .sp-tc .sp-thumb svg{width:100%;height:100%}.sp-tc .sp-tb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
 .sp-tc small{font:700 10.5px Inter,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0077b6}.sp-tc b{font:800 15px Inter,Arial,sans-serif}.sp-tc span{font:13px/1.4 Inter,Arial,sans-serif;color:#5b6b80}
@@ -184,7 +184,9 @@ function openTemplate(id){const t=TPL.find(x=>x.id===id);if(!t)return;openSpec({
 function showHome(v){if(v)view=v;if(A.mode==='sim')A.stop();$('#stView').classList.add('sp-home');renderShell()}
 function showWB(){$('#stView').classList.remove('sp-home');requestAnimationFrame(()=>{A.renderAll();A.fitView()})}
 function blankModal(){const m=$('#stM');$('#stMBody').innerHTML=`<h2 style="margin:0 0 4px">New blank project</h2><p class="note" style="margin:0 0 14px">Pick the board you want to start with.</p>
-  <div class="sp-grid">${Object.entries(BOARD_NAMES).map(([k,v])=>`<button class="sp-card" data-nb="${k}"><i>${k==='esp32'?'📶':k==='pico'?'🍓':'🔵'}</i><div><b>${esc(v)}</b><span>${esc((A.CK[k]||{}).d||'')}</span></div></button>`).join('')}</div>`;m.hidden=false}
+  <div class="sp-grid">${Object.entries(BOARD_NAMES).map(([k,v])=>`<button class="sp-card" data-nb="${k}"><i class="sp-bimg" data-bk="${k}"></i><div><b>${esc(v)}</b><span>${esc((A.CK[k]||{}).d||'')}</span></div></button>`).join('')}</div>`;m.hidden=false;
+  const BPH={uno:'1MbWmRlfSmRzIJH06fUi6AbGT4LIjtAY4',nano:'1gl6MGS3r6halPJwqKQC8mNSPOP0eQ2i3',mega:'1IkO1c8qYpGK2_NbNSaOJSOzB_3cwWhob',esp32:'1hKIMBNusYBiuAQ5mcR3RDd-yFrE3a00Y',pico:'1q9xdMSdeIfhPWzK4SvheXObtA6xQ5LvN'};
+  $('#stMBody').querySelectorAll('.sp-bimg').forEach(i=>{const id=BPH[i.dataset.bk];i.style.cssText='width:84px;height:64px;background:#f4f8fb;border-radius:10px;overflow:hidden';if(id)i.innerHTML=`<img alt="" src="https://lh3.googleusercontent.com/d/${id}=w300" style="width:100%;height:100%;object-fit:contain;padding:4px">`})}
 
 /* =========================================================== Electro AI */
 let mode2='build',busy=false;
