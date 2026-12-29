@@ -200,11 +200,7 @@ footer{background:var(--navy);color:#dfeaff}footer a{color:#7fdcff}
 <div class="search"><input id="q" placeholder="Search boards, sensors…" aria-label="Search everything"><div class="drop res-list" id="drop"></div></div>
 </div></header>
 <style id="llsimple">
-.ll-go{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:14px}
-.ll-go a{display:flex;flex-direction:column;gap:6px;padding:18px 16px;border-radius:16px;background:var(--card,#fff);border:1.5px solid var(--line,#E3EAF3);text-decoration:none;color:inherit;transition:.15s}
-.ll-go a:hover{border-color:#0DA9D1;transform:translateY(-2px);box-shadow:0 8px 22px rgba(11,42,85,.12)}
-.ll-go span{font-size:28px}.ll-go b{font-size:17px}.ll-go em{font-style:normal;font-size:13.5px;opacity:.75;line-height:1.35}
-@media(max-width:900px){.ll-go{grid-template-columns:repeat(2,1fr)}}
+.ll-go{margin-top:14px}.wsw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid #0005}.thumb.ph{background:#fff!important}.thumb img.rph{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box}.hero .stage.photo{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#ffffff 0,#e9f5fb 60%,#d6ebf6 100%)}.hero .stage.photo img{position:relative;max-width:82%;max-height:78%;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(11,37,89,.28));transition:opacity .3s}.hero .stage.photo .hph{position:absolute;left:16px;bottom:14px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#0b2559}.hero .stage.photo .hph a{color:#0b7fb0;font-weight:700;text-decoration:none}
 .subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}#stats[hidden],#homeBots[hidden],#toVerse[hidden]{display:none!important}#homeCats>a[href^="#learn"],#homeCats>a[href^="#robots"],#homeCats>a[href^="#studio"],#homeCats>a[href^="#circuits"],#homeCats>a[href^="#sim"],#homeCats>a[href^="#build"]{display:none!important}
 .subnav a{padding:8px 16px;border-radius:30px;border:1.5px solid var(--line,#E3EAF3);text-decoration:none;color:inherit;font-weight:700;font-size:14px}
 .subnav a.on{background:#0B2A55;color:#fff;border-color:#0B2A55}
@@ -225,13 +221,7 @@ footer{background:var(--navy);color:#dfeaff}footer a{color:#7fdcff}
 <div class="band" style="padding-top:0"><div class="wrap">
 <div class="stats" id="stats" hidden></div>
 <h2 style="margin-top:20px">Where do you want to start?</h2>
-<div class="ll-go">
-<a href="#learn"><span>📘</span><b>Learn</b><em>Step-by-step lessons with code you can run</em></a>
-<a href="#parts"><span>🔌</span><b>Parts</b><em>Every board, sensor and motor with wiring</em></a>
-<a href="#robots"><span>🤖</span><b>Robots</b><em>Build a car, line follower or rover in 3D</em></a>
-<a href="#studio"><span>⚡</span><b>Circuit Studio</b><em>Wire circuits, write code and simulate</em></a>
-<a href="#tools"><span>🧮</span><b>Tools</b><em>Ohm's law, resistor colours and more</em></a>
-</div>
+<div class="grid ll-go"></div>
 <h2 style="margin-top:44px">Browse parts by type</h2>
 <div class="grid" id="homeCats"></div>
 <div class="grid" id="homeBots" hidden></div>
@@ -1156,8 +1146,10 @@ function boardModel(b){
 
 /* ---------- SHOP LINKS ---------- */
 const SITE='https://electroflytechstudio.in/';
-const BUY={}; // part id -> shop product id, when it differs from "efl-<part id>"
-const buyUrl=id=>SITE+'#item-'+(BUY[id]||'efl-'+id);
+const BUY={"uno":"PE5E6089BFL","nano":"PE5E6089CGI","mega":"PE5E6089D3R","promini":"PE5E6089E3T","esp32":"PE5E6089FZ6","esp32cam":"PE5E608A4CJ","nodemcu":"PE5E608A1JD","d1mini":"PE5E608A3P5","pico":"PE5E608A5QS","hcsr04":"PE5E608A7VE","ir":"PE5E608A6EQ","tcrt":"PE5E608B3GL","ir5":"PE5E608B4DQ","pir":"PE5E608A9R6","ldr":"PE5E608ACMN","dht11":"PE5E608AAWI","dht22":"PE5E608ABJF","ds18b20":"PE5E608B61M","mpu6050":"PE5E608B50V","soil":"PE5E608AD09","rain":"PE5E608AE5P","water":"PE5E608BA0D","mq2":"PE5E608AF6Y","mq135":"PE5E608B0JJ","sound":"PE5E608B2FH","flame":"PE5E608B18H","touch":"PE5E608B7ZN","hall":"PE5E608BB68","rc522":"PE5E608B9I6","irrx":"PE5E608B8J1","bo":"PE5E608C3Q4","n20":"PE5E608D6O8","sg90":"PE5E608D48Z","mg996r":"PE5E608D5VI","byj":"PE5E608D7Y5","l298n":"PE5E608D01S","l293d":"PE5E608D1ES","tb6612":"PE5E608D368","relay":"PE5E608DBAR","lcd1602":"PE5E608D8HH","oled":"PE5E608D9HT","hc05":"PE5E608DASN","18650":"PE5E608E3QE","breadboard":"PE5E608DFZ6","jumpers":"PE5E608E09L","chassis":"PE5E608E8J3"}; // part id -> Electrofly shop product id
+const PHOTO={"uno":"1MbWmRlfSmRzIJH06fUi6AbGT4LIjtAY4","nano":"1gl6MGS3r6halPJwqKQC8mNSPOP0eQ2i3","mega":"1IkO1c8qYpGK2_NbNSaOJSOzB_3cwWhob","promini":"15jR-rhrKeAAW-Khq2CEz_75JsVsqYxz2","esp32":"1hKIMBNusYBiuAQ5mcR3RDd-yFrE3a00Y","esp32cam":"1F3HgJa2OhoMNeyJ2EwP-Xv2fEw5elXbl","nodemcu":"11RuQDrM1leJK44W48pDFMYc_4St-FUkU","d1mini":"1GIVzG75r2GFGNHqXQO0zqIDta2IePinB","pico":"1q9xdMSdeIfhPWzK4SvheXObtA6xQ5LvN","hcsr04":"1-QmORNAfssK61_0fyxMD-a_7fb_OKbif","ir":"1DxEuuuj7lVtr3AfA8ifL33oD6ZKL2ys9","tcrt":"14Cb61A6-OL2dXbc9YALHdYCg0i84TUcn","ir5":"1LV3Rbv796ylaPlMQfnyR6QTfgqUqqG7R","pir":"1o0XBgJdiQXT5O3SGA1zTUVEQq306DetD","ldr":"1NzDr3oQbmN9D0PguQQobs3qZ2FH0A5AM","dht11":"1GipAYahV56bzOHktpIIlFutMzeKHJbNH","dht22":"1hdT5NolmqJd7oAqRUEtmZ49cOHXC6h0J","ds18b20":"1ytU3JyaTPlZDTtSUHXrPMWvERKjvSZ5n","mpu6050":"10x6OZmYR_Au5FT2QUC-RlSBV9_0OcG7x","soil":"1Zv2HFNUUDDuYbH66n111GTPpIMIlSpV3","rain":"1cT3oobn72iIXGqq8hHTMIMUSivshweGp","water":"1tdLap7_K_YJuNhfwL8URHyCMFDDSLXzd","mq2":"1I5WgObV6ywybVEr3tQ6ZnCb-v_l8I9K-","mq135":"1mPUPNBK-q609OBcbI8wjKjiSZ80upk2F","sound":"18vsZVS7MWrrBOCdF0S9rhq2VC1YhI-zg","flame":"13bxXmkfWmFqaX3iheqYUxEQhmlprLC0L","touch":"1Werv-PF5sIPxMcZ4be15puXjZu8Kv9i7","hall":"1RQulwT_wlKpSTWxxnwLeu1aHBPEWSVru","rc522":"1ld9OvbrW4uw8rpBX5x8iCP-FqYXPykK0","irrx":"1E3pSK25Y1LTUm8zC97jJ1Eycr5oSbJ21","bo":"16iYEjow9Zdp9CdO60Z9voTHu370JgQx9","n20":"1yYqDcg3hIQ5HiX8LtI-pQbGBR0SZfc8v","sg90":"1a1O8hbarYIecm2bQvG4BvPuQM6OB66vI","mg996r":"1_gQ7dLrU_6pkA_Z4S2pmyMiBjSGxsWoe","byj":"1PoguD22i1hbBjq2ga7Y53Bwy_EdK0Qzj","l298n":"1JwP1FiUuyFEWzI9ZP-QZn-4_8dZjcwG_","l293d":"1HefBQW_Aa-Zc9tkfEcNE8yyVmhczcj6p","tb6612":"1JAnsOhWQPVXztAtSkhJhi1y3GuARQlmn","relay":"1tXEjMetUYfwCBmAJ0nSsfAhQ8u9Z7LKy","lcd1602":"1ZwFRSWtZ2bzTsf-rl3mCLm2vuUmEX01S","oled":"1oFUH7KFHiYOH7bfoLtFmt2gJd-OuoLLB","hc05":"1X_x9VDxiyCnfmZYq-T8zmCWLP2K4YEzH","18650":"1cL__qWiqWe4AJjiQqYqlYgf2wOCRQW2d","breadboard":"1U9ujtBN_1E5u56t0RJ-chQMsPCqaBHpO","jumpers":"1ksNJB4Tp8B3jmv4kgxry7YB-eurYlazN","chassis":"1q1AbEymFoiDIC0AhnUGP9zpJjk0ZXdRJ"}; // part id -> real product photo (Drive)
+const photoUrl=(id,w)=>PHOTO[id]?'https://lh3.googleusercontent.com/d/'+PHOTO[id]+'=w'+(w||400):'';
+const buyUrl=id=>BUY[id]?SITE+'#item-'+BUY[id]:SITE+'#shop';
 const SHOP=SITE+'#shop';
 const NOBUY=new Set(['printer']);
 
@@ -1298,12 +1290,15 @@ new MutationObserver(()=>hydrate()).observe(document.body,{childList:true,subtre
 let hero=null,heroB='esp32';
 function home(){
   $('#stats').innerHTML=[[B.length,'boards'],[P.length-B.length,'sensors, modules & parts'],[L.length,'lessons with code'],[R.length,'robot builds']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
-  $('#homeCats').innerHTML=CATS.map(([k,n])=>`<a class="card" href="#parts" data-cat="${k}"><div class="ic">${IC[k]}</div><h3>${n}</h3><p>${P.filter(p=>p.c===k).length} items</p></a>`).join('')+
+  {const g=document.querySelector('.ll-go');if(g)g.innerHTML=[['#learn',IC.book,'Learn','Step-by-step lessons with code you can run'],['#parts',IC.sensor,'Parts','Every board, sensor and motor with wiring'],['#robots',IC.robot,'Robots','Build a car, line follower or rover in 3D'],['#studio',IC.board,'Circuit Studio','Wire circuits, write code and simulate'],['#tools',IC.tool,'Tools',"Ohm's law, resistor colours and more"]].map(([h,i,t,d])=>`<a class="card" href="${h}"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></a>`).join('')}
+$('#homeCats').innerHTML=CATS.map(([k,n])=>`<a class="card" href="#parts" data-cat="${k}"><div class="ic">${IC[k]}</div><h3>${n}</h3><p>${P.filter(p=>p.c===k).length} items</p></a>`).join('')+
    `<a class="card" href="#learn"><div class="ic">${IC.book}</div><h3>Lessons</h3><p>${L.length} step-by-step lessons</p></a><a class="card" href="#robots"><div class="ic">${IC.robot}</div><h3>Robots</h3><p>${R.length} complete builds</p></a><a class="card" href="#studio"><div class="ic">${IC.board}</div><h3>Circuit Studio</h3><p>Build, wire, code and simulate your own circuits</p></a><a class="card" href="#circuits"><div class="ic">${IC.board}</div><h3>Circuit projects</h3><p>${TKP.length} real circuits with wiring & code</p></a>`;
   $('#homeBots').innerHTML=R.slice(0,4).map(botCard).join('');
-  $('#heroPick').innerHTML='<span class="note">View in 3D:</span>'+['uno','nano','esp32','esp32c3','pico','rpi5','microbit','esp32cam'].map(id=>`<button class="btn ${id===heroB?'on':''}" style="min-height:38px;padding:4px 12px;font-size:14px" data-hb="${id}">${B.find(b=>b.id===id).n.replace('Arduino ','').replace('Raspberry ','R.').split(' /')[0]}</button>`).join('');
-  if(!hero){hero=Viewer($('#heroStage'),{d:11,ph:.9});}
-  hero&&hero.set(boardModel(B.find(b=>b.id===heroB)));
+  {const PH={uno:['Arduino UNO R3','1MbWmRlfSmRzIJH06fUi6AbGT4LIjtAY4'],nano:['Arduino Nano','1gl6MGS3r6halPJwqKQC8mNSPOP0eQ2i3'],mega:['Arduino Mega 2560','1IkO1c8qYpGK2_NbNSaOJSOzB_3cwWhob'],esp32:['ESP32 DevKit V1','1hKIMBNusYBiuAQ5mcR3RDd-yFrE3a00Y'],pico:['Raspberry Pi Pico','1q9xdMSdeIfhPWzK4SvheXObtA6xQ5LvN'],esp32cam:['ESP32-CAM','1F3HgJa2OhoMNeyJ2EwP-Xv2fEw5elXbl'],car:['4WD robot car','1q1AbEymFoiDIC0AhnUGP9zpJjk0ZXdRJ']};
+  if(!PH[heroB])heroB='uno';
+  $('#heroPick').innerHTML='<span class="note">Boards:</span>'+Object.entries(PH).map(([id,[n]])=>`<button class="btn ${id===heroB?'on':''}" style="min-height:38px;padding:4px 12px;font-size:14px" data-hb="${id}">${n.replace('Arduino ','').replace('Raspberry ','R.')}</button>`).join('');
+  const st=$('#heroStage');st.classList.add('photo');const [nm,id]=PH[heroB],bb=B.find(b=>b.id===heroB);
+  st.innerHTML=`<div class="ring"></div><img alt="${esc(nm)}" src="https://lh3.googleusercontent.com/d/${id}=w900" loading="eager"><div class="hph"><b>${esc(nm)}</b>${bb?`<a href="#parts" data-part="${bb.id}">Pins, wiring &amp; 3D view →</a>`:''}</div>`;}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest&&e.target.closest('.card[data-part]');if(c)openPart(c.dataset.part)}});
 document.addEventListener('click',e=>{if(e.target.closest('a.buy'))return;const h=e.target.closest('[data-hb]');if(h){heroB=h.dataset.hb;home()}
@@ -1318,7 +1313,7 @@ document.addEventListener('click',e=>{if(e.target.closest('a.buy'))return;const 
 let cat='all';
 const pinHtml=ps=>`<div class="pins">${ps.map(s=>{const[a,b]=s.split(':');return`<span class="pin ${b}">${esc(a)}</span>`}).join('')}</div>`;
 const buyBtn=(id,cls='')=>NOBUY.has(id)?'':`<a class="btn buy ${cls}" href="${buyUrl(id)}" target="_blank" rel="noopener">Buy on Electrofly</a>`;
-const partCard=p=>`<div class="card" role="button" tabindex="0" data-part="${p.id}"><div class="thumb">${HAS3D?`<img data-th="${p.id}" alt="${esc(p.n)}">`:`<div class="ic">${IC[p.c]}</div>`}</div><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">${esc(p.v.split(' ·')[0])}</span><span class="chip s">${esc(p.i||'—')}</span></div>${buyBtn(p.id)}</div>`;
+const partCard=p=>`<div class="card" role="button" tabindex="0" data-part="${p.id}"><div class="thumb${PHOTO[p.id]?' ph':''}">${PHOTO[p.id]?`<img class="rph" src="${photoUrl(p.id)}" alt="${esc(p.n)}" loading="lazy">`:HAS3D?`<img data-th="${p.id}" alt="${esc(p.n)}">`:`<div class="ic">${IC[p.c]}</div>`}</div><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">${esc(p.v.split(' ·')[0])}</span><span class="chip s">${esc(p.i||'—')}</span></div>${buyBtn(p.id)}</div>`;
 function parts(){
   $('#partsLead').textContent=`${P.length} parts across ${CATS.length} bins — tap any card for specs, pinout, wiring and code.`;
   $('#catF').innerHTML=[['all','All'],...CATS].map(([k,n])=>`<button class="btn ${k===cat?'on':''}" data-cf="${k}">${n} <span class="note">${k==='all'?P.length:P.filter(p=>p.c===k).length}</span></button>`).join('');
@@ -1355,7 +1350,7 @@ let botLv=-1;
 function botCard(r){return`<button class="card" data-bot="${r.id}"><div class="row" style="justify-content:space-between"><div class="ic">${IC.robot}</div><span class="chip ${r.l>2?'s':r.l<1?'g':''}">${LV[r.l]}</span></div><h3>${esc(r.n)}</h3><p>${esc(r.how)}</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">${esc(PI[r.b].n.split(' ')[0]==='Arduino'?PI[r.b].n.replace('Arduino ',''):PI[r.b].n.split(' ')[0])}</span><span class="chip">${r.parts.length} part types</span></div></button>`}
 function robots(){
   $('#botF').innerHTML=['All',...LV].map((n,i)=>`<button class="btn ${i-1===botLv?'on':''}" data-bl="${i-1}">${n}</button>`).join('');
-  $('#botsGrid').innerHTML=(botLv<0||botLv===1?`<a class="card" href="#build" style="text-decoration:none;color:inherit;border-color:#0DA9D1;box-shadow:0 0 0 2px #0DA9D133"><div class="row" style="justify-content:space-between"><div class="ic">${IC.robot}</div><span class="chip g">Build in 3D</span></div><h3>4WD smart rover</h3><p>Build it step by step in 3D — parts list, wiring and obstacle-avoider code for UNO or ESP32.</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">10 steps</span><span class="chip">UNO / ESP32</span></div></a>`:'')+R.filter(r=>botLv<0||r.l===botLv).map(botCard).join('');
+  $('#botsGrid').innerHTML=(botLv<0||botLv===1?`<a class="card" href="#build" style="text-decoration:none;color:inherit;border-color:#0DA9D1;box-shadow:0 0 0 2px #0DA9D133"><div class="thumb ph" style="margin-bottom:10px"><img class="rph" src="${photoUrl('chassis',500)}" alt="4WD rover" loading="lazy"></div><div class="row" style="justify-content:space-between"><h3 style="margin:0">4WD smart rover</h3><span class="chip g">Build in 3D</span></div><p>Build it step by step in 3D — parts list, wiring and obstacle-avoider code for UNO or ESP32.</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">10 steps</span><span class="chip">UNO / ESP32</span></div></a>`:'')+R.filter(r=>botLv<0||r.l===botLv).map(botCard).join('');
 }
 $('#botF').addEventListener('click',e=>{const b=e.target.closest('[data-bl]');if(b){botLv=+b.dataset.bl;robots()}});
 function openBot(id){
@@ -1411,6 +1406,7 @@ const BS=[
 {t:'Ultrasonic "eyes" on a servo',d:'Centre the SG90 at 90° before fitting the horn. Hot-glue or bracket the HC-SR04 facing forward.',pins:[]},
 {t:'LED and buzzer',d:'A status LED and buzzer let the rover signal what it is doing.',pins:[]},
 {t:'Wire it up & upload',d:'Join every GND together. Upload the code below, put the rover on the floor and switch on.',pins:[]}];
+const WIRE_COL={ENA:'#f5f5f5',IN1:'#8e44ad',IN2:'#3a7bff',IN3:'#18b45a',IN4:'#ffd400',ENB:'#ff8a1f','L298N 5V':'#e3262b','5V':'#e3262b',GND:'#1a1a1a',VCC:'#e3262b',Trig:'#00bcd4',Echo:'#9acd32','Servo signal':'#ff8a1f','LED (+220 Ω)':'#ff4fa3','Buzzer +':'#c0392b','OUT1/OUT2':'#e3262b','OUT3/OUT4':'#e3262b','Battery +':'#e3262b','Battery −':'#1a1a1a'};
 function bPins(){return bBoard==='uno'?{ctrl:[['ENA','D5'],['IN1','D7'],['IN2','D8'],['IN3','D9'],['IN4','D10'],['ENB','D6'],['L298N 5V','UNO 5V'],['GND','GND']],us:[['Trig','D12'],['Echo','D11'],['Servo signal','D3'],['VCC','5V']],io:[['LED (+220 Ω)','D13'],['Buzzer +','D4']]}:
 {ctrl:[['ENA','GPIO14'],['IN1','GPIO27'],['IN2','GPIO26'],['IN3','GPIO25'],['IN4','GPIO33'],['ENB','GPIO32'],['L298N 5V','ESP32 VIN'],['GND','GND']],us:[['Trig','GPIO5'],['Echo','GPIO18 via 1k/2k divider'],['Servo signal','GPIO13'],['VCC','5V (VIN)']],io:[['LED (+220 Ω)','GPIO2'],['Buzzer +','GPIO4']]}}
 function roverCode(){const p=bPins(),g=n=>n.replace(/GPIO|D/,'').split(' ')[0];const m=Object.fromEntries([...p.ctrl,...p.us,...p.io].map(([a,b])=>[a,g(b)]));
@@ -1463,14 +1459,62 @@ function roverModel(){
   [[-6.5,-4.5],[6.5,-4.5],[-6.5,4.5],[6.5,4.5]].forEach(([x,z])=>{cyl(.25,2.8,'#d4b04a',x*1.1,3,z*.95,G[1],null,{metalness:.8})});
   [[-6,1],[6,1],[-6,-1],[6,-1]].forEach(([x,s])=>{bx(6.5,2.2,2.2,'#ffc02e',x,.8,s*4.6,G[2]);cyl(.25,1.4,'#eee',x+1.6,.8,s*6.1,G[2],[Math.PI/2,0,0])});
   [[-6,1],[6,1],[-6,-1],[6,-1]].forEach(([x,s])=>{cyl(3.25,2.6,'#1d1d1d',x+1.6,.8,s*7.6,G[3],[Math.PI/2,0,0]);cyl(1.4,2.7,'#ffc02e',x+1.6,.8,s*7.6,G[3],[Math.PI/2,0,0])});
-  bx(4.3,.16,4.3,'#c8102e',-6.5,4.7,0,G[4]);bx(2.2,2.2,1.6,'#111',-6.5,5.8,0,G[4]);[-1.2,1.2].forEach(z=>bx(.8,.8,1.2,'#1f8a3a',-8.3,5.1,z,G[4]));
   bx(7.8,1.9,4.2,'#151515',1,2.6,0,G[5]);[-1,1].forEach(z=>cyl(.9,6.5,'#2a6fd6',1,3,z,G[5],[0,0,Math.PI/2]));
   const bm=boardModel(B.find(b=>b.id===bBoard));bm.position.set(1.5,4.7,0);if(bBoard==='esp32')bm.rotation.y=Math.PI/2;G[6].add(bm);
   bx(2.3,1.2,1.2,'#1f5fd1',8.4,5.2,0,G[7]);const us=new T.Group();us.position.set(9.4,6.6,0);bx(.2,2,4.5,'#1f5fd1',0,0,0,us);[-1.3,1.3].forEach(z=>cyl(.8,1.2,'#c7ccd3',.6,0,z,us,[0,0,Math.PI/2],{metalness:.8}));G[7].add(us);
   const led=new T.Mesh(new T.SphereGeometry(.45,16,12),mat('#ff2a2a',{emissive:'#ff1010',emissiveIntensity:.9}));led.position.set(6.5,5,4);G[8].add(led);cyl(.7,.8,'#111',6.5,5,-4,G[8]);
-  const wire=(pts,c)=>{const cv=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));G[9].add(new T.Mesh(new T.TubeGeometry(cv,40,.12,8,false),mat(c)))};
-  wire([[-5,5,1.5],[-2,6.2,1.8],[0,5.4,1.4]],'#ffd400');wire([[-5,5,-1.5],[-2,6.4,-1.8],[0,5.4,-1]],'#3a7bff');wire([[2.5,5.2,1],[6,6.8,1],[9,6.2,.5]],'#18b45a');wire([[2.5,5.2,-1],[6,7.2,-1.5],[8.4,5.9,-.4]],'#ff8a1f');
-  wire([[-6.5,4.6,1.5],[-3,3.2,2.5],[1,2.6,2.2]],'#e3262b');wire([[-6.5,4.6,-1.5],[-3,3.2,-2.5],[1,2.6,-2.2]],'#222');
+  /* L298N: red PCB, heatsink, 2 output terminals, 3-way power terminal, 6-pin logic header */
+  const LX=-6.5,LY=4.7;
+  bx(4.3,.16,4.3,'#c8102e',LX,LY,0,G[4]);bx(1.6,2.2,2.4,'#111',LX-.3,LY+1.15,0,G[4],{metalness:.5,roughness:.4});
+  for(let k=-3;k<=3;k++)bx(1.6,1.9,.08,'#2b2b2b',LX-.3,LY+1.3,k*.3,G[4],{metalness:.6});
+  const term=(x,z,w,d,n,par)=>{bx(w,.8,d,'#1f8a3a',x,LY+.5,z,par);for(let i=0;i<n;i++){const t=n>1?-1+2*i/(n-1):0;cyl(.17,.12,'#c7ccd3',x+(w>d?t*(w/2-.3):0),LY+.95,z+(d>w?t*(d/2-.3):0),par,null,{metalness:.9})}};
+  term(LX-.6,1.85,1.3,.7,2,G[4]);term(LX-.6,-1.85,1.3,.7,2,G[4]);term(LX+1.75,1,.7,1.8,3,G[4]);
+  bx(.3,.3,1.85,'#151515',LX+1.85,LY+.25,-1.05,G[4]);
+  const HZ=k=>-.3-k*.3;for(let k=0;k<6;k++)bx(.06,.5,.06,'#d9b54a',LX+1.85,LY+.55,HZ(k),G[4],{metalness:.9});
+  /* wire helper: realistic jumper wire with sag, Dupont housing or stripped tin end */
+  const wire=(par,c,pts,a,b2)=>{const v=pts.map(p=>new T.Vector3(...p));const cv=new T.CatmullRomCurve3(v,false,'centripetal');
+    par.add(new T.Mesh(new T.TubeGeometry(cv,64,.085,10,false),mat(c,{roughness:.55})));
+    [[a,v[0],v[1]],[b2,v[v.length-1],v[v.length-2]]].forEach(([kind,p,q])=>{if(!kind)return;const dir=p.clone().sub(q).normalize();
+      if(kind==='dupont'){const h=new T.Mesh(new T.BoxGeometry(.26,.62,.26),mat('#141414',{roughness:.6}));h.position.copy(p);h.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);h.position.addScaledVector(dir,.25);par.add(h)}
+      else{const t=new T.Mesh(new T.CylinderGeometry(.06,.06,.35,8),mat('#d0d4da',{metalness:.9,roughness:.25}));t.position.copy(p).addScaledVector(dir,.17);t.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);par.add(t)}})};
+  const up=(p,h)=>[p[0],p[1]+h,p[2]];
+  /* step 4 – motors to L298N outputs (red to OUT1/OUT3, black to OUT2/OUT4) */
+  const OUTP=(side,n)=>[LX-.6+(n?.35:-.35),LY+.5,side*(1.85+.36)];
+  [[-1],[1]].forEach(([s])=>[-1,1].forEach(f=>{const tx=f*2.75;[['#e3262b',0,.25],['#1a1a1a',1,-.25]].forEach(([c,n,dy])=>{
+    const a=[tx,.8+dy,s*4.6+(n?-.25:.25)*s],e=OUTP(s,n);
+    wire(G[4],c,[a,[tx-f*.6,.9+dy,s*3.9],[f*1.2-3,2.4,s*3.3],[LX+.4,3.6,s*2.9],[e[0],e[1]+.3,s*2.6],e],'tin','tin')})}));
+  /* step 5 – battery: red through a switch to 12V, black to GND */
+  bx(.9,.5,.6,'#222',-3.2,LY+.35,3.9,G[5]);bx(.18,.35,.3,'#e8e8e8',-3.2,LY+.75,3.9,G[5]);
+  const PW=i=>[LX+2.12,LY+.5,1-.6+i*.6];// 0=12V 1=GND 2=5V
+  wire(G[5],'#e3262b',[[-2.9,2.8,1.2],[-3.6,3.2,2.6],[-3.4,LY+.2,3.6],[-3.2,LY+.3,3.6]],'tin',null);
+  wire(G[5],'#e3262b',[[-3.2,LY+.3,4.2],[-2.6,LY+.4,3],[-3.3,LY+.5,1.2],up(PW(0),0)],null,'tin');
+  wire(G[5],'#1a1a1a',[[-2.9,2.6,-1.2],[-3.8,3.3,-1.4],[-3.6,LY+.5,0.3],up(PW(1),0)],'tin','tin');
+  /* controller board header pins (world space, works for UNO and rotated ESP32) */
+  const bm0=B.find(b=>b.id===bBoard),BL=bm0.sz[0]/10,BW=bm0.sz[1]/10,hp=bm0.hp,hl=Math.min(BL*.88,hp*.254);
+  const HP=(side,i)=>{const lx=-hl/2+.127+i*(hl/hp),lz=side*(BW/2-.22);return bBoard==='esp32'?[1.5+lz,LY+.75,-lx]:[1.5+lx,LY+.75,lz]};
+  const BP=bBoard==='uno'?{D3:[1,3],D4:[1,4],D5:[1,5],D6:[1,6],D7:[1,7],D8:[1,9],D9:[1,10],D10:[1,11],D11:[1,12],D12:[1,13],D13:[1,14],'5V':[-1,4],GND:[-1,5],GND2:[-1,6]}
+    :{GPIO14:[-1,4],GPIO27:[-1,5],GPIO26:[-1,6],GPIO25:[-1,7],GPIO33:[-1,8],GPIO32:[-1,9],GPIO5:[1,8],GPIO18:[1,9],GPIO13:[-1,3],GPIO2:[1,4],GPIO4:[1,6],'5V':[-1,14],GND:[-1,13],GND2:[1,14]};
+  const bp=k=>{const v=BP[k]||BP[k.split(' ')[0]];return HP(v[0],v[1])};
+  const key=t=>t.replace(/ .*/,'').replace('VIN','5V').replace('(VIN)','');
+  const pr=bPins(),C=WIRE_COL;
+  /* step 6 – L298N logic header + 5V/GND to the board */
+  pr.ctrl.forEach(([a,b],k)=>{let s,e,c=C[a]||'#999';
+    if(a==='L298N 5V'){s=up(PW(2),0);e=bp('5V');c=C['5V']}else if(a==='GND'){s=up(PW(1),0);e=bp('GND');c=C.GND}else{s=[LX+1.85,LY+.85,HZ(k)];e=bp(key(b))}
+    const m=[(s[0]+e[0])/2,Math.max(s[1],e[1])+1.4+k*.12,(s[2]+e[2])/2];
+    wire(G[6],c,[s,up(s,.7),m,up(e,.8),e],a==='L298N 5V'||a==='GND'?'tin':'dupont','dupont')});
+  /* step 7 – HC-SR04 (VCC Trig Echo GND) and SG90 servo (brown GND, red 5V, orange signal) */
+  const USP=i=>[9.3,5.6,-.45+i*.3];
+  [['VCC','5V'],['Trig',null],['Echo',null],['GND','GND2']].forEach(([n,t],i)=>{const row=pr.us.find(r=>r[0]===n);const e=t?bp(t):bp(key(row[1]));
+    wire(G[7],C[n],[USP(i),[9.1,5.2,USP(i)[2]],[6.5,6.3+i*.15,e[2]*.5+USP(i)[2]*.5],up(e,.8),e],'dupont','dupont')});
+  const sv=[7.25,5.0,0],sg=pr.us.find(r=>r[0]==='Servo signal');
+  [['#6b3e1f','GND2',-.12],['#e3262b','5V',0],['#ff8a1f',key(sg[1]),.12]].forEach(([c,t,dz])=>{const e=bp(t);wire(G[7],c,[[sv[0],sv[1],dz],[6.2,4.9,dz],[4.8,6.4,e[2]*.6],up(e,.8),e],null,'dupont')});
+  /* step 8 – LED (with 220 Ω) and buzzer */
+  const io=pr.io,le=bp(key(io[0][1])),bz=bp(key(io[1][1]));
+  bx(.55,.14,.14,'#d8b48a',5.6,5.05,3.6,G[8]);
+  wire(G[8],C['LED (+220 Ω)'],[[6.5,4.7,3.85],[6,4.9,3.7],[5.3,6.2,le[2]*.5+1.8],up(le,.8),le],'tin','dupont');
+  wire(G[8],C.GND,[[6.5,4.7,4.15],[5.6,5.4,3.2],up(bp('GND2'),1),bp('GND2')],'tin','dupont');
+  wire(G[8],C['Buzzer +'],[[6.5,4.7,-3.85],[5.6,6.1,bz[2]*.5-1.8],up(bz,.8),bz],'tin','dupont');
+  wire(G[8],C.GND,[[6.5,4.7,-4.15],[5.4,5.6,-3],up(bp('GND'),1.1),bp('GND')],'tin','dupont');
   all.position.y=-2;bGroups=G;return all;
 }
 function build(){
@@ -1486,7 +1530,7 @@ function build(){
   if(bStep===7)pins=p.us;if(bStep===8)pins=p.io;
   let h=`<p>${esc(d)}</p>`;
   if(s.parts)h+=`<table><thead><tr><th>Part</th><th style="text-align:right">Qty</th></tr></thead><tbody>${s.parts.map(([id,q])=>`<tr><td><a href="#" data-part="${id}">${esc(PI[id].n)}</a></td><td style="text-align:right">${q}</td><td style="text-align:right">${buyBtn(id,'sm')}</td></tr>`).join('')}<tr><td><a href="#" data-part="${bBoard}">${esc(PI[bBoard].n)}</a></td><td style="text-align:right">1</td><td style="text-align:right">${buyBtn(bBoard,'sm')}</td></tr></tbody></table><a class="btn buy" href="${SHOP}" target="_blank" rel="noopener" style="width:100%">Buy the full rover parts on Electrofly</a>`;
-  if(pins&&pins.length)h+=`<table><thead><tr><th>From</th><th>To</th></tr></thead><tbody>${pins.map(([a,b])=>`<tr><td>${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table>`;
+  if(pins&&pins.length)h+=`<p class="note" style="margin:10px 0 4px">Wire colours: <b style="color:#e3262b">red</b> = power (+), <b>black</b> = GND, other colours = signals.</p><table><thead><tr><th>Wire · From</th><th>To</th></tr></thead><tbody>${pins.map(([a,b])=>`<tr><td><span class="wsw" style="background:${WIRE_COL[a]||'#999'}"></span>${esc(a)}</td><td><b>${esc(b)}</b></td></tr>`).join('')}</tbody></table>`;
   if(bStep===9)h+=codeBox(roverCode())+`<div class="row" style="margin-top:12px"><a class="btn c" href="#sim" data-sim="26">Run the obstacle-avoider firmware in the simulator →</a></div>`;
   $('#bBody').innerHTML=h;$('#bPrev').disabled=bStep===0;$('#bNext').textContent=bStep===9?'Start over':'Next →';
 }
