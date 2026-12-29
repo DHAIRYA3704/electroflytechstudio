@@ -4,6 +4,29 @@
 (function(){
 'use strict';
 
+/* ================= BOARDS ================= */
+const R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const BOARDS={
+  uno:{id:'uno',name:'Arduino UNO',n:20,avr:1,pwm:[3,5,6,9,10,11],A:R(14,19),adc:10,vref:5,led:13,sda:18,scl:19,irq:{0:2,1:3}},
+  nano:{id:'nano',name:'Arduino Nano',n:22,avr:1,pwm:[3,5,6,9,10,11],A:R(14,21),adc:10,vref:5,led:13,sda:18,scl:19,irq:{0:2,1:3},aonly:[20,21]},
+  mega:{id:'mega',name:'Arduino Mega 2560',n:70,avr:1,pwm:[...R(2,13),44,45,46],A:R(54,69),adc:10,vref:5,led:13,sda:20,scl:21,irq:{0:2,1:3,2:21,3:20,4:19,5:18}},
+  esp32:{id:'esp32',name:'ESP32 DevKit V1',n:40,avr:0,pwm:null,A:[36,null,null,39,32,33,34,35,null,null,4,0,2,15,13,12,14,27,25,26],adc:12,vref:3.3,led:2,sda:21,scl:22,irq:{},
+    apins:[0,2,4,12,13,14,15,25,26,27,32,33,34,35,36,39],ionly:[34,35,36,39],nopin:[6,7,8,9,10,11,20,24,28,29,30,31,37,38]},
+  pico:{id:'pico',name:'Raspberry Pi Pico',n:30,avr:0,pwm:null,A:[26,27,28,29],adc:10,vref:3.3,led:25,sda:4,scl:5,irq:{},apins:[26,27,28,29],nopin:[23,24,29]}};
+let BOARD=BOARDS.uno;
+function setBoard(id){BOARD=BOARDS[id]||BOARDS.uno;
+  for(let i=0;i<20;i++)delete CONSTS['A'+i];
+  BOARD.A.forEach((v,i)=>{if(v!=null)CONSTS['A'+i]=[v,'i16']});
+  CONSTS.LED_BUILTIN=[BOARD.led,'i16'];CONSTS.SDA=[BOARD.sda,'i16'];CONSTS.SCL=[BOARD.scl,'i16'];return BOARD}
+/* text rewrites for library styles the parser does not read directly */
+function preSrc(src){
+  src=src.replace(/&\s*Wire\b/g,'0');
+  src=src.replace(/\bIrReceiver\s*\.\s*decodedIRData\s*\.\s*(command|address|decodedRawData|protocol|flags)\b/g,(m,k)=>'IrReceiver.ir_'+k+'()');
+  const alias={};src=src.replace(/(\w+)\s*\.\s*decode\s*\(\s*&\s*(\w+)\s*\)/g,(m,o,r)=>{alias[r]=o;return o+'.decode()'});
+  for(const r in alias)src=src.replace(new RegExp('\\b'+r+'\\s*\\.\\s*(value|command|address|bits|decode_type)\\b','g'),(m,k)=>alias[r]+'.ir_'+k+'()');
+  src=src.replace(/\bF\s*\(\s*("(?:[^"\\]|\\.)*")\s*\)/g,'$1');
+  return src}
+
 /* ================= TOKENIZER / PREPROCESSOR ================= */
 class CErr extends Error{constructor(msg,line){super(msg);this.line=line}}
 const OPS=['<<=','>>=','...','->','::','++','--','<<','>>','<=','>=','==','!=','&&','||','+=','-=','*=','/=','%=','&=','|=','^=','+','-','*','/','%','<','>','=','!','~','&','|','^','?',':',';',',','.','(',')','[',']','{','}'];
@@ -53,14 +76,16 @@ function expandMacros(toks,defs){const out=[];const rec=(t,depth)=>{if(t.t==='id
 const INT={i8:1,u8:1,i16:1,u16:1,i32:1,u32:1,char:1,bool:1};
 const isInt=t=>!!INT[t],isNum=t=>isInt(t)||t==='f';
 const SIZE={i8:1,u8:1,char:1,bool:1,i16:2,u16:2,i32:4,u32:4,f:4,S:6};
-const CLASSES={Servo:'Servo',LiquidCrystal_I2C:'LCD',LiquidCrystal:'LCD',Adafruit_LiquidCrystal:'LCD',Adafruit_NeoPixel:'Neo',DHT:'DHT',String:'S'};
+const CLASSES={Servo:'Servo',LiquidCrystal_I2C:'LCD',LiquidCrystal:'LCD',Adafruit_LiquidCrystal:'LCD',Adafruit_NeoPixel:'Neo',DHT:'DHT',String:'S',ESP32Servo:'Servo',Adafruit_SSD1306:'OLED',Keypad:'Keypad',Stepper:'Stepper',IRrecv:'IR',decode_results:'IRres',MPU6050:'MPU',HX711:'HX711',NewPing:'NewPing'};
 const TYPEWORDS=new Set(['void','int','long','short','unsigned','signed','float','double','bool','boolean','char','byte','word','String','size_t','uint8_t','int8_t','uint16_t','int16_t','uint32_t','int32_t','uint64_t','int64_t','const','static','volatile','auto','unsigned_long']);
 function isTypeStart(tk){return tk&&tk.t==='id'&&(TYPEWORDS.has(tk.v)||CLASSES[tk.v])}
 function promote(a,b){if(a==='f'||b==='f')return'f';if(a==='u32'||b==='u32')return'u32';if(a==='i32'||b==='i32')return'i32';if(a==='u16'||b==='u16')return'u16';return'i16'}
 const WRAP={i8:'RT.w8s',u8:'RT.w8',i16:'RT.w16s',u16:'RT.w16',i32:'RT.w32s',u32:'RT.w32',char:'RT.w8s',bool:'RT.wb'};
 
 /* ================= PARSER → JS CODEGEN ================= */
-function compile(src){
+function compile(src,board){
+  if(board)setBoard(board);
+  src=preSrc(src);
   const pre=tokenize(src);
   const toks=expandMacros(pre.toks,pre.defs);
   let p=0;const peek=(o=0)=>toks[p+o],next=()=>toks[p++];
@@ -221,7 +246,8 @@ function compile(src){
     if(t.t!=='id')err(`Unexpected "${t.v}".`,t);
     const name=t.v;
     if(name==='true')return{c:'1',t:'bool'};if(name==='false')return{c:'0',t:'bool'};
-    if(name==='Serial'||name==='Wire'||name==='Serial1'){return{c:name==='Wire'?'RT.Wire':'RT.Serial',t:'obj:'+name}}
+    if(name==='Serial'||name==='Wire'||name==='Serial1'||name==='Serial2'){return{c:name==='Wire'?'RT.Wire':'RT.Serial',t:'obj:'+name}}
+    if(name==='IrReceiver'||name==='WiFi'){return{c:name==='WiFi'?'RT.WiFi':'RT.IrRx',t:'obj:'+name}}
     // type-style casts: int(x), float(x), String(x)
     if(isOp('(')&&(['int','float','double','byte','long','char','word','bool','boolean','String','unsigned'].includes(name))){
       p++;const args=callArgs();
@@ -251,7 +277,20 @@ function compile(src){
       case'digitalRead':A(args,1,name,tk);return{c:`RT.digitalRead(${c[0]})`,t:'i16'};
       case'analogRead':A(args,1,name,tk);return{c:`RT.analogRead(${c[0]})`,t:'i16'};
       case'analogWrite':A(args,2,name,tk);return{c:`RT.analogWrite(${c[0]},${num(1,'i16')})`,t:'void'};
-      case'analogReference':case'analogReadResolution':return{c:'0',t:'void'};
+      case'analogReference':return{c:'0',t:'void'};
+      case'analogReadResolution':return{c:`RT.adcRes(${c[0]})`,t:'void'};
+      case'analogWriteResolution':case'analogWriteFrequency':return{c:'0',t:'void'};
+      case'makeKeymap':A(args,1,name,tk);return{c:c[0],t:args[0].t,et:args[0].et,dims:args[0].dims};
+      case'ledcSetup':return{c:`RT.ledcSetup(${c.join(',')})`,t:'f'};
+      case'ledcAttachPin':return{c:`RT.ledcAttachPin(${c.join(',')})`,t:'void'};
+      case'ledcAttach':return{c:`RT.ledcAttach(${c.join(',')})`,t:'bool'};
+      case'ledcAttachChannel':return{c:`RT.ledcAttach(${c[0]},${c[1]},${c[2]},${c[3]})`,t:'bool'};
+      case'ledcWrite':A(args,2,name,tk);return{c:`RT.ledcWrite(${c[0]},${num(1,'i32')})`,t:'void'};
+      case'ledcWriteTone':return{c:`RT.ledcTone(${c[0]},${num(1)})`,t:'void'};
+      case'ledcDetachPin':case'ledcDetach':return{c:'0',t:'void'};
+      case'touchRead':return{c:`RT.touchRead(${c[0]})`,t:'u16'};
+      case'hallRead':return{c:'0',t:'i16'};
+      case'temperatureRead':return{c:'45.5',t:'f'};
       case'delay':A(args,1,name,tk);return{c:`(yield RT.dly(${num(0)}))`,t:'void'};
       case'delayMicroseconds':A(args,1,name,tk);return{c:`(yield RT.dly(${num(0)}/1000))`,t:'void'};
       case'yield':return{c:`(yield 0)`,t:'void'};
@@ -276,7 +315,7 @@ function compile(src){
       case'highByte':return{c:`(((${c[0]})>>8)&255)`,t:'u8'};case'lowByte':return{c:`((${c[0]})&255)`,t:'u8'};
       case'isDigit':case'isAlpha':case'isAlphaNumeric':case'isSpace':case'isUpperCase':case'isLowerCase':case'isPunct':return{c:`RT.${name}(${c[0]})`,t:'bool'};
       case'toUpperCase':case'toLowerCase':return{c:`RT.${name}(${c[0]})`,t:'char'};
-      case'digitalPinToInterrupt':return{c:`(${c[0]})`,t:'i16'};
+      case'digitalPinToInterrupt':return{c:`RT.pin2irq(${c[0]})`,t:'i16'};
       case'attachInterrupt':{A(args,3,name,tk);const fn=toks[p-1-0];return{c:`RT.attachInterrupt(${c[0]},${args[1].fnRef||c[1]},${c[2]})`,t:'void'}}
       case'detachInterrupt':return{c:`RT.detachInterrupt(${c[0]})`,t:'void'};
       case'interrupts':case'noInterrupts':return{c:'0',t:'void'};
@@ -301,7 +340,16 @@ function compile(src){
       return{c:`${e.c}.${m}(${args[0]?`${c[0]},'${args[0].t}'`:`"",'S'`}${args[1]?','+c[1]:''})`,t:'u16'}}
     const RET={available:'i16',read:'i16',peek:'i16',parseInt:'i32',parseFloat:'f',readString:'S',readStringUntil:'S',
       readTemperature:'f',readHumidity:'f',computeHeatIndex:'f',Color:'u32',ColorHSV:'u32',gamma32:'u32',numPixels:'u16',getPixelColor:'u32',getBrightness:'u8',
-      attached:'bool',readMicroseconds:'i16'};
+      attached:'bool',readMicroseconds:'i16',
+      begin:'i16',getKey:'char',waitForKey:'char',isPressed:'bool',getState:'i16',keyStateChanged:'bool',
+      getAngleX:'f',getAngleY:'f',getAngleZ:'f',getAccX:'f',getAccY:'f',getAccZ:'f',getGyroX:'f',getGyroY:'f',getGyroZ:'f',getTemp:'f',getAccAngleX:'f',getAccAngleY:'f',
+      get_units:'f',get_value:'f',is_ready:'bool',get_scale:'f',read_average:'i32',
+      decode:'bool',ir_command:'u16',ir_address:'u16',ir_decodedRawData:'u32',ir_protocol:'i16',ir_flags:'i16',ir_value:'u32',ir_bits:'i16',ir_decode_type:'i16',
+      ping_cm:'u16',ping_in:'u16',ping:'u32',ping_median:'u32',convert_cm:'u16',
+      width:'i16',height:'i16',getCursorX:'i16',getCursorY:'i16',getRotation:'i16',
+      status:'i16',localIP:'S',RSSI:'i16',macAddress:'S',SSID:'S',isConnected:'bool',softAPIP:'S',
+      currentPosition:'i32',distanceToGo:'i32'};
+    if(cls==='HX711'&&m==='read')rt='i32';
     let rt=RET[m]||'void';if(cls==='Servo'&&m==='read')rt='i16';
     const casted=(cls==='Neo'||e.t==='obj:Adafruit_NeoPixel')&&(m==='setPixelColor'||m==='fill')?args.map(a=>cvt(a,a.t==='f'?'i32':a.t)):c;
     return{c:`RT.call(${e.c},${JSON.stringify(m)},[${casted.join(',')}])`,t:rt}}
@@ -432,7 +480,11 @@ const CONSTS={HIGH:[1,'i16'],LOW:[0,'i16'],INPUT:[0,'i16'],OUTPUT:[1,'i16'],INPU
   DEC:[10,'i16'],HEX:[16,'i16'],BIN:[2,'i16'],OCT:[8,'i16'],PI:[Math.PI,'f'],HALF_PI:[Math.PI/2,'f'],TWO_PI:[Math.PI*2,'f'],DEG_TO_RAD:[Math.PI/180,'f'],RAD_TO_DEG:[180/Math.PI,'f'],EULER:[Math.E,'f'],
   NEO_GRB:[82,'i16'],NEO_RGB:[6,'i16'],NEO_RGBW:[27,'i16'],NEO_GRBW:[210,'i16'],NEO_KHZ800:[0,'i16'],NEO_KHZ400:[256,'i16'],
   DHT11:[11,'i16'],DHT22:[22,'i16'],DHT21:[21,'i16'],AM2301:[21,'i16'],CHANGE:[1,'i16'],FALLING:[2,'i16'],RISING:[3,'i16'],
-  LSBFIRST:[0,'i16'],MSBFIRST:[1,'i16'],NULL:[0,'i16']};
+  LSBFIRST:[0,'i16'],MSBFIRST:[1,'i16'],NULL:[0,'i16'],
+  SSD1306_SWITCHCAPVCC:[2,'i16'],SSD1306_EXTERNALVCC:[1,'i16'],SSD1306_WHITE:[1,'i16'],SSD1306_BLACK:[0,'i16'],SSD1306_INVERSE:[2,'i16'],WHITE:[1,'i16'],BLACK:[0,'i16'],INVERSE:[2,'i16'],
+  ENABLE_LED_FEEDBACK:[1,'i16'],DISABLE_LED_FEEDBACK:[0,'i16'],NEC:[8,'i16'],
+  WL_CONNECTED:[3,'i16'],WL_DISCONNECTED:[6,'i16'],WL_IDLE_STATUS:[0,'i16'],WL_CONNECT_FAILED:[4,'i16'],WIFI_STA:[1,'i16'],WIFI_AP:[2,'i16'],WIFI_AP_STA:[3,'i16'],
+  NO_KEY:[0,'char'],PRESSED:[1,'i16'],RELEASED:[2,'i16'],HOLD:[3,'i16'],IDLE:[0,'i16']};
 
 
 /* ================= RUNTIME ================= */
@@ -447,8 +499,9 @@ function fmtNum(v,t,arg){
 class Runtime{
   constructor(hw){
     this.hw=hw;this.t=0;this.ops=0;this.opLim=400;this.ln=0;
-    this.mode=new Array(20).fill(0);this.out=new Array(20).fill(0);this.pwm=new Array(20).fill(-1);this.toneF=new Array(20).fill(0);this.toneEnd=new Array(20).fill(0);
-    this.objs=[];this.serIn='';this.seed=1;this.isrs=[];this.lastLvl=new Array(20).fill(-1);
+    this.B=BOARD;const NP=BOARD.n;this.np=NP;this.adcBits=BOARD.adc;this.ledc={};this.ledcPin={};
+    this.mode=new Array(NP).fill(0);this.out=new Array(NP).fill(0);this.pwm=new Array(NP).fill(-1);this.toneF=new Array(NP).fill(0);this.toneEnd=new Array(NP).fill(0);
+    this.objs=[];this.serIn='';this.seed=1;this.isrs=[];this.lastLvl=new Array(NP).fill(-1);
     const self=this;
     this.w8=w8;this.w8s=w8s;this.w16=w16;this.w16s=w16s;this.w32=w32;this.w32s=w32s;this.wb=wb;
     this.Serial={begin(){},end(){},print(v,t,a){const s=fmtNum(v,t,a);hw.serial(s);return s.length},println(v,t,a){const s=fmtNum(v,t,a)+'\r\n';hw.serial(s);return s.length},
@@ -457,6 +510,10 @@ class Runtime{
       readString(){const s=self.serIn;self.serIn='';return s},readStringUntil(c){const ch=typeof c==='number'?String.fromCharCode(c):c;const i=self.serIn.indexOf(ch);let s;if(i<0){s=self.serIn;self.serIn=''}else{s=self.serIn.slice(0,i);self.serIn=self.serIn.slice(i+1)}return s},
       parseInt(){const m=self.serIn.match(/-?\d+/);if(!m)return 0;self.serIn=self.serIn.slice(m.index+m[0].length);return parseInt(m[0])},
       parseFloat(){const m=self.serIn.match(/-?\d+(\.\d+)?/);if(!m)return 0;self.serIn=self.serIn.slice(m.index+m[0].length);return parseFloat(m[0])}};
+    this.WiFi={_t:-1,_ssid:'',begin(ssid){self.WiFi._t=self.t;self.WiFi._ssid=String(ssid||'');hw.serial&&0;return 1},status(){return self.WiFi._t>=0&&self.t-self.WiFi._t>1500?3:6},isConnected(){return self.WiFi.status()===3?1:0},
+      localIP(){return self.WiFi.status()===3?'192.168.1.42':'0.0.0.0'},RSSI(){return -52},macAddress(){return '24:6F:28:E1:0A:42'},SSID(){return self.WiFi._ssid},mode(){},disconnect(){self.WiFi._t=-1},softAP(){return 1},softAPIP(){return '192.168.4.1'},setHostname(){}};
+    this.IrRx={_last:null,_pin:-1,begin(p){self.IrRx._pin=p},enableIRIn(){},resume(){},decode(){const q=hw.ir?hw.ir(self.IrRx._pin):null;if(q){self.IrRx._last=q;return 1}return 0},
+      ir_command(){return self.IrRx._last?self.IrRx._last.cmd:0},ir_address(){return 0},ir_decodedRawData(){const c=self.IrRx._last?self.IrRx._last.cmd:0;return (((~c&255)<<24)|((c&255)<<16)|(0xFF<<8)|0)>>>0},ir_protocol(){return 8},ir_flags(){return 0},printIRResultShort(){const c=self.IrRx._last?self.IrRx._last.cmd:0;hw.serial(`Protocol=NEC Address=0x0 Command=0x${c.toString(16).toUpperCase()} Raw-Data=0x${self.IrRx.ir_decodedRawData().toString(16).toUpperCase()} 32 bits LSB first\r\n`)}};
     this.Wire={begin(){},beginTransmission(){},endTransmission(){return 0},write(){return 1},requestFrom(){return 0},available(){return 0},read(){return -1},setClock(){}};
     this.Sm={toUpperCase:s=>s.toUpperCase(),toLowerCase:s=>s.toLowerCase(),trim:s=>s.trim(),replace:(s,a,b)=>s.split(typeof a==='number'?String.fromCharCode(a):a).join(typeof b==='number'?String.fromCharCode(b):b),
       remove:(s,i,n)=>n==null?s.slice(0,i):s.slice(0,i)+s.slice(i+n),length:s=>s.length,charAt:(s,i)=>s.charCodeAt(i)||0,indexOf:(s,x,f)=>s.indexOf(typeof x==='number'?String.fromCharCode(x):x,f||0),
@@ -486,13 +543,21 @@ class Runtime{
   isDigit(c){return c>=48&&c<=57?1:0}isAlpha(c){return /[A-Za-z]/.test(String.fromCharCode(c))?1:0}isAlphaNumeric(c){return /[A-Za-z0-9]/.test(String.fromCharCode(c))?1:0}
   isSpace(c){return /\s/.test(String.fromCharCode(c))?1:0}isUpperCase(c){return c>=65&&c<=90?1:0}isLowerCase(c){return c>=97&&c<=122?1:0}isPunct(c){return /[!-\/:-@\[-`{-~]/.test(String.fromCharCode(c))?1:0}
   toUpperCase(c){return String.fromCharCode(c).toUpperCase().charCodeAt(0)}toLowerCase(c){return String.fromCharCode(c).toLowerCase().charCodeAt(0)}
-  pin(p){p=Math.trunc(p);if(!(p>=0&&p<20)){this.warn(`Pin ${p} does not exist on the Arduino UNO`);return -1}return p}
-  pinMode(p,m){p=this.pin(p);if(p<0)return;this.mode[p]=m;if(m!==1){this.pwm[p]=-1}}
+  pin(p){p=Math.trunc(p);const B=this.B;if(!(p>=0&&p<B.n)||(B.nopin&&B.nopin.includes(p))){this.warn(`Pin ${p} does not exist on the ${B.name}`);return -1}return p}
+  pinMode(p,m){p=this.pin(p);if(p<0)return;if(m===1&&this.B.ionly&&this.B.ionly.includes(p)){this.warn(`GPIO ${p} is input-only on the ESP32`);return}this.mode[p]=m;if(m!==1){this.pwm[p]=-1}}
   digitalWrite(p,v){p=this.pin(p);if(p<0)return;this.out[p]=v?1:0;this.pwm[p]=-1;if(this.mode[p]===0&&v)this.mode[p]=3/*pull-up via write*/;else if(this.mode[p]===3&&!v)this.mode[p]=0}
-  digitalRead(p){p=this.pin(p);if(p<0)return 0;return this.hw.readV(p)>2.5?1:0}
-  analogRead(p){p=Math.trunc(p);if(p>=0&&p<=5)p+=14;p=this.pin(p);if(p<14){if(p>=0)this.warn('analogRead() works on pins A0–A5');return 0}this.t+=0.0001;return Math.max(0,Math.min(1023,Math.round(this.hw.readV(p)/5*1023)))}
-  analogWrite(p,v){p=this.pin(p);if(p<0)return;v=Math.max(0,Math.min(255,v));if(![3,5,6,9,10,11].includes(p)){this.digitalWrite(p,v>=128);this.warn(`Pin ${p} has no PWM (~) — use 3, 5, 6, 9, 10 or 11 for analogWrite()`);return}
+  digitalRead(p){p=this.pin(p);if(p<0)return 0;return this.hw.readV(p)>this.B.vref/2?1:0}
+  analogRead(p){p=Math.trunc(p);const B=this.B;if(B.avr&&p>=0&&p<B.A.length)p=B.A[p];p=this.pin(p);if(p<0)return 0;const ok=B.avr?B.A.includes(p):B.apins.includes(p);if(!ok){this.warn(`analogRead() needs an analog pin on the ${B.name}`);return 0}this.t+=0.0001;const mx=(1<<this.adcBits)-1;return Math.max(0,Math.min(mx,Math.round(this.hw.readV(p)/B.vref*mx)))}
+  adcRes(b){this.adcBits=Math.max(8,Math.min(12,Math.trunc(b)||10))}
+  analogWrite(p,v){p=this.pin(p);if(p<0)return;v=Math.max(0,Math.min(255,v));if(this.B.pwm&&!this.B.pwm.includes(p)){this.digitalWrite(p,v>=128);this.warn(`Pin ${p} has no PWM (~) on the ${this.B.name} — use ${this.B.pwm.slice(0,6).join(', ')}… for analogWrite()`);return}
     if(this.mode[p]!==1)this.mode[p]=1;this.pwm[p]=v;this.out[p]=v>0?1:0}
+  ledcSetup(ch,f,res){this.ledc[ch]={f,res:res||8,pins:[]};return f}
+  ledcAttachPin(pin,ch){const c=this.ledc[ch]=this.ledc[ch]||{f:5000,res:8,pins:[]};c.pins.push(pin);if(this.mode[pin]!==1)this.mode[pin]=1}
+  ledcAttach(pin,f,res){this.ledcPin[pin]={f,res:res||8};if(this.mode[pin]!==1)this.mode[pin]=1;return 1}
+  ledcWrite(x,d){const set=(pin,res)=>{const v=Math.round(Math.max(0,Math.min(1,d/((1<<res)-1)))*255);this.mode[pin]=1;this.pwm[pin]=v;this.out[pin]=v>0?1:0};
+    if(this.ledcPin[x])return set(x,this.ledcPin[x].res);const c=this.ledc[x];if(c){c.pins.forEach(p=>set(p,c.res));return}set(x,8)}
+  ledcTone(x,f){const c=this.ledc[x];const pins=c?c.pins:[x];pins.forEach(p=>{this.toneF[p]=f;this.toneEnd[p]=Infinity;this.mode[p]=1})}
+  touchRead(p){return this.hw.touch?this.hw.touch(p):60}
   dly(ms){return Math.max(0,+ms||0)}
   millis(){return Math.floor(this.t)>>>0}
   micros(){return Math.floor(this.t*1000)>>>0}
@@ -501,9 +566,10 @@ class Runtime{
   pulseIn(p,lvl,to){p=this.pin(p);if(p<0)return 0;const us=this.hw.pulseIn(p,lvl,to==null?1000000:to);this.t+=(us||(to==null?1000000:to))/1000;return us}
   make(cls,args){const C=LIBS[cls];if(!C)throw new Error(cls+' is not supported');const o=new C(this,args);this.objs.push(o);return o}
   call(o,m,args){if(!o||typeof o[m]!=='function'){throw new Error(`${o&&o.constructor?o.constructor.label:'This object'} has no ${m}() function`)}return o[m](...args)}
-  attachInterrupt(n,fn,mode){const pin=n===0?2:n===1?3:n;if(typeof fn!=='function'){this.warn('attachInterrupt needs the name of a void function with no parameters');return}this.isrs=this.isrs.filter(x=>x.pin!==pin);this.isrs.push({pin,fn,mode,last:-1})}
-  detachInterrupt(n){const pin=n===0?2:n===1?3:n;this.isrs=this.isrs.filter(x=>x.pin!==pin)}
-  tickTones(){for(let i=0;i<20;i++)if(this.toneF[i]&&this.t>=this.toneEnd[i])this.toneF[i]=0}
+  attachInterrupt(n,fn,mode){const pin=this.B.avr&&this.B.irq[n]!=null&&n<6&&!(this.B.id!=='mega'&&n>1)?this.B.irq[n]:n;if(typeof fn!=='function'){this.warn('attachInterrupt needs the name of a void function with no parameters');return}this.isrs=this.isrs.filter(x=>x.pin!==pin);this.isrs.push({pin,fn,mode,last:-1})}
+  pin2irq(p){const B=this.B;if(!B.avr)return p;for(const k in B.irq)if(B.irq[k]===p&&(B.id==='mega'||+k<2))return +k;return -1}
+  detachInterrupt(n){const pin=this.B.avr&&this.B.irq[n]!=null&&n<6&&!(this.B.id!=='mega'&&n>1)?this.B.irq[n]:n;this.isrs=this.isrs.filter(x=>x.pin!==pin)}
+  tickTones(){for(let i=0;i<this.np;i++)if(this.toneF[i]&&this.t>=this.toneEnd[i])this.toneF[i]=0}
 }
 /* ---------- libraries ---------- */
 class Servo{constructor(rt){this.rt=rt;this.pin=-1;this.angle=90;this.us=1500}
@@ -541,12 +607,68 @@ class DHT{constructor(rt,args){this.rt=rt;this.pin=args[0];this.type=args[1]||22
   readHumidity(){const d=this.rt.hw.dht(this.pin);if(!d)return NaN;return d.h}
   computeHeatIndex(t,h,f){if(f===0||f===false)t=t*9/5+32;let hi=0.5*(t+61+((t-68)*1.2)+(h*0.094));if(hi>79)hi=-42.379+2.04901523*t+10.14333127*h-.22475541*t*h-.00683783*t*t-.05481717*h*h+.00122874*t*t*h+.00085282*t*h*h-.00000199*t*t*h*h;return f===0||f===false?(hi-32)*5/9:hi}}
 DHT.label='dht';
-const LIBS={Servo,LiquidCrystal_I2C:LCD,LiquidCrystal:LCD,Adafruit_LiquidCrystal:LCD,Adafruit_NeoPixel:Neo,DHT};
+/* OLED SSD1306 with Adafruit_GFX drawing */
+let FONT=null;
+function font(){if(FONT)return FONT;FONT={};try{const cv=document.createElement('canvas');cv.width=8;cv.height=10;const x=cv.getContext('2d',{willReadFrequently:true});
+  for(let c=32;c<127;c++){x.clearRect(0,0,8,10);x.fillStyle='#fff';x.font='bold 8px monospace';x.textBaseline='top';x.fillText(String.fromCharCode(c),0,0);
+    const d=x.getImageData(0,0,6,8).data;const g=[];for(let yy=0;yy<8;yy++)for(let xx=0;xx<5;xx++)if(d[(yy*6+xx)*4+3]>110)g.push([xx,yy]);FONT[c]=g}}catch(e){}return FONT}
+class OLED{constructor(rt,args){this.rt=rt;this.w=args[0]||128;this.h=args[1]||64;this.buf=new Uint8Array(this.w*this.h);this.shown=new Uint8Array(this.w*this.h);this.ver=0;this.cx=0;this.cy=0;this.ts=1;this.fg=1;this.bg=-1;this.wrap=1;this.inv=0;this.on=0}
+  begin(){this.on=1;return 1}clearDisplay(){this.buf.fill(0)}display(){this.shown.set(this.buf);this.ver++}
+  px(x,y,c){x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=this.w||y>=this.h)return;const i=y*this.w+x;this.buf[i]=c===2?1-this.buf[i]:c?1:0}
+  drawPixel(x,y,c){this.px(x,y,c)}fillScreen(c){this.buf.fill(c?1:0)}
+  drawLine(x0,y0,x1,y1,c){x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy,n=0;for(;;){this.px(x0,y0,c);if(x0===x1&&y0===y1||++n>4000)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
+  drawFastHLine(x,y,w,c){for(let i=0;i<w;i++)this.px(x+i,y,c)}drawFastVLine(x,y,h,c){for(let i=0;i<h;i++)this.px(x,y+i,c)}
+  drawRect(x,y,w,h,c){this.drawFastHLine(x,y,w,c);this.drawFastHLine(x,y+h-1,w,c);this.drawFastVLine(x,y,h,c);this.drawFastVLine(x+w-1,y,h,c)}
+  fillRect(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)this.px(x+i,y+j,c)}
+  drawCircle(x0,y0,r,c){for(let a=0;a<360;a+=Math.max(1,30/Math.max(1,r)))this.px(x0+r*Math.cos(a*Math.PI/180),y0+r*Math.sin(a*Math.PI/180),c)}
+  fillCircle(x0,y0,r,c){for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++)if(x*x+y*y<=r*r+r*.8)this.px(x0+x,y0+y,c)}
+  drawRoundRect(x,y,w,h,r,c){this.drawRect(x,y,w,h,c)}fillRoundRect(x,y,w,h,r,c){this.fillRect(x,y,w,h,c)}
+  drawTriangle(a,b,c2,d,e,f,c){this.drawLine(a,b,c2,d,c);this.drawLine(c2,d,e,f,c);this.drawLine(e,f,a,b,c)}
+  fillTriangle(x0,y0,x1,y1,x2,y2,c){const mnx=Math.min(x0,x1,x2),mxx=Math.max(x0,x1,x2),mny=Math.min(y0,y1,y2),mxy=Math.max(y0,y1,y2);const s=(ax,ay,bx,by,px,py)=>(bx-ax)*(py-ay)-(by-ay)*(px-ax);for(let y=mny;y<=mxy;y++)for(let x=mnx;x<=mxx;x++){const d1=s(x0,y0,x1,y1,x,y),d2=s(x1,y1,x2,y2,x,y),d3=s(x2,y2,x0,y0,x,y);if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0)))this.px(x,y,c)}}
+  setTextSize(s){this.ts=Math.max(1,Math.trunc(s)||1)}setTextColor(c,bg){this.fg=c;this.bg=bg==null?-1:bg}setCursor(x,y){this.cx=x;this.cy=y}setTextWrap(w){this.wrap=w}setRotation(){}setFont(){}cp437(){}
+  getCursorX(){return this.cx}getCursorY(){return this.cy}width(){return this.w}height(){return this.h}getRotation(){return 0}
+  invertDisplay(i){this.inv=i?1:0;this.ver++}dim(){}ssd1306_command(){}startscrollright(){}startscrollleft(){}stopscroll(){}startscrolldiagright(){}startscrolldiagleft(){}
+  ch(c){const F=font(),k=this.ts;if(c===10){this.cx=0;this.cy+=8*k;return}if(c===13)return;if(this.wrap&&this.cx+6*k>this.w){this.cx=0;this.cy+=8*k}
+    if(this.bg>=0)this.fillRect(this.cx,this.cy,6*k,8*k,this.bg);for(const[x,y]of(F[c]||[]))for(let i=0;i<k;i++)for(let j=0;j<k;j++)this.px(this.cx+x*k+i,this.cy+y*k+j,this.fg);this.cx+=6*k}
+  put(s){for(const ch of s)this.ch(ch.charCodeAt(0))}
+  print(v,t,a){const s=fmtNum(v,t,a);this.put(s);return s.length}println(v,t,a){const s=fmtNum(v,t,a);this.put(s+'\n');return s.length+1}write(v,t){this.put(t==='S'?v:String.fromCharCode(v&255));return 1}
+  drawChar(x,y,c,col,bg,size){const o=[this.cx,this.cy,this.fg,this.bg,this.ts];this.cx=x;this.cy=y;this.fg=col;this.bg=bg===col?-1:bg;this.ts=size||1;this.ch(c&255);[this.cx,this.cy,this.fg,this.bg,this.ts]=o}
+  drawBitmap(x,y,bm,w,h,c){if(!bm||!bm.length)return;const bw=Math.ceil(w/8);for(let j=0;j<h;j++)for(let i=0;i<w;i++)if((bm[j*bw+(i>>3)]<<(i&7))&128)this.px(x+i,y+j,c)}}
+OLED.label='display';
+class Keypad{constructor(rt,args){this.rt=rt;this.map=args[0];this.rows=args[3]||4;this.cols=args[4]||4;this.st=0;this.k=0}
+  key(rc){if(!rc)return 0;const r=this.map&&this.map[rc[0]];const v=r?r[rc[1]]:0;return v||0}
+  getKey(){const e=this.rt.hw.keypad?this.rt.hw.keypad():null;if(e){this.k=this.key(e);this.st=1;return this.k}return 0}
+  waitForKey(){const k=this.getKey();if(!k)this.rt.t+=20;return k}
+  getState(){return this.st}isPressed(c){return this.k===c?1:0}keyStateChanged(){return 0}setDebounceTime(){}setHoldTime(){}addEventListener(){}}
+Keypad.label='keypad';
+class Stepper{constructor(rt,args){this.rt=rt;this.spr=args[0]||200;this.rpm=10;this.pos=0;this.pins=args.slice(1)}
+  setSpeed(r){this.rpm=Math.max(.1,+r||1)}step(n){n=Math.trunc(n);this.pos+=n;this.rt.t+=Math.abs(n)*60000/(this.spr*this.rpm)}
+  angle(){return this.pos/this.spr*360}}
+Stepper.label='stepper';
+class IR{constructor(rt,args){this.rt=rt;this.pin=args[0]}enableIRIn(){this.rt.IrRx._pin=this.pin}begin(){this.rt.IrRx._pin=this.pin}resume(){}
+  decode(){const q=this.rt.hw.ir?this.rt.hw.ir(this.pin):null;if(q){this.last=q;return 1}return 0}
+  ir_value(){const c=this.last?this.last.cmd:0;return (0x00FF0000|((c&255)<<8)|(~c&255))>>>0}ir_command(){return this.last?this.last.cmd:0}ir_address(){return 0}ir_bits(){return 32}ir_decode_type(){return 1}}
+IR.label='irrecv';
+class IRres{constructor(){}}IRres.label='results';
+class MPU{constructor(rt){this.rt=rt}begin(){return 0}calcOffsets(){this.rt.t+=1000}calcGyroOffsets(){this.rt.t+=1000}update(){}setAddress(){}
+  d(){return (this.rt.hw.mpu&&this.rt.hw.mpu())||{x:0,y:0,z:0,t:24,gx:0,gy:0,gz:0}}
+  getAngleX(){return this.d().x}getAngleY(){return this.d().y}getAngleZ(){return this.d().z}
+  getAccX(){return Math.sin(this.d().y*Math.PI/180)}getAccY(){return -Math.sin(this.d().x*Math.PI/180)}getAccZ(){return Math.cos(this.d().x*Math.PI/180)*Math.cos(this.d().y*Math.PI/180)}
+  getAccAngleX(){return this.d().x}getAccAngleY(){return this.d().y}getGyroX(){return this.d().gx}getGyroY(){return this.d().gy}getGyroZ(){return this.d().gz}getTemp(){return this.d().t}}
+MPU.label='mpu';
+class HX711{constructor(rt){this.rt=rt;this.k=1;this.off=0}begin(){}is_ready(){return 1}set_scale(k){this.k=k==null?1:(+k||1)}get_scale(){return this.k}set_offset(o){this.off=o}power_up(){}power_down(){}
+  raw(){const g=(this.rt.hw.hx711&&this.rt.hw.hx711())||0;return Math.round(g*420+8000)}
+  read(){return this.raw()}read_average(){return this.raw()}tare(){this.off=this.raw();this.rt.t+=200}get_value(){return this.raw()-this.off}get_units(){return (this.raw()-this.off)/this.k}}
+HX711.label='scale';
+class NewPing{constructor(rt,args){this.rt=rt;this.trig=args[0];this.echo=args[1]==null?args[0]:args[1];this.max=args[2]||500}
+  ping(){const us=this.rt.hw.pulseIn(this.echo,1,30000)||0;this.rt.t+=Math.max(1,us/1000);return us}ping_cm(){const us=this.ping();const cm=Math.round(us/57);return cm>this.max?0:cm}ping_in(){return Math.round(this.ping()/146)}ping_median(n){return this.ping()}convert_cm(us){return Math.round(us/57)}}
+NewPing.label='sonar';
+const LIBS={Servo,ESP32Servo:Servo,LiquidCrystal_I2C:LCD,LiquidCrystal:LCD,Adafruit_LiquidCrystal:LCD,Adafruit_NeoPixel:Neo,DHT,Adafruit_SSD1306:OLED,Keypad,Stepper,IRrecv:IR,decode_results:IRres,MPU6050:MPU,HX711,NewPing};
 
 /* ================= SCHEDULER ================= */
 class Program{
-  constructor(src,hw){
-    this.c=compile(src);this.rt=new Runtime(hw);this.hw=hw;
+  constructor(src,hw,board){
+    this.c=compile(src,board||'uno');this.rt=new Runtime(hw);this.hw=hw;
     this.prog=this.c.factory(this.rt);
     const isrMap=this.prog.isr;
     this.gen=null;this.phase='init';this.wake=0;this.done=false;this.error=null;
@@ -569,5 +691,5 @@ class Program{
     return true}
 }
 const RTSTUB={w8,w8s,w16,w16s,w32,w32s,wb,idiv:(a,b)=>Math.trunc(a/b),imod:(a,b)=>a%b,imul:(a,b)=>a*b,shl:(a,b)=>a*2**b,fmod:(a,b)=>a%b};
-window.EFARDU={compile,Program,CErr,fmtNum};
+window.EFARDU={compile,Program,CErr,fmtNum,BOARDS,setBoard};
 })();

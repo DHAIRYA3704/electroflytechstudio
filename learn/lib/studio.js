@@ -32,7 +32,11 @@ function bbNet(name){const m=name.match(/^(t[np]|b[np]|[a-j])(\d+)$/);if(!m)retu
 
 /* ================= PART CATALOG ================= */
 const CAT=[
- {k:'uno',n:'Arduino Uno R3',g:'Boards',el:'wokwi-arduino-uno',pre:'Arduino',one:1,d:'The microcontroller board that runs your code.'},
+ {k:'uno',n:'Arduino Uno R3',g:'Boards',el:'wokwi-arduino-uno',pre:'Arduino',board:'uno',d:'The classic 5 V microcontroller board (ATmega328P). Digital 0–13, analog A0–A5, PWM ~3 5 6 9 10 11.'},
+ {k:'nano',n:'Arduino Nano',g:'Boards',el:'wokwi-arduino-nano',pre:'Nano',board:'nano',d:'Small 5 V board, same chip as the Uno. Digital D0–D13, analog A0–A7 (A6/A7 analog only).'},
+ {k:'mega',n:'Arduino Mega 2560',g:'Boards',el:'wokwi-arduino-mega',pre:'Mega',board:'mega',d:'Big 5 V board with 54 digital pins, 16 analog inputs (A0–A15) and 15 PWM pins.'},
+ {k:'esp32',n:'ESP32 DevKit V1',g:'Boards',el:'wokwi-esp32-devkit-v1',pre:'ESP32',board:'esp32',d:'3.3 V Wi-Fi + Bluetooth board. GPIO numbers (D2 = GPIO 2). Analog 0–4095. GPIO 34–39 are input only.'},
+ {k:'pico',n:'Raspberry Pi Pico',g:'Boards',el:'svg',svg:'pico',pre:'Pico',board:'pico',d:'3.3 V RP2040 board (Arduino core). GP0–GP28, analog on GP26–GP28, LED on GP25.'},
  {k:'bb',n:'Breadboard',g:'Boards',el:'bb',pre:'Breadboard',d:'Half-size breadboard. Parts dropped on it connect through its strips.'},
  {k:'led',n:'LED',g:'Output',el:'wokwi-led',a:{color:'red'},pre:'LED',opt:{color:['red','green','yellow','blue','white','orange']},d:'Lights up when current flows from A (+, long leg) to C (−). Needs a resistor.'},
  {k:'rgb',n:'RGB LED',g:'Output',el:'wokwi-rgb-led',pre:'RGB',d:'Three LEDs in one: R, G, B and a common pin (COM).'},
@@ -50,10 +54,52 @@ const CAT=[
  {k:'ldr',n:'Light sensor (LDR)',g:'Sensors',el:'wokwi-photoresistor-sensor',pre:'LDR',d:'AO gives a voltage that rises in the dark; DO is a digital output.'},
  {k:'dht',n:'DHT22 temperature',g:'Sensors',el:'wokwi-dht22',pre:'DHT',d:'Temperature & humidity. Use the DHT library on the SDA pin.'},
  {k:'pir',n:'PIR motion sensor',g:'Sensors',el:'wokwi-pir-motion-sensor',pre:'PIR',d:'OUT goes HIGH when motion is detected.'},
- {k:'ntc',n:'NTC temperature',g:'Sensors',el:'wokwi-ntc-temperature-sensor',pre:'NTC',d:'Analog temperature sensor module on OUT.'}];
+ {k:'ntc',n:'NTC temperature',g:'Sensors',el:'wokwi-ntc-temperature-sensor',pre:'NTC',d:'Analog temperature sensor module on OUT.'},
+ {k:'seg7',n:'7-segment display',g:'Displays',el:'wokwi-7segment',a:{color:'red',common:'cathode'},pre:'Seg',opt:{color:['red','green','blue','yellow','white'],common:['cathode','anode']},d:'Seven LED segments A–G plus DP. Common cathode: COM to GND. Use a 220 Ω resistor per segment.'},
+ {k:'oled',n:'OLED 128×64 (I2C)',g:'Displays',el:'wokwi-ssd1306',pre:'OLED',d:'SSD1306 graphic display. DATA = SDA, CLK = SCL. Use Adafruit_SSD1306 with address 0x3C.'},
+ {k:'lcd4',n:'LCD 20×4 (I2C)',g:'Displays',el:'wokwi-lcd2004',a:{pins:'i2c'},pre:'LCD',d:'Four-line character display on I2C. Use LiquidCrystal_I2C lcd(0x27, 20, 4).'},
+ {k:'matrix',n:'NeoPixel matrix 8×8',g:'Displays',el:'wokwi-neopixel-matrix',a:{rows:'8',cols:'8'},pre:'Matrix',d:'64 addressable RGB LEDs (row by row). Use Adafruit_NeoPixel with 64 pixels.'},
+ {k:'pixel',n:'Single NeoPixel',g:'Output',el:'wokwi-neopixel',pre:'Pixel',d:'One WS2812 RGB LED. DIN = data, VDD = 5 V, VSS = GND.'},
+ {k:'relay',n:'Relay module (5 V)',g:'Output',el:'svg',svg:'relay',pre:'Relay',d:'IN HIGH switches COM to NO (and disconnects NC). Use it to switch a lamp, pump or motor.'},
+ {k:'motor',n:'DC motor',g:'Motors',el:'svg',svg:'motor',pre:'Motor',d:'Spins when M1 and M2 have different voltages; reverse them to change direction. Drive it through a motor driver or relay.'},
+ {k:'l298n',n:'L298N motor driver',g:'Motors',el:'svg',svg:'l298n',pre:'Driver',d:'Drives two DC motors. IN1/IN2 set motor A direction, ENA (PWM) sets speed. 12V = motor battery, GND shared with the board.'},
+ {k:'stepper',n:'Stepper motor',g:'Motors',el:'wokwi-stepper-motor',a:{size:'17'},pre:'Stepper',d:'Moves in exact steps. Use the Stepper library with the four coil pins.'},
+ {k:'bat9',n:'9 V battery',g:'Power',el:'svg',svg:'bat9',pre:'Battery',d:'9 V supply for motors and the L298N. + is the positive terminal.'},
+ {k:'bat4',n:'4 × AA battery pack',g:'Power',el:'svg',svg:'bat4',pre:'Battery',d:'6 V supply for motors.'},
+ {k:'keypad',n:'Keypad 4×4',g:'Input',el:'wokwi-membrane-keypad',pre:'Keypad',d:'16 keys on 8 wires (R1–R4, C1–C4). Use the Keypad library. Click keys during the simulation.'},
+ {k:'enc',n:'Rotary encoder KY-040',g:'Input',el:'wokwi-ky-040',pre:'Encoder',d:'Turns in clicks: read CLK and DT; SW is a push button (LOW when pressed).'},
+ {k:'spot',n:'Slide potentiometer',g:'Input',el:'wokwi-slide-potentiometer',a:{travelLength:'30'},pre:'Slider',d:'Slide it during the simulation. SIG gives 0 V … supply.'},
+ {k:'tilt',n:'Tilt switch',g:'Input',el:'wokwi-tilt-switch',pre:'Tilt',d:'OUT goes HIGH when the module is tilted.'},
+ {k:'touch',n:'Touch sensor TTP223',g:'Input',el:'svg',svg:'touch',pre:'Touch',d:'I/O goes HIGH while the pad is touched. Click the pad during the simulation.'},
+ {k:'irremote',n:'IR remote',g:'Input',el:'wokwi-ir-remote',pre:'Remote',d:'Press its buttons during the simulation; an IR receiver in the circuit picks them up (NEC codes).'},
+ {k:'irrecv',n:'IR receiver',g:'Sensors',el:'wokwi-ir-receiver',pre:'IRrecv',d:'Receives remote control codes on DAT. Use IRremote: IrReceiver.begin(pin).'},
+ {k:'flame',n:'Flame sensor',g:'Sensors',el:'wokwi-flame-sensor',pre:'Flame',d:'AOUT drops and DOUT goes LOW when a flame is seen.'},
+ {k:'gas',n:'Gas sensor MQ-2',g:'Sensors',el:'wokwi-gas-sensor',pre:'Gas',d:'AOUT rises with smoke / LPG; DOUT goes LOW above the threshold.'},
+ {k:'sound',n:'Sound sensor',g:'Sensors',el:'wokwi-small-sound-sensor',pre:'Sound',d:'AOUT follows loudness; DOUT goes HIGH on a loud sound (clap).'},
+ {k:'heart',n:'Heart-beat sensor',g:'Sensors',el:'wokwi-heart-beat-sensor',pre:'Pulse',d:'OUT gives an analog pulse wave at the heart rate you set.'},
+ {k:'soil',n:'Soil moisture sensor',g:'Sensors',el:'svg',svg:'soil',pre:'Soil',d:'AO is high in dry soil and low in wet soil; DO goes LOW when wet.'},
+ {k:'water',n:'Water level sensor',g:'Sensors',el:'svg',svg:'water',pre:'Water',d:'S gives a higher voltage as the water rises.'},
+ {k:'irobs',n:'IR obstacle sensor',g:'Sensors',el:'svg',svg:'irobs',pre:'IRobs',d:'OUT goes LOW when something is in front of it (line followers and obstacle robots).'},
+ {k:'lm35',n:'LM35 temperature',g:'Sensors',el:'svg',svg:'lm35',pre:'LM35',d:'Analog temperature sensor: 10 mV per °C on OUT.'},
+ {k:'mpu',n:'MPU6050 gyro + accel',g:'Sensors',el:'wokwi-mpu6050',pre:'MPU',d:'Tilt / motion sensor on I2C (SDA, SCL). Use the MPU6050_light library.'},
+ {k:'hx711',n:'HX711 load cell',g:'Sensors',el:'wokwi-hx711',a:{type:'5kg'},pre:'Scale',d:'Weighing scale amplifier. DT and SCK to any digital pins; use the HX711 library.'}];
 const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
+const PARTSVG=window.EFPARTS||{};
+/* ---------- boards: pin name → GPIO number, power pins ---------- */
+const BRDS={
+ uno:{pin:n=>{if(/^\d+$/.test(n))return+n;const m=n.match(/^A(\d)(\.\d)?$/);return m?14+(+m[1]):-1},pw:{'5V':5,'3.3V':3.3,'VIN':5,'IOREF':5}},
+ nano:{pin:n=>{const b=n.replace(/\.\d$/,'');if(/^\d+$/.test(b))return+b;const m=b.match(/^A(\d)$/);return m?14+(+m[1]):-1},pw:{'5V':5,'5V.2':5,'3.3V':3.3,'VIN':5}},
+ mega:{pin:n=>{if(/^\d+$/.test(n))return+n;if(n==='SDA')return 20;if(n==='SCL')return 21;const m=n.match(/^A(\d+)$/);return m?54+(+m[1]):-1},pw:{'5V':5,'5V.1':5,'5V.2':5,'3.3V':3.3,'VIN':5,'IOREF':5}},
+ esp32:{pin:n=>{const m=n.match(/^D(\d+)$/);if(m)return+m[1];const o={TX0:1,RX0:3,TX2:17,RX2:16,VP:36,VN:39}[n];return o==null?-1:o},pw:{'3V3':3.3,'VIN':5}},
+ pico:{pin:n=>{const m=n.match(/^GP(\d+)$/);return m?+m[1]:-1},pw:{'3V3':3.3,'VBUS':5,'VSYS':5,'ADC_VREF':3.3}}};
+const isBoard=t=>!!(CK[t]&&CK[t].board);
+const boardPart=()=>proj&&proj.parts.find(p=>isBoard(p.type));
+const boardId=()=>{const b=boardPart();return b?CK[b.type].board:'uno'};
+const BINFO=()=>(ARD&&ARD.BOARDS&&ARD.BOARDS[boardId()])||{n:20,vref:5,sda:18,scl:19,led:13,name:'Arduino UNO'};
+const IRCODES={power:162,menu:226,test:34,plus:2,back:194,prev:224,play:168,next:144,'0':104,minus:152,c:176,'1':48,'2':24,'3':122,'4':16,'5':56,'6':90,'7':66,'8':74,'9':82};
 const PIN_LABEL={A:'Anode (+)',C:'Cathode (−)',COM:'Common',SIG:'Signal',VCC:'VCC (+5 V)',GND:'Ground','V+':'Power +',PWM:'Signal (PWM)',TRIG:'Trigger',ECHO:'Echo',SDA:'SDA',SCL:'SCL',DIN:'Data in',DOUT:'Data out',AO:'Analog out',DO:'Digital out',OUT:'Output',VERT:'Vertical',HORZ:'Horizontal',SEL:'Select (press)'};
 function pinLabel(part,pin){
+  if(isBoard(part.type)&&part.type!=='uno'){const bid=CK[part.type].board;const g=BRDS[bid].pin(pin);if(g>=0)return(bid==='esp32'?'GPIO '+g:bid==='pico'?'GP'+g+' (GPIO '+g+')':/^A/.test(pin)?'Analog pin '+pin:'Digital pin '+pin.replace(/\.\d$/,''))+(bid==='pico'&&g>=26?' / ADC':'');if(/^GND|^AGND/.test(pin))return'GND';return pin}
   if(part.type==='uno'){if(/^\d+$/.test(pin))return'Digital pin '+pin+([3,5,6,9,10,11].includes(+pin)?' (~PWM)':'');if(/^A\d/.test(pin))return'Analog pin '+pin.split('.')[0]+(pin.startsWith('A4')?' / SDA':pin.startsWith('A5')?' / SCL':'');if(pin.startsWith('GND'))return'GND';return pin}
   if(part.type==='bb'){const m=pin.match(/^(t[np]|b[np]|[a-j])(\d+)$/);if(!m)return pin;if(m[1].length===2)return(m[1][1]==='p'?'+ rail':'− rail')+', hole '+m[2];return'Row '+m[1]+', column '+m[2]}
   if(part.type==='res')return'Terminal '+pin;if(part.type==='btn')return'Terminal '+pin[0];
@@ -79,7 +125,8 @@ void loop() {
   delay(500);
 }
 `;
-function newProject(name){return{id:uid(),name:name||'My circuit',parts:[{id:'uno1',type:'uno',name:'Arduino1',x:60,y:220,r:0,a:{}}],wires:[],code:DEFAULT_CODE,updated:Date.now()}}
+function newProject(name,board){board=board||'uno';const c=CK[board]||CK.uno;const code=board==='uno'?DEFAULT_CODE:DEFAULT_CODE.replace(/pinMode\(13, OUTPUT\)/,'pinMode(LED_BUILTIN, OUTPUT)').replace(/digitalWrite\(13,/g,'digitalWrite(LED_BUILTIN,').replace('Serial.begin(9600)',board==='esp32'?'Serial.begin(115200)':'Serial.begin(9600)');
+  return{id:uid(),name:name||'My circuit',parts:[{id:board+'1',type:board,name:c.pre+'1',x:60,y:220,r:0,a:{}}],wires:[],code,updated:Date.now()}}
 const fmtDate=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`};
 function listProjects(){try{return JSON.parse(LS.get('efs_list')||'[]')}catch(e){return[]}}
 function saveNow(){if(!proj)return;proj.updated=Date.now();LS.set('efs_p_'+proj.id,JSON.stringify(proj));const l=listProjects().filter(x=>x.id!==proj.id);l.unshift({id:proj.id,name:proj.name,updated:proj.updated,parts:proj.parts.length});LS.set('efs_list',JSON.stringify(l.slice(0,60)));LS.set('efs_cur',proj.id)}
@@ -93,9 +140,10 @@ const world=()=>$('#stWorld');
 function makeEl(part){
   const c=CK[part.type];let e;
   if(c.el==='bb'){e=document.createElement('div');e.className='st-bb';e.innerHTML=bbSVG();e.pinInfo=BBG.pins;e._w=BBG.w;e._h=BBG.h}
+  else if(c.el==='svg'){const d=PARTSVG[c.svg];e=document.createElement('div');e.className='st-cs st-cs-'+c.svg;e.innerHTML=d.svg();e.pinInfo=d.pins;e._w=d.w;e._h=d.h;e.style.width=d.w+'px';e.style.height=d.h+'px'}
   else{e=document.createElement(c.el);for(const[k,v]of Object.entries({...(c.a||{}),...(part.a||{})}))e.setAttribute(k,v)}
   e.classList.add('st-part');e.dataset.id=part.id;
-  if(part.type==='lcd'){e.characters=new Uint8Array(32).fill(32)}
+  if(part.type==='lcd'){e.characters=new Uint8Array(32).fill(32)}if(part.type==='lcd4'){e.characters=new Uint8Array(80).fill(32)}
   return e}
 function place(part){const e=els[part.id];if(!e)return;e.style.left=part.x+'px';e.style.top=part.y+'px';e.style.transform=part.r?`rotate(${part.r}deg)`:'';e.classList.toggle('sel',sel===part.id)}
 function size(part){const e=els[part.id];if(!e)return[0,0];if(e._w)return[e._w,e._h];const w=e.offsetWidth,h=e.offsetHeight;if(w&&h&&e.isConnected){e._sw=w;e._sh=h}return[e._sw||w,e._sh||h]}
@@ -109,7 +157,7 @@ function renderAll(){
   for(const id of Object.keys(els))if(!proj.parts.find(p=>p.id===id)){els[id].remove();delete els[id]}
   for(const part of proj.parts){if(!els[part.id]){const e=makeEl(part);els[part.id]=e;w.insertBefore(e,$('#stWires'))}
     const e=els[part.id];const c=CK[part.type];
-    for(const[k,v]of Object.entries(part.a||{}))if(e.getAttribute&&e.getAttribute(k)!==String(v)&&c.el!=='bb')e.setAttribute(k,v);
+    for(const[k,v]of Object.entries(part.a||{}))if(e.getAttribute&&e.getAttribute(k)!==String(v)&&c.el!=='bb'&&c.el!=='svg')e.setAttribute(k,v);
     place(part)}
   // z-order: breadboards at the bottom
   for(const part of proj.parts)if(part.type==='bb')w.insertBefore(els[part.id],w.firstChild);
@@ -151,7 +199,7 @@ function fitView(){const c=$('#stCanvas');if(!c||!proj.parts.length)return;let x
   view.z=z;view.x=(W-(x1-x0)*z)/2-x0*z;view.y=(H+30-(y1-y0)*z)/2-y0*z;applyView()}
 function toWorld(ev){const r=$('#stCanvas').getBoundingClientRect();return[(ev.clientX-r.left-view.x)/view.z,(ev.clientY-r.top-view.y)/view.z]}
 function nearestPin(x,y,max){let best=null,bd=max;for(const p of allPins()){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p}}return best}
-function updateTitle(){const n=$('#stName');if(n&&document.activeElement!==n)n.value=proj.name;const sp=$('#stSelInfo');if(sp){const part=sel&&proj.parts.find(p=>p.id===sel);sp.textContent=part?part.name:selWire?'Wire':''}
+function updateTitle(){const lb=document.querySelector('#stSide .wbbrd');if(lb&&proj){const b=boardPart();lb.textContent=(b?CK[b.type].n:'No board')+' · C++'}const n=$('#stName');if(n&&document.activeElement!==n)n.value=proj.name;const sp=$('#stSelInfo');if(sp){const part=sel&&proj.parts.find(p=>p.id===sel);sp.textContent=part?part.name:selWire?'Wire':''}
   const b1=$('#stRot'),b2=$('#stDel');if(b1)b1.disabled=!sel||mode!=='edit';if(b2)b2.disabled=!(sel||selWire)||mode!=='edit'}
 
 /* ================= INSPECTOR ================= */
@@ -164,14 +212,14 @@ function inspector(){
   if(w){box.innerHTML=`<div class="st-ih"><b>Wire</b><button class="st-ix" data-act="desel" aria-label="Close">✕</button></div><div class="st-ir"><span>Colour</span><div class="st-sw">${WIRE_COLORS.map(c=>`<button style="background:${c}" class="${c===w.color?'on':''}" data-wc="${c}" aria-label="Wire colour ${c}"></button>`).join('')}</div></div><p class="st-tip">Drag the round handles to move bends. Double-click a wire to add a bend.</p><button class="wbb st-danger" data-act="del">Delete wire</button>`;return}
   const c=CK[part.type];let h=`<div class="st-ih"><b>${esc(part.name)}</b><button class="st-ix" data-act="desel" aria-label="Close">✕</button></div><div class="st-ir"><span>Part</span><em>${esc(c.n)}</em></div>`;
   for(const[k,opts]of Object.entries(c.opt||{})){const cur=(part.a&&part.a[k])||(c.a&&c.a[k]);
-    h+=`<div class="st-ir"><span>${k==='value'?'Resistance':k==='pixels'?'Pixels':'Colour'}</span><select data-opt="${k}">${opts.map(o=>`<option value="${o}" ${o===String(cur)?'selected':''}>${k==='value'?ohm(o):o}</option>`).join('')}</select></div>`}
+    h+=`<div class="st-ir"><span>${k==='value'?'Resistance':k==='pixels'?'Pixels':k==='common'?'Common pin':'Colour'}</span><select data-opt="${k}">${opts.map(o=>`<option value="${o}" ${o===String(cur)?'selected':''}>${k==='value'?ohm(o):o}</option>`).join('')}</select></div>`}
   h+=`<p class="st-tip">${esc(c.d)}</p><div class="row" style="gap:6px"><button class="wbb" data-act="rot">Rotate</button><button class="wbb st-danger" data-act="del">Delete</button></div>`;
   box.innerHTML=h}
 const ohm=v=>{v=+v;return v>=1000?(v/1000)+' kΩ':v+' Ω'};
 
 /* ================= EDITING ================= */
 function addPart(k,x,y,free){
-  const c=CK[k];if(c.one&&proj.parts.some(p=>p.type===k)){toast('Only one Arduino Uno can be used in a circuit.');return}
+  const c=CK[k];if(c.board&&boardPart()){toast('A circuit has one board. Delete the current board first, then add the new one.',1);return}
   snapshot();const n=proj.parts.filter(p=>p.type===k).length+1;let name=c.pre+n;while(proj.parts.some(p=>p.name===name))name=c.pre+(+name.replace(/\D/g,'')+1);
   const part={id:k+uid(),type:k,name,x:Math.round(x),y:Math.round(y),r:0,a:{}};proj.parts.push(part);sel=part.id;selWire=null;renderAll();
   requestAnimationFrame(()=>{const[w,h]=size(part);part.x=Math.round(x-w/2);part.y=Math.round(y-h/2);if(free)freeSpot(part,w,h);else snapToBB(part);renderAll();saveSoon()})}
@@ -182,11 +230,11 @@ function delSel(){if(mode!=='edit')return;if(selWire){snapshot();proj.wires=proj
   if(!sel)return;snapshot();proj.wires=proj.wires.filter(w=>!w.a.startsWith(sel+':')&&!w.b.startsWith(sel+':'));proj.parts=proj.parts.filter(p=>p.id!==sel);sel=null;renderAll();saveSoon()}
 function rotSel(){if(mode!=='edit'||!sel)return;const part=proj.parts.find(p=>p.id===sel);if(!part)return;snapshot();part.r=((part.r||0)+90)%360;renderAll();snapToBB(part);renderAll();saveSoon()}
 function bbHoles(except){const out=[];for(const part of proj.parts)if(part.type==='bb'&&part!==except)for(const p of pinsOf(part))out.push({part,pin:p.name,x:p.x,y:p.y});return out}
-function snapToBB(part){if(part.type==='bb'||part.type==='uno')return false;const holes=bbHoles();if(!holes.length)return false;const ps=pinsOf(part);let best=null,bd=7;
+function snapToBB(part){if(part.type==='bb'||isBoard(part.type)||/^(bat9|bat4|l298n|motor|relay|irremote|keypad|oled|matrix|lcd4|soil|water)$/.test(part.type))return false;const holes=bbHoles();if(!holes.length)return false;const ps=pinsOf(part);let best=null,bd=7;
   for(const p of ps)for(const h of holes){const d=Math.hypot(h.x-p.x,h.y-p.y);if(d<bd){bd=d;best=[h.x-p.x,h.y-p.y]}}
   if(best){part.x+=best[0];part.y+=best[1];part.x=Math.round(part.x*10)/10;part.y=Math.round(part.y*10)/10;return true}return false}
 function autoColor(ref){const[id,pin]=ref.split(':');const part=proj.parts.find(p=>p.id===id);if(!part)return null;
-  if(/^GND|^tn|^bn|^C$|^VSS/.test(pin))return'#212121';if(/^5V$|^3\.3V|^VIN|^VCC|^tp|^bp|^V\+|^VDD/.test(pin))return'#e53935';return null}
+  if(/^GND|^AGND|^tn|^bn|^C$|^VSS|^-$|^COM\.\d/.test(pin)&&!(part.type==='rgb'))return'#212121';if(/^5V|^3\.3V|^3V3$|^VIN|^VCC|^VBUS|^VSYS|^tp|^bp|^V\+|^VDD|^\+$|^12V/.test(pin))return'#e53935';return null}
 
 /* ---------- pointer handling ---------- */
 let drag=null;
@@ -263,7 +311,13 @@ function buildNets(){
   const pins=[];for(const part of proj.parts)for(const p of pinsOf(part)){const k=key(part.id,p.name);node(k);pins.push({part,pin:p.name,k,x:p.x,y:p.y})}
   for(const part of proj.parts){
     if(part.type==='bb'){for(const p of BBG.pins)uni(key(part.id,p.name),key(part.id,'#'+bbNet(p.name)))}
-    if(part.type==='uno'){uni(key(part.id,'GND.1'),key(part.id,'GND.2'));uni(key(part.id,'GND.1'),key(part.id,'GND.3'));uni(key(part.id,'A4'),key(part.id,'A4.2'));uni(key(part.id,'A5'),key(part.id,'A5.2'));uni(key(part.id,'5V'),key(part.id,'IOREF'))}
+    if(isBoard(part.type)){const bd=BRDS[CK[part.type].board];const byG={};let g0=null;const pw={};
+      for(const pp of pinsOf(part)){const n=pp.name;if(/^GND|^AGND/.test(n)){if(g0)uni(key(part.id,n),g0);else g0=key(part.id,n);continue}
+        const g=bd.pin(n);if(g>=0){if(byG[g])uni(key(part.id,n),byG[g]);else byG[g]=key(part.id,n);continue}
+        const v=bd.pw[n];if(v!=null){if(pw[v])uni(key(part.id,n),pw[v]);else pw[v]=key(part.id,n)}}}
+    if(part.type==='seg7')uni(key(part.id,'COM.1'),key(part.id,'COM.2'));
+    if(part.type==='relay'&&S){const on=S.relay&&S.relay[part.id];uni(key(part.id,'COM'),key(part.id,on?'NO':'NC'))}
+    if(part.type==='enc'){}
     if(part.type==='btn'){uni(key(part.id,'1.l'),key(part.id,'1.r'));uni(key(part.id,'2.l'),key(part.id,'2.r'));if(S&&S.btn[part.id])uni(key(part.id,'1.l'),key(part.id,'2.l'))}
     if(part.type==='sw'){const v=els[part.id]?+els[part.id].value:0;uni(key(part.id,'2'),key(part.id,v?'3':'1'))}
     if(part.type==='bar'){}
@@ -275,15 +329,16 @@ function buildNets(){
   const net=k=>f(node(k));
   return{net}}
 function evalCircuit(){
-  const N=buildNets();const net=N.net;const uno=proj.parts.find(p=>p.type==='uno');const rt=S.prog?S.prog.rt:null;
+  const N=buildNets();const net=N.net;const uno=boardPart();const rt=S.prog?S.prog.rt:null;const B=BINFO(),NP=B.n,VR=B.vref,bd=uno?BRDS[CK[uno.type].board]:null;
   const strong={},src={};let short=null;
   const drive=(n,v,o)=>{if(!n)return;const cur=strong[n];if(cur&&Math.abs(cur.v-v)>1&&!short)short=o||'pins';if(!cur||v===0)strong[n]={v,duty:(o&&o.duty!=null)?o.duty:1,freq:(o&&o.freq)||0}};
   const unoNet=pin=>uno?net(uno.id+':'+pin):null;
-  const pinNet=[];if(uno){for(let i=0;i<20;i++)pinNet[i]=net(uno.id+':'+(i<14?String(i):'A'+(i-14)))}
-  if(uno){drive(unoNet('GND.1'),0);drive(unoNet('5V'),5);drive(unoNet('3.3V'),3.3);drive(unoNet('VIN'),5)}
+  const pinNet=[];if(uno){for(const pp of pinsOf(uno)){const g=bd.pin(pp.name);if(g>=0&&pinNet[g]===undefined)pinNet[g]=net(uno.id+':'+pp.name)}
+    for(const pp of pinsOf(uno)){if(/^GND|^AGND/.test(pp.name)){drive(net(uno.id+':'+pp.name),0);break}}for(const n in bd.pw)drive(unoNet(n),bd.pw[n])}
+  for(const part of proj.parts){if(part.type==='bat9'){drive(net(part.id+':-'),0);drive(net(part.id+':+'),9)}if(part.type==='bat4'){drive(net(part.id+':-'),0);drive(net(part.id+':+'),6)}}
   const supply={...strong};
   const powered=(part,vcc='VCC',gnd='GND')=>{const a=supply[net(part.id+':'+vcc)],b=supply[net(part.id+':'+gnd)];return a&&b&&a.v>=3&&b.v===0};
-  if(uno&&rt)for(let i=0;i<20;i++){if(rt.mode[i]===1){const d=rt.pwm[i]>=0?rt.pwm[i]/255:1;drive(pinNet[i],rt.out[i]||rt.toneF[i]?5:0,{duty:rt.toneF[i]?0.5:d,freq:rt.toneF[i]});}}
+  if(uno&&rt)for(let i=0;i<NP;i++){if(rt.mode[i]===1&&pinNet[i]){const d=rt.pwm[i]>=0?rt.pwm[i]/255:1;drive(pinNet[i],rt.out[i]||rt.toneF[i]?VR:0,{duty:rt.toneF[i]?0.5:d,freq:rt.toneF[i]});}}
   // sensor / module outputs
   const analog={};const setA=(n,v)=>{if(!strong[n])analog[n]=v};
   for(const part of proj.parts){const id=part.id,st=S.ctl[id]||{};
@@ -292,24 +347,62 @@ function evalCircuit(){
     if(part.type==='ntc'&&powered(part)){const T=(st.temp??24)+273.15;const r=10000*Math.exp(3950*(1/T-1/298.15));setA(net(id+':OUT'),5*r/(r+10000))}
     if(part.type==='pir'&&powered(part))drive(net(id+':OUT'),st.motion?5:0);
     if(part.type==='joy'&&powered(part)){setA(net(id+':VERT'),2.5+2.5*(st.y??0));setA(net(id+':HORZ'),2.5-2.5*(st.x??0));if(st.press)drive(net(id+':SEL'),0)}
+    const vcc=(a='VCC',b='GND')=>{const x=supply[net(id+':'+a)],y=supply[net(id+':'+b)];return x&&y&&x.v>=3&&y.v===0?x.v:0};
+    if(part.type==='spot'){const g=supply[net(id+':GND')],v=supply[net(id+':VCC')];const e=els[id];const fr=e?(+e.value||0)/((+e.max||100)||100):0;if(g&&v)setA(net(id+':SIG'),g.v+(v.v-g.v)*fr)}
+    if(part.type==='tilt'){const V0=vcc();if(V0)drive(net(id+':OUT'),st.tilt?V0:0)}
+    if(part.type==='touch'){const V0=vcc();if(V0)drive(net(id+':SIG'),st.touch?V0:0)}
+    if(part.type==='irobs'){const V0=vcc();if(V0)drive(net(id+':OUT'),st.obs?0:V0)}
+    if(part.type==='flame'){const V0=vcc();if(V0){const f=(st.flame??0)/100;setA(net(id+':AOUT'),V0*(0.95-0.85*f));drive(net(id+':DOUT'),f>0.5?0:V0)}}
+    if(part.type==='gas'){const V0=vcc();if(V0){const g=(st.ppm??100)/1000;setA(net(id+':AOUT'),V0*(0.08+0.85*g));drive(net(id+':DOUT'),g>0.4?0:V0)}}
+    if(part.type==='sound'){const V0=vcc();if(V0){const l=(st.level??10)/100;const t=rt?rt.t:0;const n=l*(0.6+0.4*Math.abs(Math.sin(t/7)));setA(net(id+':AOUT'),V0*(0.5+0.45*n*(Math.sin(t*2.3)>0?1:-1)));drive(net(id+':DOUT'),l>0.6?V0:0)}}
+    if(part.type==='heart'){const V0=vcc();if(V0){const bpm=st.bpm??72,t=rt?rt.t:0,ph=(t%(60000/bpm))/(60000/bpm);const pk=Math.exp(-Math.pow((ph-0.12)/0.03,2))+0.35*Math.exp(-Math.pow((ph-0.32)/0.06,2));setA(net(id+':OUT'),V0*(0.35+0.5*pk))}}
+    if(part.type==='soil'){const V0=vcc();if(V0){const m=(st.moist??30)/100;setA(net(id+':AO'),V0*(0.95-0.8*m));drive(net(id+':DO'),m>0.5?0:V0)}}
+    if(part.type==='water'){const V0=vcc('+','-');if(V0){const l=(st.level??0)/100;setA(net(id+':S'),V0*0.82*l)}}
+    if(part.type==='lm35'){const V0=vcc();if(V0)setA(net(id+':OUT'),Math.max(0,(st.temp??25))*0.01)}
+    if(part.type==='enc'){const V0=vcc('VCC','GND');if(V0){const lv=encLevels(id,rt?rt.t:0);drive(net(id+':CLK'),lv[0]?V0:0);drive(net(id+':DT'),lv[1]?V0:0);if(st.press)drive(net(id+':SW'),0);else setA(net(id+':SW'),V0)}}
   }
+  // relay coil (after board outputs are known): IN level → contact position for the next evaluation
+  for(const part of proj.parts){if(part.type!=='relay')continue;const id=part.id;const p=supply[net(id+':VCC')],g=supply[net(id+':GND')];const inn=strong[net(id+':IN')];const on=!!(p&&g&&p.v>=3&&inn&&inn.v>=2);S.relay=S.relay||{};if(S.relay[id]!==on){S.relay[id]=on;S.netDirty=1}}
+  // L298N: outputs follow the IN pins while the enable pin is HIGH (jumper = always enabled)
+  for(const part of proj.parts){if(part.type!=='l298n')continue;const id=part.id;const vs=strong[net(id+':12V')],g=strong[net(id+':GND')];if(!vs||!g||vs.v<5||g.v!==0)continue;
+    const ch=(en,a,b,oa,ob)=>{const E=strong[net(id+':'+en)];const enOn=E?E.v>=2:!part.a||part.a.jumper!=='off';if(!enOn)return;const d=E?(E.duty??1):1;const ia=strong[net(id+':'+a)],ib=strong[net(id+':'+b)];
+      drive(net(id+':'+oa),ia&&ia.v>=2?vs.v:0,{duty:d});drive(net(id+':'+ob),ib&&ib.v>=2?vs.v:0,{duty:d})};
+    ch('ENA','IN1','IN2','OUT1','OUT2');ch('ENB','IN3','IN4','OUT3','OUT4')}
   const V={};for(const n in strong)V[n]={v:strong[n].v,duty:strong[n].duty,freq:strong[n].freq,strong:1};
   for(const n in analog)V[n]={v:analog[n],duty:1,freq:0,strong:1};
   // resistors: weak propagation
   const res=proj.parts.filter(p=>p.type==='res').map(p=>[net(p.id+':1'),net(p.id+':2')]);
   for(let it=0;it<6;it++){let ch=0;for(const[a,b]of res){if(V[a]&&!V[b]){V[b]={...V[a],strong:0,weak:1};ch=1}else if(V[b]&&!V[a]){V[a]={...V[b],strong:0,weak:1};ch=1}}if(!ch)break}
-  if(uno&&rt)for(let i=0;i<20;i++)if((rt.mode[i]===2||rt.mode[i]===3)&&!V[pinNet[i]])V[pinNet[i]]={v:5,duty:1,strong:0,pull:1};
+  if(uno&&rt)for(let i=0;i<NP;i++)if((rt.mode[i]===2||rt.mode[i]===3)&&pinNet[i]&&!V[pinNet[i]])V[pinNet[i]]={v:VR,duty:1,strong:0,pull:1};
   // pull-up pins through resistors? (rare) — skip
   S.V=V;S.net=net;S.pinNet=pinNet;S.supply=supply;S.powered=powered;
   if(short&&!S.shortWarned){S.shortWarned=1;toast('Short circuit! Two outputs (or 5V and GND) are wired together. A real board could be damaged.',1)}
   return{V,net,pinNet,powered,unoNet}}
 function renderSim(E){
   const{V,net,pinNet,powered}=E;const rt=S.prog?S.prog.rt:null;const uno=proj.parts.find(p=>p.type==='uno');
-  const pinOf=n=>{if(!pinNet)return -1;for(let i=0;i<20;i++)if(pinNet[i]===n)return i;return -1};
+  const pinOf=n=>{if(!pinNet)return -1;for(let i=0;i<pinNet.length;i++)if(pinNet[i]===n)return i;return -1};const B=BINFO();
   let sound=0;
   for(const part of proj.parts){const e=els[part.id];if(!e)continue;const id=part.id;
     switch(part.type){
-      case'uno':e.ledPower=true;if(rt){e.led13=!!(rt.mode[13]===1&&(rt.out[13]||rt.pwm[13]>0));}break;
+      case'uno':case'nano':case'mega':case'esp32':{e.ledPower=true;if(rt){const L=B.led;const on=!!(rt.mode[L]===1&&(rt.out[L]||rt.pwm[L]>0));e.led13=on;e.led1=on;}break}
+      case'pico':{const l=e.querySelector('.ef-led1');if(l&&rt){const on=!!(rt.mode[25]===1&&(rt.out[25]||rt.pwm[25]>0));l.setAttribute('fill',on?l.dataset.on:'#5d6b5f')}break}
+      case'seg7':{const com=V[net(id+':COM.1')];const an=(part.a&&part.a.common)==='anode';const vals=['A','B','C','D','E','F','G','DP'].map(k=>{const x=V[net(id+':'+k)];if(!x||!com)return 0;return an?(com.v-x.v>=1.8?1:0):(x.v-com.v>=1.8?1:0)});e.values=vals;break}
+      case'matrix':case'pixel':{if(!rt)break;const p=pinOf(net(id+':DIN'));const nn=rt.objs.find(o=>o.shown&&o.pin===p&&p>=0);const on=part.type==='matrix'?powered(part,'VCC','GND'):powered(part,'VDD','VSS');const k=x=>Math.min(1,x/255*2.2);
+        if(part.type==='pixel'){const c=(on&&nn&&nn.shown[0])||[0,0,0];e.r=k(c[0]);e.g=k(c[1]);e.b=k(c[2]);break}
+        const rows=+(part.a.rows||8),cols=+(part.a.cols||8);if(nn&&nn.ver===S.mx[id]&&on===S.mxOn[id])break;S.mx[id]=nn?nn.ver:-1;S.mxOn[id]=on;for(let i=0;i<rows*cols;i++){const c=(on&&nn&&nn.shown[i])||[0,0,0];e.setPixel&&e.setPixel(Math.floor(i/cols),i%cols,{r:k(c[0]),g:k(c[1]),b:k(c[2])})}break}
+      case'oled':{if(!rt)break;const sda=net(id+':DATA'),scl=net(id+':CLK');const ok=(powered(part,'VIN','GND')||powered(part,'3V3','GND'))&&pinNet[B.sda]===sda&&pinNet[B.scl]===scl;const o=rt.objs.find(x=>x.buf&&x.shown&&x.w);
+        const ver=ok&&o?o.ver+'-'+o.inv:'off';if(S.oled[id]===ver)break;S.oled[id]=ver;try{const W=128,H=64,img=new ImageData(W,H);if(ok&&o){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=(o.shown[y*o.w+x]?1:0)^o.inv;const q=(y*W+x)*4;img.data[q]=v?235:0;img.data[q+1]=v?245:0;img.data[q+2]=v?255:0;img.data[q+3]=255}}else for(let q=3;q<img.data.length;q+=4)img.data[q]=255;e.imageData=img;e.redraw&&e.redraw()}catch(er){}break}
+      case'lcd4':{if(!rt)break;const sda=net(id+':SDA'),scl=net(id+':SCL');const ok=powered(part,'VCC','GND')&&pinNet[B.sda]===sda&&pinNet[B.scl]===scl;const lc=rt.objs.find(o=>o.chars&&o.rows===4)||rt.objs.find(o=>o.chars);
+        if(ok&&lc){if(lc.dirty||!S.lcdShown[id]){const ch=new Uint8Array(80).fill(32);for(let r=0;r<4;r++)for(let c=0;c<20;c++)ch[r*20+c]=lc.on&&r<lc.rows&&c<lc.cols?lc.buf[r*40+c]:32;e.characters=ch;e.backlight=!!lc.bl;lc.dirty=0;S.lcdShown[id]=1}}else{e.backlight=false;e.characters=new Uint8Array(80).fill(32)}break}
+      case'relay':{const l=e.querySelector('.ef-led1');const on=S.relay&&S.relay[id];if(l)l.setAttribute('fill',on?l.dataset.on:'#6b2a25');e.classList.toggle('on',!!on);break}
+      case'l298n':{const l=e.querySelector('.ef-led1');const vs=V[net(id+':12V')];if(l)l.setAttribute('fill',vs&&vs.v>=5?l.dataset.on:'#6b2a25');break}
+      case'motor':{const a=V[net(id+':M1')],b=V[net(id+':M2')];const dv=a&&b?(a.v*(a.duty??1)-b.v*(b.duty??1)):0;const sp=Math.abs(dv)>0.5?dv:0;S.mot[id]=(S.mot[id]||0)+sp*S.dtf*0.12;const g=e.querySelector('.ef-spin');if(g)g.style.transform=`rotate(${S.mot[id]%360}deg)`;e.classList.toggle('spin',!!sp);break}
+      case'stepper':{if(!rt)break;const st=rt.objs.find(o=>o.spr&&o.pins);if(st&&powered(part,'A+','A-')===false){}if(st){const pins=['A-','A+','B+','B-'].map(k=>pinOf(net(id+':'+k)));if(pins.some(p=>p>=0&&st.pins.includes(p)))e.angle=((st.angle()%360)+360)%360}break}
+      case'soil':case'irobs':case'touch':case'water':{const pw=part.type==='water'?powered(part,'+','-'):powered(part);const l1=e.querySelector('.ef-led1'),l2=e.querySelector('.ef-led2');const st=S.ctl[id]||{};
+        if(l1)l1.setAttribute('fill',pw?l1.dataset.on:'#6b2a25');if(l2)l2.setAttribute('fill',pw&&((part.type==='soil'&&(st.moist??30)>50)||(part.type==='irobs'&&st.obs))?l2.dataset.on:'#2c4a33');
+        if(part.type==='touch'){const pad=e.querySelector('.ef-pad');if(pad)pad.setAttribute('fill',st.touch?'#ffd76a':'#e9c46a')}
+        if(part.type==='water'){const wv=e.querySelector('.ef-water');if(wv){const h=96*((st.level??0)/100);wv.setAttribute('y',110-h);wv.setAttribute('height',h)}}break}
+      case'flame':case'gas':case'sound':case'tilt':case'heart':{e.ledPower=powered(part);break}
       case'led':{const a=V[net(id+':A')],c=V[net(id+':C')];const on=a&&c&&a.v-c.v>=1.8;e.value=!!on;e.brightness=on?Math.max(.15,Math.min(a.duty,c.duty??1)):0;
         if(on&&a.strong&&c.strong&&!S.burn[id]){S.burn[id]=1;toast(`${part.name} has no resistor. A real LED would burn out — add a 220 Ω resistor in series.`,1)}break}
       case'rgb':{const com=V[net(id+':COM')];const ch=k=>{const x=V[net(id+':'+k)];if(!x||!com)return 0;if(com.v<1)return x.v-com.v>=1.8?x.duty:0;return com.v-x.v>=1.8?(x.v===0&&x.duty<1?1-x.duty:1):0};e.ledRed=ch('R');e.ledGreen=ch('G');e.ledBlue=ch('B');break}
@@ -318,7 +411,7 @@ function renderSim(E){
       case'servo':{if(!rt||!powered(part,'V+','GND'))break;const p=pinOf(net(id+':PWM'));const sv=rt.objs.find(o=>o.us!==undefined&&o.pin===p&&p>=0);if(sv)e.angle=sv.angle;break}
       case'ring':{if(!rt)break;const p=pinOf(net(id+':DIN'));const nn=rt.objs.find(o=>o.shown&&o.pin===p);const cnt=+(part.a.pixels||12);const on=powered(part,'VCC','GND');
         for(let i=0;i<cnt;i++){const c=(on&&nn&&nn.shown[i])||[0,0,0];const k=x=>Math.min(1,x/255*2.2);e.setPixel&&e.setPixel(i,{r:k(c[0]),g:k(c[1]),b:k(c[2])})}break}
-      case'lcd':{if(!rt)break;const sda=net(id+':SDA'),scl=net(id+':SCL');const ok=powered(part,'VCC','GND')&&pinNet[18]===sda&&pinNet[19]===scl;const lc=rt.objs.find(o=>o.chars);
+      case'lcd':{if(!rt)break;const sda=net(id+':SDA'),scl=net(id+':SCL');const ok=powered(part,'VCC','GND')&&pinNet[B.sda]===sda&&pinNet[B.scl]===scl;const lc=rt.objs.find(o=>o.chars&&o.rows!==4)||rt.objs.find(o=>o.chars);
         if(ok&&lc){if(lc.dirty||!S.lcdShown[id]){e.characters=lc.chars();e.backlight=!!lc.bl;lc.dirty=0;S.lcdShown[id]=1}}else{e.backlight=false;e.characters=new Uint8Array(32).fill(32)}break}
     }}
   // sound
@@ -329,6 +422,11 @@ const hw={
   error(m,l){showErr('Runtime error: '+m,l);toast('The simulation stopped: '+m,1)},
   readV(p){if(!S.E)return 0;const n=S.E.pinNet&&S.E.pinNet[p];const rt=S.prog.rt;if(rt.mode[p]===1)return rt.out[p]?5:0;const x=n&&S.E.V[n];return x?x.v:0},
   pulseIn(p,lvl){const E=S.E;if(!E||!E.pinNet)return 0;const n=E.pinNet[p];for(const part of proj.parts)if(part.type==='hc'&&E.net(part.id+':ECHO')===n&&E.powered(part)){const tr=E.net(part.id+':TRIG');if(E.pinNet.indexOf(tr)<0)return 0;const d=(S.ctl[part.id]||{}).dist??100;return Math.round(d*2/0.0343)}return 0},
+  keypad(){if(!S.keyQ||!S.keyQ.length)return null;return S.keyQ.shift()},
+  ir(pin){if(!S.irQ||!S.irQ.length)return null;const E=S.E;const ok=proj.parts.some(p=>p.type==='irrecv'&&E&&E.powered(p,'VCC','GND')&&(pin==null||pin<0||E.net(p.id+':DAT')===E.pinNet[pin]));if(!ok){S.irQ=[];return null}return S.irQ.shift()},
+  mpu(){const E=S.E;const B=BINFO();const m=proj.parts.find(p=>p.type==='mpu'&&E&&E.powered(p)&&E.net(p.id+':SDA')===E.pinNet[B.sda]&&E.net(p.id+':SCL')===E.pinNet[B.scl]);if(!m)return null;const c=S.ctl[m.id]||{};return{x:c.ax??0,y:c.ay??0,z:c.az??0,t:c.temp??24,gx:0,gy:0,gz:0}},
+  hx711(){const E=S.E;const h=proj.parts.find(p=>p.type==='hx711'&&E&&E.powered(p));if(!h)return null;return(S.ctl[h.id]||{}).g??0},
+  touch(p){return 60},
   dht(p){const E=S.E;if(!E||!E.pinNet)return null;const n=E.pinNet[p];for(const part of proj.parts)if(part.type==='dht'&&E.net(part.id+':SDA')===n&&E.powered(part)){const c=S.ctl[part.id]||{};return{t:c.temp??24,h:c.hum??50}}return null}};
 function controls(){
   const box=$('#stCtl');if(!box)return;const list=[];
@@ -338,38 +436,64 @@ function controls(){
     if(part.type==='dht'){list.push(rng(id,'temp',`${part.name} temperature`,-40,80,c.temp??24,'°C'));list.push(rng(id,'hum',`${part.name} humidity`,0,100,c.hum??50,'%'))}
     if(part.type==='ntc')list.push(rng(id,'temp',`${part.name} temperature`,-24,80,c.temp??24,'°C'));
     if(part.type==='pir')list.push(`<div class="ckr"><span>${esc(part.name)} motion</span><button class="btn ${c.motion?'on':''}" data-pir="${id}">${c.motion?'Motion detected':'No motion'}</button></div>`);
-    if(part.type==='joy'){list.push(rng(id,'x',`${part.name} X`,-1,1,c.x??0,'',0.05));list.push(rng(id,'y',`${part.name} Y`,-1,1,c.y??0,'',0.05));list.push(`<div class="ckr"><span>${esc(part.name)} button</span><button class="btn" data-joyp="${id}">Hold to press</button></div>`)}}
+    if(part.type==='joy'){list.push(rng(id,'x',`${part.name} X`,-1,1,c.x??0,'',0.05));list.push(rng(id,'y',`${part.name} Y`,-1,1,c.y??0,'',0.05));list.push(`<div class="ckr"><span>${esc(part.name)} button</span><button class="btn" data-joyp="${id}">Hold to press</button></div>`)}
+    const tg=(k,label,on,off)=>list.push(`<div class="ckr"><span>${esc(part.name)} ${label}</span><button class="btn ${c[k]?'on':''}" data-tog="${id}" data-k="${k}">${c[k]?on:off}</button></div>`);
+    if(part.type==='tilt')tg('tilt','position','Tilted','Upright');
+    if(part.type==='touch')tg('touch','pad','Touched','Not touched');
+    if(part.type==='irobs')tg('obs','object','Object in front','Nothing in front');
+    if(part.type==='flame')list.push(rng(id,'flame',`${part.name} flame`,0,100,c.flame??0,'%'));
+    if(part.type==='gas')list.push(rng(id,'ppm',`${part.name} gas`,0,1000,c.ppm??100,'ppm'));
+    if(part.type==='sound')list.push(rng(id,'level',`${part.name} loudness`,0,100,c.level??10,'%'));
+    if(part.type==='heart')list.push(rng(id,'bpm',`${part.name} heart rate`,40,180,c.bpm??72,'bpm'));
+    if(part.type==='soil')list.push(rng(id,'moist',`${part.name} moisture`,0,100,c.moist??30,'%'));
+    if(part.type==='water')list.push(rng(id,'level',`${part.name} water level`,0,100,c.level??0,'%'));
+    if(part.type==='lm35')list.push(rng(id,'temp',`${part.name} temperature`,0,100,c.temp??25,'°C'));
+    if(part.type==='mpu'){list.push(rng(id,'ax',`${part.name} tilt X`,-90,90,c.ax??0,'°'));list.push(rng(id,'ay',`${part.name} tilt Y`,-90,90,c.ay??0,'°'));list.push(rng(id,'temp',`${part.name} temperature`,-10,60,c.temp??24,'°C'))}
+    if(part.type==='hx711')list.push(rng(id,'g',`${part.name} weight`,0,5000,c.g??0,'g',10))}
   box.innerHTML=list.length?`<b style="flex-basis:100%;font-size:14px">Sensor controls</b>`+list.join(''):'';box.style.display=list.length&&mode==='sim'?'':'none'}
 const rng=(id,k,label,mn,mx,v,u,step)=>`<label class="ckr"><span>${esc(label)} <b data-rv="${id}-${k}">${v} ${u}</b></span><input type="range" min="${mn}" max="${mx}" step="${step||1}" value="${v}" data-rid="${id}" data-rk="${k}" data-u="${u}"></label>`;
 function start(){
   saveNow();const code=$('#stCode').value;proj.code=code;
-  if(!proj.parts.some(p=>p.type==='uno')){toast('Add an Arduino Uno to your circuit first.',1);return}
-  let prog;S={ctl:(S&&S.ctl)||{},btn:{},ser:'',serDirty:1,burn:{},lcdShown:{},soundOn:(S?S.soundOn:true),audio:S&&S.audio,osc:S&&S.osc,gain:S&&S.gain};
-  try{prog=new ARD.Program(code,hw)}catch(e){showErr(e.message,e.line);openCode(true);toast('Fix the code error, then start again.',1);S=null;return}
+  if(!boardPart()){toast('Add a board (Arduino, ESP32 or Pico) to your circuit first.',1);return}
+  let prog;S={ctl:(S&&S.ctl)||{},btn:{},ser:'',serDirty:1,burn:{},lcdShown:{},oled:{},mx:{},mxOn:{},mot:{},relay:{},keyQ:[],irQ:[],enc:{},dtf:16,soundOn:(S?S.soundOn:true),audio:S&&S.audio,osc:S&&S.osc,gain:S&&S.gain};
+  try{prog=new ARD.Program(code,hw,boardId())}catch(e){showErr(e.message,e.line);openCode(true);toast('Fix the code error, then start again.',1);S=null;return}
   showErr('');S.prog=prog;mode='sim';wiring=null;hover=null;sel=null;selWire=null;
   try{if(!S.audio){S.audio=new (window.AudioContext||window.webkitAudioContext)();S.osc=S.audio.createOscillator();S.osc.type='square';S.gain=S.audio.createGain();S.gain.gain.value=0;S.osc.connect(S.gain).connect(S.audio.destination);S.osc.start()}else S.audio.resume()}catch(e){}
   $('#stWB').classList.add('sim');const b=$('#stRun');b.textContent='Stop Simulation';b.classList.add('stop');$('#stSer').textContent='';
   for(const part of proj.parts)if(part.type==='btn'){const e=els[part.id];e._dn=()=>{S&&(S.btn[part.id]=1)};e._up=()=>{S&&(S.btn[part.id]=0)};e.addEventListener('button-press',e._dn);e.addEventListener('button-release',e._up)}
+  for(const part of proj.parts){const e=els[part.id];if(!e)continue;
+    if(part.type==='keypad'){e._dn=ev=>{const d=ev.detail||{};if(S&&d.row!=null)S.keyQ.push([d.row,d.column])};e.addEventListener('button-press',e._dn)}
+    if(part.type==='irremote'){e._dn=ev=>{const d=ev.detail||{};const k=String(d.key||'').toLowerCase();const c=IRCODES[k];if(S&&c!=null){S.irQ.push({cmd:c});if(S.irQ.length>8)S.irQ.shift()}};e.addEventListener('button-press',e._dn)}
+    if(part.type==='enc'){e._cw=()=>encTurn(part.id,1);e._ccw=()=>encTurn(part.id,-1);e._dn=()=>{if(S)(S.ctl[part.id]=S.ctl[part.id]||{}).press=1};e._up=()=>{if(S)(S.ctl[part.id]=S.ctl[part.id]||{}).press=0};
+      e.addEventListener('rotate-cw',e._cw);e.addEventListener('rotate-ccw',e._ccw);e.addEventListener('button-press',e._dn);e.addEventListener('button-release',e._up)}
+    if(part.type==='touch'){e._tc=()=>{if(S){const c=S.ctl[part.id]=S.ctl[part.id]||{};c.touch=1;const up=()=>{c.touch=0;window.removeEventListener('pointerup',up)};window.addEventListener('pointerup',up)}};e.addEventListener('pointerdown',e._tc)}}
   renderAll();controls();S.t0=performance.now();S.last=S.t0;S.raf=requestAnimationFrame(frame)}
 function frame(now){if(!S||mode!=='sim')return;S.raf=requestAnimationFrame(frame);
-  const dt=Math.min(50,now-S.last);S.last=now;const rt=S.prog.rt;
+  const dt=Math.min(50,now-S.last);S.last=now;S.dtf=dt;const rt=S.prog.rt;
   // run in small slices so inputs (buttons, pins) are re-read often
   const target=rt.t+dt;let ok=true;const t0=performance.now();
   while(rt.t<target&&!S.prog.done){S.E=evalCircuit();ok=S.prog.advance(Math.min(target,rt.t+4),Math.max(2,14-(performance.now()-t0)));if(!ok||performance.now()-t0>14)break}
   S.E=evalCircuit();renderSim(S.E);
   if(S.serDirty){const el=$('#stSer');el.textContent=S.ser;el.scrollTop=1e9;S.serDirty=0}
-  const uno=proj.parts.find(p=>p.type==='uno');if(uno&&els[uno.id])els[uno.id].ledTX=now-(S.tx||0)<60;
+  const uno=boardPart();if(uno&&els[uno.id])els[uno.id].ledTX=now-(S.tx||0)<60;
   const tm=$('#stTime');const s=Math.floor(rt.t/1000),z=n=>String(n).padStart(2,'0');tm.textContent=`Simulator time: ${z(Math.floor(s/3600))}:${z(Math.floor(s/60)%60)}:${z(s%60)}`;
   S.acc=(S.acc||0)+dt;S.sim=(S.sim||0);if(S.acc>1000){const pct=Math.round((rt.t-(S.lastSimT||0))/S.acc*100);S.lastSimT=rt.t;S.acc=0;$('#stSpd').textContent=pct<95?pct+'% of real time':''}
   if(S.prog.done)stop(true)}
 function stop(keepMsg){if(!S)return;cancelAnimationFrame(S.raf);try{S.gain&&S.gain.gain.setTargetAtTime(0,S.audio.currentTime,.01)}catch(e){}
-  for(const part of proj.parts)if(part.type==='btn'&&els[part.id]._dn){els[part.id].removeEventListener('button-press',els[part.id]._dn);els[part.id].removeEventListener('button-release',els[part.id]._up)}
+  for(const part of proj.parts){const e=els[part.id];if(!e)continue;if(e._dn){e.removeEventListener('button-press',e._dn);if(e._up)e.removeEventListener('button-release',e._up);e._dn=null}if(e._cw){e.removeEventListener('rotate-cw',e._cw);e.removeEventListener('rotate-ccw',e._ccw);e._cw=null}if(e._tc){e.removeEventListener('pointerdown',e._tc);e._tc=null}}
   mode='edit';$('#stWB').classList.remove('sim');const b=$('#stRun');b.textContent='Start Simulation';b.classList.remove('stop');
   // reset visuals
-  for(const part of proj.parts){const e=els[part.id];if(!e)continue;if(part.type==='led'){e.value=false;e.brightness=0}if(part.type==='rgb'){e.ledRed=e.ledGreen=e.ledBlue=0}if(part.type==='buz')e.hasSignal=false;if(part.type==='uno'){e.ledPower=false;e.led13=false;e.ledTX=false}
+  for(const part of proj.parts){const e=els[part.id];if(!e)continue;if(part.type==='led'){e.value=false;e.brightness=0}if(part.type==='rgb'){e.ledRed=e.ledGreen=e.ledBlue=0}if(part.type==='buz')e.hasSignal=false;if(isBoard(part.type)){e.ledPower=false;e.led13=false;e.led1=false;e.ledTX=false;const l=e.querySelector&&e.querySelector('.ef-led1');if(l&&part.type==='pico')l.setAttribute('fill','#5d6b5f')}
+    if(part.type==='seg7')e.values=[0,0,0,0,0,0,0,0];if(part.type==='pixel'){e.r=e.g=e.b=0}if(part.type==='matrix'){const n=+(part.a.rows||8),m=+(part.a.cols||8);for(let i=0;i<n*m;i++)e.setPixel&&e.setPixel(Math.floor(i/m),i%m,{r:0,g:0,b:0})}
+    if(part.type==='oled'){try{const img=new ImageData(128,64);for(let q=3;q<img.data.length;q+=4)img.data[q]=255;e.imageData=img;e.redraw&&e.redraw()}catch(er){}}if(part.type==='lcd4'){e.characters=new Uint8Array(80).fill(32);e.backlight=false}
+    if(['relay','l298n','soil','irobs','touch','water'].includes(part.type)){e.querySelectorAll('.ef-led1,.ef-led2').forEach(l=>l.setAttribute('fill',l.classList.contains('ef-led2')?'#2c4a33':'#6b2a25'));e.classList.remove('on')}
+    if(part.type==='motor'){const g=e.querySelector('.ef-spin');if(g)g.style.transform='';e.classList.remove('spin')}
+    if(['flame','gas','sound','tilt','heart'].includes(part.type))e.ledPower=false;
     if(part.type==='ring'){const n=+(part.a.pixels||12);for(let i=0;i<n;i++)e.setPixel&&e.setPixel(i,{r:0,g:0,b:0})}if(part.type==='lcd'){e.characters=new Uint8Array(32).fill(32);e.backlight=false}if(part.type==='bar')e.values=new Array(10).fill(0);if(part.type==='ldr'){e.ledPower=false;e.ledDO=false}}
   const ctl=S.ctl,so=S.soundOn,au=S.audio,os=S.osc,ga=S.gain;S={ctl,soundOn:so,audio:au,osc:os,gain:ga};S=null;S0={ctl,soundOn:so,audio:au,osc:os,gain:ga};
   $('#stTime').textContent='Simulator time: 00:00:00';$('#stSpd').textContent='';controls();renderAll()}
+function encTurn(id,dir){if(!S||!S.prog)return;const q=S.enc[id]=S.enc[id]||[];const t=Math.max(S.prog.rt.t,q.length?q[q.length-1].t+4:0);q.push({t,dir});if(q.length>40)q.shift()}
+function encLevels(id,t){const q=S&&S.enc[id];if(!q||!q.length)return[1,1];while(q.length&&t>q[0].t+4)q.shift();const e=q[0];if(!e||t<e.t)return[1,1];const ph=Math.floor((t-e.t));const CW=[[0,1],[0,0],[1,0],[1,1]],CCW=[[1,0],[0,0],[0,1],[1,1]];return(e.dir>0?CW:CCW)[Math.min(3,ph)]}
 let S0=null;
 function toggleRun(){if(mode==='sim')stop();else{if(!S&&S0)S=S0;start()}}
 
@@ -399,7 +523,7 @@ async function unpackShare(s){const kind=s[0];let bytes=unb64(s.slice(1));if(kin
   const o=JSON.parse(new TextDecoder().decode(bytes));return{id:uid(),name:o.n||'Shared circuit',parts:o.p.map(p=>({id:p.i,type:p.t,name:p.n,x:p.x,y:p.y,r:p.r,a:p.a||{}})).filter(p=>CK[p.type]),wires:o.w.map(w=>({id:'w'+uid(),a:w[0],b:w[1],color:w[2],pts:w[3]})),code:o.c||DEFAULT_CODE,updated:Date.now()}}
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const unb64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
-const SHARE_BASE=(()=>{try{if(window.top===window&&!/claudeusercontent|claude\.site/.test(location.hostname))return location.href.split('#')[0]}catch(e){}return'https://claude.ai/artifact/NAEtjyrJ7i9tQ3qPiwd5X7'})();
+const SHARE_BASE=(()=>{try{if(/electroflytechstudio\.in$/.test(location.hostname))return location.origin+'/learn/';if(window.top===window&&!/claudeusercontent|claude\.site/.test(location.hostname))return location.href.split('#')[0]}catch(e){}return'https://electroflytechstudio.in/learn/'})();
 async function share(){saveNow();const code=await packShare();const url=SHARE_BASE+'#studio='+code;
   modal(`<h2 style="margin:0 0 4px">Share this circuit</h2><p class="note" style="margin:0 0 12px">Anyone who opens this link gets their own copy of “${esc(proj.name)}” — wiring and code included.</p><textarea class="st-share" readonly rows="4">${esc(url)}</textarea><div class="row" style="gap:8px;margin-top:10px"><button class="btn p" data-sm="copy">Copy link</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent('My Arduino circuit on Electrofly Circuit Studio: '+url)}" target="_blank" rel="noopener">Share on WhatsApp</a></div>`);
   const ta=$('.st-share');ta.focus();ta.select()}
@@ -692,10 +816,11 @@ function init(){
       return}
     if(t.closest('[data-smclose]')||t.id==='stM'){closeModal();return}
     const pir=t.closest('[data-pir]');if(pir&&S){const c=S.ctl[pir.dataset.pir]=S.ctl[pir.dataset.pir]||{};c.motion=!c.motion;controls();return}
+    const tgb=t.closest('[data-tog]');if(tgb&&S){const c=S.ctl[tgb.dataset.tog]=S.ctl[tgb.dataset.tog]||{};c[tgb.dataset.k]=!c[tgb.dataset.k];controls();return}
   });
   document.addEventListener('pointerdown',e=>{const j=e.target.closest&&e.target.closest('[data-joyp]');if(j&&S){(S.ctl[j.dataset.joyp]=S.ctl[j.dataset.joyp]||{}).press=1;const up=()=>{S&&((S.ctl[j.dataset.joyp]||{}).press=0);window.removeEventListener('pointerup',up)};window.addEventListener('pointerup',up)}});
   document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.rid&&S){(S.ctl[t.dataset.rid]=S.ctl[t.dataset.rid]||{})[t.dataset.rk]=+t.value;const b=document.querySelector(`[data-rv="${t.dataset.rid}-${t.dataset.rk}"]`);if(b)b.textContent=t.value+' '+t.dataset.u}
-    if(t.dataset&&t.dataset.opt){const part=proj.parts.find(p=>p.id===sel);if(part){snapshot();part.a=part.a||{};part.a[t.dataset.opt]=t.value;if(t.dataset.opt==='pixels'&&els[part.id]){els[part.id].remove();delete els[part.id]}renderAll();saveSoon()}}});
+    if(t.dataset&&t.dataset.opt){const part=proj.parts.find(p=>p.id===sel);if(part){snapshot();part.a=part.a||{};part.a[t.dataset.opt]=t.value;if((t.dataset.opt==='pixels'||t.dataset.opt==='common')&&els[part.id]){els[part.id].remove();delete els[part.id]}renderAll();saveSoon()}}});
   $('#stFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o.parts||!o.wires)throw 0;o.id=uid();loadProject(o);closeModal();toast('Project opened.')}catch(err){toast('That file is not a Circuit Studio project.',1)}e.target.value=''};
   $('#stRun').onclick=toggleRun;$('#stRot').onclick=rotSel;$('#stDel').onclick=delSel;$('#stUndo').onclick=undo;$('#stRedo').onclick=redo;
   $('#stProjects').onclick=projectsModal;$('#stExamples').onclick=examplesModal;$('#stShare').onclick=share;
@@ -718,10 +843,16 @@ function init(){
 }
 let confirmDel=null;
 function thumbs(){for(const c of CAT){const box=document.querySelector(`[data-thumb="${c.k}"]`);if(!box||box.dataset.done)continue;if(!box.offsetWidth)continue;
-  let e=box.firstChild;if(!e){if(c.el==='bb'){e=document.createElement('div');e.innerHTML=bbSVG();e._w=BBG.w;e._h=BBG.h}else{e=document.createElement(c.el);for(const[k,v]of Object.entries(c.a||{}))e.setAttribute(k,v)}
+  let e=box.firstChild;if(!e){if(c.el==='bb'){e=document.createElement('div');e.innerHTML=bbSVG();e._w=BBG.w;e._h=BBG.h}else if(c.el==='svg'){const d=PARTSVG[c.svg];e=document.createElement('div');e.innerHTML=d.svg();e._w=d.w;e._h=d.h}else{e=document.createElement(c.el);for(const[k,v]of Object.entries(c.a||{}))e.setAttribute(k,v)}
     e.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none';box.appendChild(e)}
   requestAnimationFrame(()=>{const w=e._w||e.offsetWidth,h=e._h||e.offsetHeight;if(!w||!h)return;const k=Math.min(46/w,40/h,1.2);e.style.transform=`translate(${(46-w*k)/2}px,${(40-h*k)/2}px) scale(${k})`;box.dataset.done=1})}}
 async function openShared(hash){try{const p=await unpackShare(hash);init();loadProject(p);saveNow();toast(`Opened “${p.name}” — it is now saved in your projects.`);history.replaceState(null,'','#studio')}catch(e){init();toast('This share link could not be opened.',1)}}
+window.EFSTUDIO_API={CAT,CK,BRDS,isBoard,boardPart,boardId,BINFO,init,loadProject,newProject,saveNow,listProjects,LS,uid,toast,openCode,renderAll,fitView,
+  get proj(){return proj},get mode(){return mode},get S(){return S},start(){if(mode!=='sim')start()},stop(){if(mode==='sim')stop()},share,packShare,unpackShare,download,safeName,pinsOf,size,
+  compileCheck(code){try{ARD.compile(code,boardId());return null}catch(e){return{msg:e.message,line:e.line}}},showErr,
+  setCode(c){const ta=$('#stCode');ta.value=c;proj.code=c;showErr('');renderCode();saveSoon()},getCode(){return $('#stCode').value},
+  serial(){return S?S.ser:''},examples:()=>EX,openExample,nets(){return buildNets().net},pinLabel,snapshotNow(){snapshot()},setName(n){proj.name=n;updateTitle();saveSoon()},
+  get view(){return view},closeModal};
 window.EFSTUDIO={ready:true,show(){const h=location.hash;if(h.startsWith('#studio=')){openShared(h.slice(8));return}init();requestAnimationFrame(()=>{renderAll()})},hide(){if(mode==='sim')stop()},
   dbg:{get proj(){return proj},scr(ref){const q=pinPos(ref);const r=$('#stCanvas').getBoundingClientRect();return q?[r.left+view.x+q[0]*view.z,r.top+view.y+q[1]*view.z]:null},get S(){return S},get mode(){return mode}}};
 })();
