@@ -1095,8 +1095,8 @@ body.pbdrag,body.pbdrag *{cursor:col-resize!important;user-select:none!important
     <section class="pane" id="stagepane">
       <div class="bar">
         <button class="round" id="flag" title="Run ▶"><svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#12B886"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg></button>
-        <button class="round" id="stopb" title="Stop"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#ec5959"/></svg></button>
-        <span class="hint">Click the green flag to run · drag sprites to place them</span>
+        <button class="round" id="pauseb" title="Pause"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#F5A524"/><rect x="8.3" y="7.5" width="2.6" height="9" rx="1" fill="#fff"/><rect x="13.1" y="7.5" width="2.6" height="9" rx="1" fill="#fff"/></svg></button><button class="round" id="restartb" title="Restart"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2F80ED"/><path d="M16.2 9.2a4.8 4.8 0 1 0 .6 4.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M17.2 6.4v3.6h-3.6z" fill="#fff"/></svg></button><button class="round" id="stopb" title="Stop"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="#ec5959"/></svg></button>
+        <span class="hint">Click ▶ Run to start · drag sprites to place them</span>
         <button class="round" id="fullb" title="Full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B2A55" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button class="round" id="fullx" title="Exit full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -18348,8 +18348,8 @@ class Sprite {
   pointMouse() { this.setDir(90 - Math.atan2(S.mouse.y - this.y, S.mouse.x - this.x) * 180 / Math.PI); }
   gotoTarget(t) { if (t === 'mouse') this.setXY(S.mouse.x, S.mouse.y); else this.setXY(Math.round(Math.random() * 440 - 220), Math.round(Math.random() * 320 - 160)); }
   async glide(secs, x, y) {
-    secs = S.n(secs); x = S.n(x); y = S.n(y); const x0 = this.x, y0 = this.y, t0 = performance.now();
-    while (true) { const k = Math.min(1, (performance.now() - t0) / (secs * 1000 || 1)); this.setXY(x0 + (x - x0) * k, y0 + (y - y0) * k); if (k >= 1) break; await S.tick(); }
+    secs = S.n(secs); x = S.n(x); y = S.n(y); const x0 = this.x, y0 = this.y, t0 = S.now();
+    while (true) { const k = Math.min(1, (S.now() - t0) / (secs * 1000 || 1)); this.setXY(x0 + (x - x0) * k, y0 + (y - y0) * k); if (k >= 1) break; await S.tick(); }
   }
   bounce() {
     const hw = this.w / 2, hh = this.h / 2;
@@ -18399,11 +18399,12 @@ const S = {
   mod(a, b) { a = S.n(a); b = S.n(b); const r = a % b; return r / b < 0 ? r + b : r; },
   fn(f, a) { a = S.n(a); const r = Math.PI / 180;
     return { abs: Math.abs(a), floor: Math.floor(a), ceiling: Math.ceil(a), sqrt: Math.sqrt(a), sin: +Math.sin(a * r).toFixed(10), cos: +Math.cos(a * r).toFixed(10), tan: +Math.tan(a * r).toFixed(10) }[f]; },
-  timer() { return Math.round((performance.now() - S.t0) / 100) / 10; },
-  resetTimer() { S.t0 = performance.now(); },
+  timer() { return Math.round((S.now() - S.t0) / 100) / 10; },
+  paused: false, pausedMs: 0, pauseAt: 0, now() { return performance.now() - S.pausedMs - (S.paused ? performance.now() - S.pauseAt : 0); },
+  resetTimer() { S.t0 = S.now(); },
   keyDown(k) { return k === 'any' ? S.keys.size > 0 : S.keys.has(k); },
   tick() { if (S.stopped) throw STOP; return S.frame.then(() => { if (S.stopped) throw STOP; }); },
-  async wait(s) { const end = performance.now() + S.n(s) * 1000; do { await S.tick(); } while (performance.now() < end); },
+  async wait(s) { const end = S.now() + S.n(s) * 1000; do { await S.tick(); } while (S.now() < end); },
   backdrop(n) { S.backdropName = n; APP.onBackdrop?.(n); },
   front(t) { S.sprites = S.sprites.filter(x => x !== t).concat([t]); },
   // ----- pen -----
@@ -18481,7 +18482,7 @@ const S = {
   }
 };
 S.frame = new Promise(r => S.frameRes = r);
-function frameLoop() { try { VR.step(); } catch (e) { } if (S.stopped && S.threads.size === 0) S.stopped = false; APP.runState?.(S.threads.size > 0); const r = S.frameRes; S.frame = new Promise(x => S.frameRes = x); r(); APP.draw?.(); requestAnimationFrame(frameLoop); }
+function frameLoop() { if (S.paused) { APP.draw?.(); requestAnimationFrame(frameLoop); return; } try { VR.step(); } catch (e) { } if (S.stopped && S.threads.size === 0) S.stopped = false; APP.runState?.(S.threads.size > 0); const r = S.frameRes; S.frame = new Promise(x => S.frameRes = x); r(); APP.draw?.(); requestAnimationFrame(frameLoop); }
 
 /* ======================= Electrofly Verse — Virtual Robot Lab: physics, sensors, blocks ======================= */
 const VR = {
@@ -22578,6 +22579,48 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 #labov{position:fixed;inset:0;z-index:72;background:#fff}#labov[hidden]{display:none}#labov iframe{width:100%;height:100%;border:0;display:block}
 body.lab-open #vai{z-index:90}
 ` }));
+
+/* ======================= Electrofly Verse — stage controls: Run / Pause / Restart / Stop ======================= */
+const STCTL = {
+  setPaused(on) {
+    if (on === S.paused) return;
+    if (on) { S.pauseAt = performance.now(); S.paused = true; }
+    else { S.pausedMs += performance.now() - S.pauseAt; S.paused = false; try { VR.last = performance.now(); } catch (e) { } }
+    try { if (S.audio && S.audio.state) on ? S.audio.suspend?.() : S.audio.resume?.(); } catch (e) { }
+    STCTL.ui();
+  },
+  toggle() { if (!S.paused && APP.mode !== 'python' && !(S.threads && S.threads.size)) return toast('Nothing is running – press ▶ Run first'); STCTL.setPaused(!S.paused); },
+  ui() {
+    const p = $('#pauseb'); if (!p) return;
+    p.classList.toggle('on', S.paused); p.title = S.paused ? 'Resume' : 'Pause';
+    p.innerHTML = S.paused
+      ? '<svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#F5A524"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>'
+      : '<svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#F5A524"/><rect x="8.3" y="7.5" width="2.6" height="9" rx="1" fill="#fff"/><rect x="13.1" y="7.5" width="2.6" height="9" rx="1" fill="#fff"/></svg>';
+    document.body.classList.toggle('st-paused', S.paused);
+  },
+  install() {
+    const flag = $('#flag'), stp = $('#stopb'), pau = $('#pauseb'), rst = $('#restartb');
+    if (!flag || !stp || !pau || !rst || STCTL.done) return; STCTL.done = true;
+    const run0 = flag.onclick, stop0 = stp.onclick;
+    flag.onclick = e => { if (S.paused) return STCTL.setPaused(false); run0?.call(flag, e); };
+    stp.onclick = e => { STCTL.setPaused(false); stop0?.call(stp, e); };
+    pau.onclick = () => STCTL.toggle();
+    rst.onclick = e => { STCTL.setPaused(false); stop0?.call(stp, e); setTimeout(() => run0?.call(flag, e), 60); };
+    const tip = h('<div id="stpaused">Paused – press ▶ to continue</div>'); $('.stagewrap')?.append(tip);
+    STCTL.ui();
+  }
+};
+document.head.append(h(`<style>
+#pauseb.on{box-shadow:0 0 0 3px #F5A524 inset}
+#stpaused{display:none;position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(11,42,85,.88);color:#fff;font:800 14px Nunito,sans-serif;padding:7px 14px;border-radius:999px;z-index:5;pointer-events:none}
+body.st-paused #stpaused{display:block}
+body.stagefull header{display:none!important}
+body.stagefull #stagepane{z-index:99990!important}
+body.stagefull #stagepane .bar{gap:10px}
+body.stagefull #stagepane .bar .round{background:rgba(255,255,255,.92);width:44px;height:44px}
+body.stagefull .stagewrap{width:min(100%,calc((100dvh - 96px) * 4 / 3));margin-top:56px}
+</style>`));
+window.addEventListener('load', () => setTimeout(STCTL.install, 0));
 
 window.addEventListener('load', boot);
 
