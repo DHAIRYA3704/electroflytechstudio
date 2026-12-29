@@ -1019,7 +1019,7 @@ body:not([data-mode=stage]) #extbtn,body.junior #extbtn{display:none}
 /* Electrofly header */
 header{position:relative;z-index:60!important;overflow:visible!important}
 main{position:relative;z-index:1}
-header .modesw,header .hbtns,header #bmenu,header #envname,header #bback{display:none!important}
+header .modesw,header .hbtns,header #bmenu,header #envname,header #bback{display:none!important}header #bback.hb{display:inline-flex!important}
 #pbm{display:flex;gap:2px;margin-left:6px}
 .pbm-dd{position:relative}
 .pbm-b{background:none;border:0;color:#fff;font:800 14px Nunito,sans-serif;padding:8px 11px;border-radius:8px;cursor:pointer}
@@ -19761,7 +19761,7 @@ const CTRL = {
     const avail = this.MODES.filter(([m]) => m === 0 || (m === 2 ? (k.line || []).length >= 3 : !!k.ultrasonic));
     const dir = (c, icn, rot = 0, cls = '') => `<button class="dp ${cls}" data-c="${c}" aria-label="${c}"><span style="display:flex;transform:rotate(${rot}deg)">${ic('arrow', 34)}</span></button>`;
     el.innerHTML = `<div class="ct-top"><button class="st-ic" id="ctx" title="Close">${ic('left', 22)}</button><div class="ct-title">${ic('robot', 22)} Controller</div>
-      <select id="ctkit">${kits.map(([id, v]) => `<option value="${id}" ${id === this.kit ? 'selected' : ''}>${v.name}</option>`).join('')}<option value="__any">Any Bluetooth RC robot</option></select>
+      <select id="ctkit">${kits.map(([id, v]) => `<option value="${id}" ${id === this.kit ? 'selected' : ''}>${v.name}</option>`).join('')}<option value="__any">Any Bluetooth RC robot</option><option value="__arm">Electrofly Robot Arm (Wi-Fi)</option></select>
       <div class="ct-conn"><span id="ctstate">${LIVE.connected ? (LINK.kind === 'bt' ? 'Bluetooth: ' : 'USB: ') + LINK.name : 'Not connected'}</span>
       <button class="btn" id="ctbt">${ic('bt', 16)}Bluetooth</button><button class="btn" id="ctusb">${ic('usb', 16)}USB</button></div></div>
     <div class="ct-main">
@@ -19781,7 +19781,7 @@ const CTRL = {
         <div class="ct-card"><h4>${ic('wrench', 18)} Adjust <span class="hint" id="ctmname"></span></h4><div id="ctsets"></div></div>
       </div></div>`;
     $('#ctx', el).onclick = () => this.close();
-    $('#ctkit', el).onchange = e => { this.kit = e.target.value === '__any' ? 'generic' : e.target.value; store.set('ctrlKit', this.kit); this.mode = 0; this.render(); };
+    $('#ctkit', el).onchange = e => { if (e.target.value === '__arm') { this.close(); $('#harm')?.click(); return; } this.kit = e.target.value === '__any' ? 'generic' : e.target.value; store.set('ctrlKit', this.kit); this.mode = 0; this.render(); };
     $('#ctbt', el).onclick = () => LIVE.connect('bt'); $('#ctusb', el).onclick = () => LIVE.connect('usb');
     el.querySelectorAll('.dp').forEach(b => {
       const c = b.dataset.c, down = e => { e.preventDefault(); this.press(c, b); }, up = e => { e.preventDefault(); this.release(); };
@@ -22699,7 +22699,7 @@ window.addEventListener('load', () => setTimeout(desktopInit, 300));
 
 <style id="svcss">
 #home .hm>.lx>section.lx-grp,#home .hm>.hm-h,#home .hm>.hm-tools,#home .hm>.hm-kits{display:none!important}
-#home .lx>section.lx-grp.sv-keep{display:block!important}
+#home .lx>#svgrp>section.lx-grp{margin:14px}
 .sv-more{margin-top:10px}
 .sv-more summary{cursor:pointer;list-style:none;text-align:center;font:700 15px Nunito,sans-serif;color:#1d2433;padding:4px}
 .sv-more summary::-webkit-details-marker{display:none}
@@ -22716,18 +22716,21 @@ window.addEventListener('load', () => setTimeout(desktopInit, 300));
   const ask=async(title,text,opts)=>{try{return await modal(title,text,[['Cancel',null],...opts])}catch(e){return opts[opts.length-1][1]}};
   const click=sel=>{const o=q('#home '+sel);o&&o.click()};
   const MAIN=[
-    {ic:'#hlab',t:'Learn Lab',d:'Lessons, parts, circuits and a virtual robot – all in one place',tag:'New',go:async()=>{const v=await ask('Learn Lab','What do you want to open?',[['Virtual Robot','#hvr'],['Lessons & circuits','#hlab','pri']]);v&&click(v)}},
-    {ic:'#hctrl',t:'Robot Control',d:'Drive a robot car by Bluetooth or move the robot arm',go:async()=>{const v=await ask('Robot Control','What do you want to control?',[['Robot Arm','#harm'],['Robot car','#hctrl','pri']]);v&&click(v)}},
-    {ic:'#hproj2',t:'Games & Samples',d:'Play, remix and learn from ready projects',go:()=>click('#hgames')},
+    {ic:'#hlab',t:'Learn Lab',d:'Lessons, parts, circuits and robot builds',tag:'New',go:()=>click('#hlab')},
+    {ic:'#hctrl',t:'Robot Control',d:'Drive your robot car by Bluetooth or move the Robot Arm',go:()=>click('#hctrl')},
+    {ic:'#hproj2',t:'Samples & Games',d:'Ready projects, Virtual Robot arenas and 26 games',go:()=>click('#hproj')},
     {ic:'PROG',t:'Progress & Quizzes',d:'Check what you learnt and earn badges',go:()=>click('#hprog')}];
-  const MORE=[['#hstudio','Build Studio'],['#hpaint','Paint'],['#hrec','Screen Recorder'],['#hcomm','Community'],['#hhist','My Projects'],['#hdash','My Dashboard'],['#hteach','Teacher Dashboard'],['#hlib','Manuals']];
+  const MORE=[['#hstudio','Build Studio','Step-by-step kit assembly'],['#hpaint','Paint','Draw sprites and designs'],['#hrec','Screen Recorder','Record and share your projects'],['#hcomm','Community','Share ideas & projects'],['#hteach','Teacher Dashboard','Class progress & uploads'],['#hlib','Manuals','Kit guides']];
+  const COMM='<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="svgcm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2A55"/><stop offset="1" stop-color="#8E44AD"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="16" fill="url(#svgcm)"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18h26a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H26l-8 6v-6h-4a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z"/><path d="M48 26h2a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-2v5l-6-5h-8" stroke="#FCD427"/></g></svg>';
+  const TEACH='<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="svgtc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2A55"/><stop offset="1" stop-color="#0DA9D1"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="16" fill="url(#svgtc)"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="15" width="38" height="24" rx="3"/><path d="M20 32l7-7 6 5 9-9" stroke="#FCD427"/><path d="M32 39v8M24 49h16"/></g></svg>';
+  const micon=s=>s==='#hcomm'?COMM:s==='#hteach'?TEACH:icon(s);
   function render(){
     const lx=q('#home .lx');if(!lx)return;
     let sv=q('#svgrp');
-    if(!sv){sv=document.createElement('section');sv.id='svgrp';sv.className='lx-grp sv-keep';lx.appendChild(sv);}
-    const more=MORE.filter(([s])=>{const o=q('#home '+s);if(!o||o.hidden)return false;if(o.classList.contains('uonly')&&!document.body.classList.contains('isuser'))return false;if(o.classList.contains('tonly')&&getComputedStyle(o).display==='none')return false;return true});
-    sv.innerHTML=`<h3>Robotics, Learning &amp; Fun</h3><div class="lx-cards c4">${MAIN.map((m,i)=>`<button class="lxc" data-i="${i}">${m.tag?`<span class="age new">${m.tag}</span>`:''}<span class="lxi">${icon(m.ic)}</span><b>${m.t}</b><em>${m.d}</em></button>`).join('')}</div>
-    ${more.length?`<details class="sv-more"><summary>More tools</summary><div class="sv-chips">${more.map(([s,t])=>`<button class="sv-chip" data-p="${s}">${t}</button>`).join('')}</div></details>`:''}`;
+    if(!sv){sv=document.createElement('div');sv.id='svgrp';lx.appendChild(sv);}
+    const more=MORE.filter(([s])=>{const o=q('#home '+s);if(!o||o.hidden)return false;if(o.classList.contains('tonly')&&getComputedStyle(o).display==='none')return false;return true});
+    sv.innerHTML=`<section class="lx-grp sv-keep"><h3>Robotics, Learning &amp; Fun</h3><div class="lx-cards c4">${MAIN.map((m,i)=>`<button class="lxc" data-i="${i}">${m.tag?`<span class="age new">${m.tag}</span>`:''}<span class="lxi">${icon(m.ic)}</span><b>${m.t}</b><em>${m.d}</em></button>`).join('')}</div></section>
+    ${more.length?`<section class="lx-grp sv-keep"><h3>More Tools</h3><div class="lx-cards c4 small">${more.map(([s,t,d])=>`<button class="lxc row" data-p="${s}"><span class="lxi">${micon(s)}</span><span><b>${t}</b><em>${d}</em></span></button>`).join('')}</div></section>`:''}`;
     sv.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>MAIN[+b.dataset.i].go());
     sv.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>click(b.dataset.p));
   }
