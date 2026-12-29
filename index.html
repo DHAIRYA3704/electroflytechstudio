@@ -2005,7 +2005,7 @@ body.has-bar .fab{bottom:86px}@media (min-width:961px){.cart-bar{display:none!im
       <div><h4>Programs</h4><ul><li><a href="#programs" data-filter="students">For students</a></li><li><a href="#programs" data-filter="schools">For schools</a></li><li><a href="#programs" data-filter="companies">For companies</a></li><li><a href="#programs" data-filter="drones">Drone training</a></li></ul></div>
       <div><h4>Get in touch</h4><ul><li><a href="tel:+918511259399">+91 85112 59399</a></li><li><a href="tel:+918511029399">+91 85110 29399</a></li><li><a href="mailto:info@electroflytechstudio.in">info@electroflytechstudio.in</a></li><li><a href="mailto:founder@electroflytechstudio.in">founder@electroflytechstudio.in</a></li><li><a href="#contact">Send an enquiry</a></li></ul></div>
     </div>
-    <div class="legal"><span>© 2026 Electrofly Tech Studio Private Limited · CIN U85499GJ2026PTC187513 · GSTIN 24AAKCE1855E1ZT</span><span><a href="#terms">Terms</a> · <a href="#privacy">Privacy</a> · <a href="#refund">Refunds &amp; cancellation</a> · <a href="#shipping">Shipping &amp; delivery</a></span><span>Udyam reg. UDYAM-GJ-18-0013240</span></div>
+    <div class="legal"><span>© 2026 Electrofly Tech Studio Private Limited · CIN U85499GJ2026PTC187513 · GSTIN 24AAKCE1855E1ZT</span><span><a href="#terms">Terms</a> · <a href="#privacy">Privacy</a> · <a href="#refund">Refunds &amp; cancellation</a> · <a href="#shipping">Shipping &amp; delivery</a> · <a href="#" id="imgcred">Image credits</a></span><span>Udyam reg. UDYAM-GJ-18-0013240</span></div>
   </div>
 </footer>
 
@@ -2779,7 +2779,7 @@ body.has-bar .fab{bottom:86px}@media (min-width:961px){.cart-bar{display:none!im
     function fetchShop(force){
       if(!ENQUIRY_URL||loading||(data&&!force))return;
       loading=true;skeleton();
-      fetch(ENQUIRY_URL+'?action=shop').then(function(r){return r.json()}).then(function(j){if(j&&j.ok){data=j;pruneCart();renderAll();setAvail(data.products.length>0);if(pendingItem){var pi=pendingItem;pendingItem=null;openProduct(pi)}}else setAvail(false)})
+      fetch(ENQUIRY_URL+'?action=shop').then(function(r){return r.json()}).then(function(j){if(j&&j.ok){data=j;(j.products||[]).forEach(function(p){var c=[];p.specs=(p.specs||[]).filter(function(x){if(/^\s*(photo|image)\s*credit\s*:/i.test(x)){c.push(String(x).replace(/^\s*(photo|image)\s*credit\s*:\s*/i,''));return false}return true});p.credit=c.join('; ')});window.EF_CREDITS=(j.products||[]).filter(function(p){return p.credit}).map(function(p){return [p.name,p.credit]});pruneCart();renderAll();setAvail(data.products.length>0);if(pendingItem){var pi=pendingItem;pendingItem=null;openProduct(pi)}}else setAvail(false)})
       .catch(function(){setAvail(false)}).then(function(){loading=false});
     }
     function pruneCart(){Object.keys(cart).forEach(function(id){var p=prod(id);if(!p||p.qty<=0)delete cart[id];else if(cart[id]>p.qty)cart[id]=p.qty});saveCart()}
@@ -3653,5 +3653,18 @@ html.aiw-open .aiw-fab{display:none}
 })();
 </script>
 
+<script>
+(function(){
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function show(){var L=window.EF_CREDITS;
+ var bg=document.createElement('div');bg.style.cssText='position:fixed;inset:0;background:rgba(5,26,55,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
+ var box=document.createElement('div');box.style.cssText='background:#fff;color:#0B2A55;max-width:640px;width:100%;max-height:80vh;overflow:auto;border-radius:16px;padding:22px 24px;font:15px/1.5 Nunito,system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)';
+ box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3 style="margin:0;font-size:20px">Image credits</h3><button aria-label="Close" style="border:0;background:#eef2f7;border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer">✕</button></div><p style="margin:8px 0 14px;color:#4a5d7a;font-size:14px">Some product photos are used under Creative Commons licences. Thanks to their authors.</p>'+
+  (L===undefined?'<p>Open the Shop once to load the list.</p>':!L.length?'<p>No credited photos at the moment.</p>':'<ul style="padding-left:18px;margin:0">'+L.map(function(x){return '<li style="margin:6px 0"><b>'+esc(x[0])+'</b> – '+esc(x[1])+'</li>'}).join('')+'</ul>');
+ bg.appendChild(box);document.body.appendChild(bg);bg.onclick=function(e){if(e.target===bg||e.target.tagName==='BUTTON')bg.remove()};}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#imgcred');if(!a)return;e.preventDefault();
+ if(window.EF_CREDITS===undefined&&window.EF_API){fetch(window.EF_API+'?action=shop').then(function(r){return r.json()}).then(function(j){window.EF_CREDITS=(j.products||[]).map(function(p){var c=(p.specs||[]).filter(function(x){return /^\s*(photo|image)\s*credit\s*:/i.test(x)}).map(function(x){return x.replace(/^\s*(photo|image)\s*credit\s*:\s*/i,'')});return c.length?[p.name,c.join('; ')]:null}).filter(Boolean);show()}).catch(show)}else show();});
+})();
+</script>
 </body>
 </html>
