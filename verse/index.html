@@ -21177,7 +21177,7 @@ function boot() {
   buildSprites(); APP.mode = null; setMode(APP.P.mode || 'stage', false);
   document.querySelectorAll('#home [data-env]').forEach(c => c.onclick = () => startEnv(c.dataset.env));
   $('#bhome').onclick = showHome;
-  if (!saved) showHome();
+  showHome();
   // wire up
   document.querySelectorAll('.modesw button').forEach(b => b.onclick = () => setMode(b.dataset.m));
   $('#flag').onclick = () => APP.mode === 'python' ? PYRUN.run() : go(); $('#stopb').onclick = () => APP.mode === 'python' ? PYRUN.stop() : stop();
@@ -22539,8 +22539,8 @@ const LAB = window.LAB = (() => {
       ov = h(`<div id="labov" hidden><iframe title="Electrofly Learn Lab" allow="clipboard-write; fullscreen"></iframe></div>`);
       document.body.append(ov);
     }
-    const f = ov.querySelector('iframe'), want = 'lab/index.html#' + hash;
-    if (!f.src || !f.src.includes('lab/index.html')) f.src = want; else if (hash) f.contentWindow.location.hash = hash;
+    const f = ov.querySelector('iframe'), want = '../learn/index.html#' + hash;
+    if (!f.src || !f.src.includes('/learn/index.html')) f.src = want; else if (hash) f.contentWindow.location.hash = hash;
     ov.hidden = false; document.body.classList.add('lab-open'); $('#home') && ($('#home').hidden = true);
     try { ACCT.event?.('lab'); } catch (e) { }
   }
@@ -22559,7 +22559,7 @@ const LAB = window.LAB = (() => {
   window.addEventListener('message', e => {
     if (e.origin !== location.origin) return;
     const d = e.data || {};
-    if (d.type === 'efl-close') close();
+    if (d.type === 'efl-close') { close(); try { showHome(); } catch (x) { } }
     else if (d.type === 'efl-open') openCode(d);
     else if (d.type === 'efl-done') { try { ACCT.xp?.(10, 'Learn Lab: ' + String(d.title || '').slice(0, 60)); } catch (x) { } }
     else if (d.type === 'efl-ask') { try { VAI.open(); VAI.send(String(d.text || '').slice(0, 1500)); } catch (x) { } }
@@ -22696,6 +22696,48 @@ async function desktopInit() {
 window.addEventListener('load', () => setTimeout(desktopInit, 300));
 
 </script>
+
+<style id="svcss">
+#home .hm>.lx>section.lx-grp,#home .hm>.hm-h,#home .hm>.hm-tools,#home .hm>.hm-kits{display:none!important}
+#home .lx>section.lx-grp.sv-keep{display:block!important}
+.sv-more{margin-top:10px}
+.sv-more summary{cursor:pointer;list-style:none;text-align:center;font:700 15px Nunito,sans-serif;color:#1d2433;padding:4px}
+.sv-more summary::-webkit-details-marker{display:none}
+.sv-more summary:after{content:' ▾'}.sv-more[open] summary:after{content:' ▴'}
+.sv-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px 4px 4px}
+.sv-chip{border:1.5px solid #E3EAF3;background:#fff;border-radius:30px;padding:9px 16px;font:700 14px Nunito,sans-serif;color:#0B2A55;cursor:pointer}
+.sv-chip:hover{border-color:#0DA9D1;color:#087A99}
+</style>
+<script>
+(function(){
+  const q=s=>document.querySelector(s);
+  const PROG='<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><defs><linearGradient id="svgpq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2A55"/><stop offset="1" stop-color="#F39C12"/></linearGradient></defs><rect x="3" y="3" width="58" height="58" rx="16" fill="url(#svgpq)"/><g stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="27" r="11"/><path d="m27 27 3.5 3.5L37 24" stroke="#FCD427"/><path d="M25 37l-4 13 11-5 11 5-4-13"/></g></svg>';
+  const icon=sel=>{if(sel==='PROG')return PROG;const o=q('#home '+sel);const i=o&&o.querySelector('.lxi,.ic');return i?i.innerHTML.replace(/id="([^"]+)"/g,'id="sv_$1"').replace(/url\(#([^)]+)\)/g,'url(#sv_$1)'):''};
+  const ask=async(title,text,opts)=>{try{return await modal(title,text,[['Cancel',null],...opts])}catch(e){return opts[opts.length-1][1]}};
+  const click=sel=>{const o=q('#home '+sel);o&&o.click()};
+  const MAIN=[
+    {ic:'#hlab',t:'Learn Lab',d:'Lessons, parts, circuits and a virtual robot – all in one place',tag:'New',go:async()=>{const v=await ask('Learn Lab','What do you want to open?',[['Virtual Robot','#hvr'],['Lessons & circuits','#hlab','pri']]);v&&click(v)}},
+    {ic:'#hctrl',t:'Robot Control',d:'Drive a robot car by Bluetooth or move the robot arm',go:async()=>{const v=await ask('Robot Control','What do you want to control?',[['Robot Arm','#harm'],['Robot car','#hctrl','pri']]);v&&click(v)}},
+    {ic:'#hproj2',t:'Games & Samples',d:'Play, remix and learn from ready projects',go:()=>click('#hgames')},
+    {ic:'PROG',t:'Progress & Quizzes',d:'Check what you learnt and earn badges',go:()=>click('#hprog')}];
+  const MORE=[['#hstudio','Build Studio'],['#hpaint','Paint'],['#hrec','Screen Recorder'],['#hcomm','Community'],['#hhist','My Projects'],['#hdash','My Dashboard'],['#hteach','Teacher Dashboard'],['#hlib','Manuals']];
+  function render(){
+    const lx=q('#home .lx');if(!lx)return;
+    let sv=q('#svgrp');
+    if(!sv){sv=document.createElement('section');sv.id='svgrp';sv.className='lx-grp sv-keep';lx.appendChild(sv);}
+    const more=MORE.filter(([s])=>{const o=q('#home '+s);if(!o||o.hidden)return false;if(o.classList.contains('uonly')&&!document.body.classList.contains('isuser'))return false;if(o.classList.contains('tonly')&&getComputedStyle(o).display==='none')return false;return true});
+    sv.innerHTML=`<h3>Robotics, Learning &amp; Fun</h3><div class="lx-cards c4">${MAIN.map((m,i)=>`<button class="lxc" data-i="${i}">${m.tag?`<span class="age new">${m.tag}</span>`:''}<span class="lxi">${icon(m.ic)}</span><b>${m.t}</b><em>${m.d}</em></button>`).join('')}</div>
+    ${more.length?`<details class="sv-more"><summary>More tools</summary><div class="sv-chips">${more.map(([s,t])=>`<button class="sv-chip" data-p="${s}">${t}</button>`).join('')}</div></details>`:''}`;
+    sv.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>MAIN[+b.dataset.i].go());
+    sv.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>click(b.dataset.p));
+  }
+  window.svRender=render;
+  let wasVis=false;
+  new MutationObserver(()=>{const h=q('#home');const v=!!(h&&!h.hidden);if(v&&!wasVis){try{render()}catch(e){}}wasVis=v}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('load',()=>setTimeout(()=>{try{render()}catch(e){}},400));
+})();
+</script>
+
 
 </body>
 </html>
