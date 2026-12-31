@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>/* one Electrofly login across electroflytechstudio.in and verse.electroflytechstudio.in */(function(){if(!/(^|\.)electroflytechstudio\.in$/.test(location.hostname))return;var K='ef_auth',F='ef_auth_ck',D='; domain=.electroflytechstudio.in; path=/; SameSite=Lax; Secure';function ck(){var m=document.cookie.match(/(?:^|; )ef_auth=([^;]*)/);return m?decodeURIComponent(m[1]):''}function put(v){document.cookie=K+'='+(v?encodeURIComponent(v)+'; max-age=2592000':'; max-age=0')+D;if(v&&ck()===v)localStorage.setItem(F,'1');if(!v)localStorage.removeItem(F)}try{var ls=localStorage.getItem(K),c=ck();if(!ls&&c){localStorage.setItem(K,c);localStorage.setItem(F,'1')}else if(ls&&!c){if(localStorage.getItem(F)==='1'){localStorage.removeItem(K);localStorage.removeItem(F)}else put(ls)}else if(ls&&c&&ls!==c){localStorage.setItem(K,c)}var last=localStorage.getItem(K),seen=!!ck();setInterval(function(){var v=localStorage.getItem(K),c2=ck();if(c2)seen=true;if(v!==last){last=v;put(v);return}if(v&&!c2&&seen&&localStorage.getItem(F)==='1'){localStorage.removeItem(K);localStorage.removeItem(F);location.reload()}else if(!v&&c2){localStorage.setItem(K,c2);localStorage.setItem(F,'1');location.reload()}},2500)}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#051A37">
@@ -17884,7 +17885,9 @@ const BLOCK_DEFS = [
   stmt('a_neo_show', 'NeoPixel show', [], COL.parts),
   stmt('a_neo_clear', 'NeoPixel clear', [], COL.parts),
   stmt('a_lcd_print', 'LCD print %1 at column %2 row %3', [any('T'), num('C'), num('R')], COL.parts),
-  stmt('a_lcd_clear', 'LCD clear', [], COL.parts)
+  stmt('a_lcd_clear', 'LCD clear', [], COL.parts),
+  stmt('a_oled_print', 'OLED print %1 at x %2 y %3 size %4', [any('T'), num('X'), num('Y'), num('S')], COL.parts),
+  stmt('a_oled_clear', 'OLED clear', [], COL.parts)
 ];
 
 /* Electrofly Verse — Virtual Robot blocks */
@@ -17935,7 +17938,7 @@ function defineDynamicBlocks() {
   dynBlock('a_motor_pins', b => { b.appendValueInput('S').setCheck('Number').appendField('run motor IN1').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'A')
     .appendField('IN2').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'B').appendField('EN').appendField(new Blockly.FieldDropdown(pinOpts('pwm')), 'E').appendField('speed');
     b.setInputsInline(true); b.setPreviousStatement(true); b.setNextStatement(true); b.setColour(COL.parts); });
-  dynBlock('a_dht', b => { b.appendDummyInput().appendField('DHT11 on pin').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'P')
+  dynBlock('a_dht', b => { b.appendDummyInput().appendField(new Blockly.FieldDropdown([['DHT11', 'DHT11'], ['DHT22', 'DHT22']]), 'K').appendField('on pin').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'P')
     .appendField(new Blockly.FieldDropdown([['temperature (°C)', 'T'], ['humidity (%)', 'H']]), 'W'); b.setOutput(true, 'Number'); b.setColour(COL.parts); });
   dynBlock('a_neo_setup', b => { b.appendValueInput('N').setCheck('Number').appendField('NeoPixel strip on pin').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'P').appendField('with LEDs');
     b.setInputsInline(true); b.setPreviousStatement(true); b.setNextStatement(true); b.setColour(COL.parts); });
@@ -18013,7 +18016,7 @@ function uploadToolbox() {
     cat('Pins', COL.pins, [blk('a_dwrite'), blk('a_awrite', { V: N(128) }), blk('a_dread'), blk('a_aread')]),
     cat('Parts', COL.parts, [blk('a_servo', { A: N(90) }), blk('a_us'), blk('a_tone', { F: N(1000), MS: N(200) }), blk('a_notone'),
       blk('a_motor_pins', { S: N(150) }), blk('a_dht'), blk('a_neo_setup', { N: N(8) }), blk('a_neo_set', { I: N(0), R: N(255), G: N(0), B: N(0) }),
-      blk('a_neo_show'), blk('a_neo_clear'), blk('a_lcd_print', { T: T('Hello'), C: N(0), R: N(0) }), blk('a_lcd_clear')]),
+      blk('a_neo_show'), blk('a_neo_clear'), blk('a_lcd_print', { T: T('Hello'), C: N(0), R: N(0) }), blk('a_lcd_clear'), blk('a_oled_print', { T: T('Hello'), X: N(0), Y: N(0), S: N(2) }), blk('a_oled_clear')]),
     cat('Serial / BT', COL.serial, [blk('a_serial_begin'), blk('a_println', { T: T('Hello') }), blk('a_print', { T: T('Value: ') }),
       blk('a_available'), blk('a_read'), blk('a_char')]),
     cat('Operators', COL.ops, opBlocks(true)),
@@ -18174,7 +18177,7 @@ F.a_motor_pins = b => { const [a, c, e] = ['A', 'B', 'E'].map(k => b.getFieldVal
   analogWrite(en, abs(speed));
 }`); return `runMotorPins(${a}, ${c}, ${e}, ${v(b, 'S')});\n`; };
 F.a_dht = b => { const p = b.getFieldValue('P'), n = 'dht_' + p.replace(/\W/g, '');
-  A.inc.add('DHT.h'); A.glob.set(n, `DHT ${n}(${p}, DHT11);`); A.setup.set(n, `${n}.begin();`);
+  A.inc.add('DHT.h'); A.glob.set(n, `DHT ${n}(${p}, ${b.getFieldValue('K') === 'DHT22' ? 'DHT22' : 'DHT11'});`); A.setup.set(n, `${n}.begin();`);
   return [`${n}.read${b.getFieldValue('W') === 'T' ? 'Temperature' : 'Humidity'}()`, AO.ATOMIC]; };
 F.a_neo_setup = b => { A.inc.add('Adafruit_NeoPixel.h');
   A.glob.set('neo', `Adafruit_NeoPixel strip(${Math.max(1, Number(A.valueToCode(b, 'N', AO.NONE)) || 8)}, ${b.getFieldValue('P')}, NEO_GRB + NEO_KHZ800);`);
@@ -18187,6 +18190,10 @@ const lcd = () => { A.inc.add('Wire.h'); A.inc.add('LiquidCrystal_I2C.h'); A.glo
   A.setup.set('lcd', 'lcd.init();\n  lcd.backlight();'); };
 F.a_lcd_print = b => { lcd(); return `lcd.setCursor(${v(b, 'C')}, ${v(b, 'R')});\nlcd.print(${v(b, 'T', AO.NONE, '""')});\n`; };
 F.a_lcd_clear = () => { lcd(); return 'lcd.clear();\n'; };
+const oled = () => { A.inc.add('Wire.h'); A.inc.add('Adafruit_GFX.h'); A.inc.add('Adafruit_SSD1306.h'); A.glob.set('oled', 'Adafruit_SSD1306 oled(128, 64, &Wire, -1);   // 0.96" I2C OLED, address 0x3C');
+  A.setup.set('oled', 'oled.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n  oled.clearDisplay();\n  oled.display();'); };
+F.a_oled_print = b => { oled(); return `oled.setTextSize(constrain((int)(${v(b, 'S')}), 1, 4));\noled.setTextColor(SSD1306_WHITE);\noled.setCursor(${v(b, 'X')}, ${v(b, 'Y')});\noled.print(${v(b, 'T', AO.NONE, '""')});\noled.display();\n`; };
+F.a_oled_clear = () => { oled(); return 'oled.clearDisplay();\noled.display();\n'; };
 // serial
 const printHelper = () => A.funcs.set('kfPrint', `// prints whole numbers without ".00"
 void kfPrint(float x, bool newline) {
@@ -21010,7 +21017,7 @@ function updateCode() {
   $('#code').innerHTML = hl(out.code);
   $('#loose').hidden = !out.loose;
   const b = APP.board(), libs = [...out.code.matchAll(/#include <(\w+)\.h>/g)].map(m => m[1]).filter(l => !['Wire', 'Servo'].includes(l) || (l === 'Servo' && b.arch !== 'avr'));
-  $('#libs').innerHTML = libs.length ? `Libraries needed: ${libs.map(l => `<b>${{ ESP32Servo: 'ESP32Servo', DHT: 'DHT sensor library (Adafruit)', Adafruit_NeoPixel: 'Adafruit NeoPixel', LiquidCrystal_I2C: 'LiquidCrystal I2C' }[l] || l}</b>`).join(', ')}` : '';
+  $('#libs').innerHTML = libs.length ? `Libraries needed: ${libs.map(l => `<b>${{ ESP32Servo: 'ESP32Servo', DHT: 'DHT sensor library (Adafruit)', Adafruit_NeoPixel: 'Adafruit NeoPixel', LiquidCrystal_I2C: 'LiquidCrystal I2C', Adafruit_SSD1306: 'Adafruit SSD1306', Adafruit_GFX: 'Adafruit GFX Library' }[l] || l}</b>`).join(', ')}` : '';
   $('#cli').textContent = `arduino-cli compile --upload -b ${b.fqbn} -p <PORT> sketch`;
 }
 function hl(code) {
@@ -22577,9 +22584,10 @@ const LAB = window.LAB = (() => {
       else if (t === 'buz') { x = ok('digital', first(P)); if (x) { loop.push(B('a_tone', { P: x }, { F: nm(1000), MS: nm(200) })); used.push(n + ' → pin ' + x); continue; } }
       else if (t === 'servo') { x = ok('pwm', pick(P, /PWM|SIG/i) || first(P)); if (x) { loop.push(B('a_servo', { P: x }, { A: nm(0) }), ms(600), B('a_servo', { P: x }, { A: nm(180) }), ms(600)); used.push(n + ' → pin ' + x); continue; } }
       else if (t === 'hc') { const tr = ok('digital', pick(P, /TRIG/i)), ec = ok('digital', pick(P, /ECHO/i)); if (tr && ec) { loop.push(println(R(B('a_us', { T: tr, E: ec })))); used.push(n + ' → trig ' + tr + ', echo ' + ec); continue; } }
-      else if (t === 'dht') { x = ok('digital', pick(P, /SDA|DATA|OUT/i) || first(P)); if (x) { loop.push(println(R(B('a_dht', { P: x, W: 'T' })))); used.push(n + ' → pin ' + x); continue; } }
+      else if (t === 'dht') { x = ok('digital', pick(P, /SDA|DATA|OUT/i) || first(P)); if (x) { loop.push(println(R(B('a_dht', { K: /22/.test(n) ? 'DHT22' : 'DHT11', P: x, W: 'T' })))); used.push(n + ' → pin ' + x); continue; } }
       else if (t === 'ring' || t === 'pixel') { x = ok('digital', pick(P, /DIN/i) || first(P)); if (x) { setup.push(B('a_neo_setup', { P: x }, { N: nm(Number(p.a && p.a.pixels) || (t === 'pixel' ? 1 : 12)) })); loop.push(B('a_neo_set', {}, { I: nm(0), R: nm(255), G: nm(0), B: nm(0) }), B('a_neo_show')); used.push(n + ' → pin ' + x); continue; } }
       else if (t === 'lcd') { if (P.SDA || P.SCL) { loop.push(B('a_lcd_print', {}, { T: tx('Hello!'), C: nm(0), R: nm(0) })); used.push(/I2C/.test(n) ? n : n + ' (I2C)'); continue; } }
+      else if (t === 'oled') { if (P.SDA || P.SCL) { loop.push(B('a_oled_clear'), B('a_oled_print', {}, { T: tx('Hello!'), X: nm(0), Y: nm(0), S: nm(2) })); used.push(/I2C/.test(n) ? n : n + ' (I2C)'); continue; } }
       else if (t === 'l298n') { const a = ok('digital', P.IN1), b = ok('digital', P.IN2), e = ok('pwm', P.ENA); if (a && b && e) { loop.push(B('a_motor_pins', { A: a, B: b, E: e }, { S: nm(150) }), ms(1000), B('a_motor_pins', { A: a, B: b, E: e }, { S: nm(0) }), ms(500)); used.push(n + ' → IN1 ' + a + ', IN2 ' + b + ', ENA ' + e); continue; } }
       else if (t === 'relay' || t === 'motor') { x = ok('digital', pick(P, /IN|SIG|\+/i) || first(P)); if (x) { loop.push(B('a_dwrite', { P: x, V: 'HIGH' }), ms(1000), B('a_dwrite', { P: x, V: 'LOW' }), ms(1000)); used.push(n + ' → pin ' + x); continue; } }
       else if (ANALOG.includes(t)) { const raw = pick(P, /^AO$|SIG|OUT|VERT|HORZ|^A$/i) || first(P); x = ok('analog', raw);
