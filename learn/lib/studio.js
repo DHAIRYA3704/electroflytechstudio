@@ -457,6 +457,7 @@ function start(){
   if(!boardPart()){toast('Add a board (Arduino, ESP32 or Pico) to your circuit first.',1);return}
   let prog;S={ctl:(S&&S.ctl)||{},btn:{},ser:'',serDirty:1,burn:{},lcdShown:{},oled:{},mx:{},mxOn:{},mot:{},relay:{},keyQ:[],irQ:[],enc:{},dtf:16,soundOn:(S?S.soundOn:true),audio:S&&S.audio,osc:S&&S.osc,gain:S&&S.gain};
   try{prog=new ARD.Program(code,hw,boardId())}catch(e){showErr(e.message,e.line);openCode(true);toast('Fix the code error, then start again.',1);S=null;return}
+  if(window.EFPLAN&&!EFPLAN.gate(()=>start())){S=null;return}
   showErr('');S.prog=prog;mode='sim';wiring=null;hover=null;sel=null;selWire=null;
   try{if(!S.audio){S.audio=new (window.AudioContext||window.webkitAudioContext)();S.osc=S.audio.createOscillator();S.osc.type='square';S.gain=S.audio.createGain();S.gain.gain.value=0;S.osc.connect(S.gain).connect(S.audio.destination);S.osc.start()}else S.audio.resume()}catch(e){}
   $('#stWB').classList.add('sim');const b=$('#stRun');b.textContent='Stop Simulation';b.classList.add('stop');$('#stSer').textContent='';
