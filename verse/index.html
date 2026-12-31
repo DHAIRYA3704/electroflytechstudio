@@ -22556,11 +22556,66 @@ const LAB = window.LAB = (() => {
     };
     go();
   }
+  const escC = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  /* Circuit Studio → Verse: build Robot Blocks for the parts in the circuit (pins already filled in) */
+  function circuitBlocks(d) {
+    const bd = BOARD[d.board] || 'uno', BR = BOARDS[bd];
+    const ok = (kind, p) => { if (p == null) return null; let x = String(p);
+      if (bd === 'pico' && /^A[0-2]$/.test(x) && kind !== 'analog') x = String(26 + Number(x[1]));
+      if (kind === 'digital' && BR.arch === 'avr' && /^A\d+$/.test(x) && !['A6', 'A7'].includes(x)) return x;
+      return (BR[kind] || BR.digital).includes(x) ? x : null; };
+    const pick = (P, re) => { for (const k in P) if (re.test(k)) return P[k]; return null; };
+    const first = P => Object.values(P)[0];
+    const setup = [], loop = [], used = [], skipped = [];
+    const ANALOG = ['pot', 'ldr', 'ntc', 'soil', 'gas', 'sound', 'water', 'lm35', 'flame', 'heart', 'joy'];
+    const DIN = ['btn', 'sw', 'pir', 'tilt', 'touch', 'irobs', 'spot'];
+    for (const p of d.parts || []) {
+      const P = p.pins || {}, t = p.type, n = p.name; let x;
+      if (!Object.keys(P).length) { skipped.push(n + ' (not wired to the board)'); continue; }
+      if (t === 'led') { x = ok('digital', P.A || first(P)); if (x) { loop.push(B('a_dwrite', { P: x, V: 'HIGH' }), ms(500), B('a_dwrite', { P: x, V: 'LOW' }), ms(500)); used.push(n + ' → pin ' + x); continue; } }
+      else if (t === 'rgb') { const ps = ['R', 'G', 'B'].map(c => ok('digital', P[c])).filter(Boolean); if (ps.length) { ps.forEach(q => loop.push(B('a_dwrite', { P: q, V: 'HIGH' }), ms(300), B('a_dwrite', { P: q, V: 'LOW' }))); used.push(n + ' → pins ' + ps.join(', ')); continue; } }
+      else if (t === 'buz') { x = ok('digital', first(P)); if (x) { loop.push(B('a_tone', { P: x }, { F: nm(1000), MS: nm(200) })); used.push(n + ' → pin ' + x); continue; } }
+      else if (t === 'servo') { x = ok('pwm', pick(P, /PWM|SIG/i) || first(P)); if (x) { loop.push(B('a_servo', { P: x }, { A: nm(0) }), ms(600), B('a_servo', { P: x }, { A: nm(180) }), ms(600)); used.push(n + ' → pin ' + x); continue; } }
+      else if (t === 'hc') { const tr = ok('digital', pick(P, /TRIG/i)), ec = ok('digital', pick(P, /ECHO/i)); if (tr && ec) { loop.push(println(R(B('a_us', { T: tr, E: ec })))); used.push(n + ' → trig ' + tr + ', echo ' + ec); continue; } }
+      else if (t === 'dht') { x = ok('digital', pick(P, /SDA|DATA|OUT/i) || first(P)); if (x) { loop.push(println(R(B('a_dht', { P: x, W: 'T' })))); used.push(n + ' → pin ' + x); continue; } }
+      else if (t === 'ring' || t === 'pixel') { x = ok('digital', pick(P, /DIN/i) || first(P)); if (x) { setup.push(B('a_neo_setup', { P: x }, { N: nm(Number(p.a && p.a.pixels) || (t === 'pixel' ? 1 : 12)) })); loop.push(B('a_neo_set', {}, { I: nm(0), R: nm(255), G: nm(0), B: nm(0) }), B('a_neo_show')); used.push(n + ' → pin ' + x); continue; } }
+      else if (t === 'lcd') { if (P.SDA || P.SCL) { loop.push(B('a_lcd_print', {}, { T: tx('Hello!'), C: nm(0), R: nm(0) })); used.push(/I2C/.test(n) ? n : n + ' (I2C)'); continue; } }
+      else if (t === 'l298n') { const a = ok('digital', P.IN1), b = ok('digital', P.IN2), e = ok('pwm', P.ENA); if (a && b && e) { loop.push(B('a_motor_pins', { A: a, B: b, E: e }, { S: nm(150) }), ms(1000), B('a_motor_pins', { A: a, B: b, E: e }, { S: nm(0) }), ms(500)); used.push(n + ' → IN1 ' + a + ', IN2 ' + b + ', ENA ' + e); continue; } }
+      else if (t === 'relay' || t === 'motor') { x = ok('digital', pick(P, /IN|SIG|\+/i) || first(P)); if (x) { loop.push(B('a_dwrite', { P: x, V: 'HIGH' }), ms(1000), B('a_dwrite', { P: x, V: 'LOW' }), ms(1000)); used.push(n + ' → pin ' + x); continue; } }
+      else if (ANALOG.includes(t)) { const raw = pick(P, /^AO$|SIG|OUT|VERT|HORZ|^A$/i) || first(P); x = ok('analog', raw);
+        if (x) { loop.push(println(R(B('a_aread', { P: x })))); used.push(n + ' → analog ' + x); continue; }
+        x = ok('digital', raw); if (x) { loop.push(println(R(B('a_dread', { P: x, M: 'INPUT' })))); used.push(n + ' → pin ' + x); continue; } }
+      else if (DIN.includes(t)) { x = ok('digital', first(P)); if (x) { loop.push(println(R(B('a_dread', { P: x, M: t === 'btn' ? 'INPUT_PULLUP' : 'INPUT' })))); used.push(n + ' → pin ' + x); continue; } }
+      skipped.push(n);
+    }
+    if (loop.some(b => b.type === 'a_println')) { setup.unshift(B('a_serial_begin', { B: '9600' })); loop.push(ms(300)); }
+    if (!loop.length) loop.push(ms(1000));
+    return { bd, ws: ws([start(...setup, forever(...loop))]), used, skipped };
+  }
+  function openCircuit(d) {
+    const name = String(d.title || 'My circuit').slice(0, 60);
+    let cb; try { cb = circuitBlocks(d); } catch (e) { cb = null; }
+    const list = cb ? '<ul style="margin:6px 0 0 18px;padding:0">' + cb.used.map(u => '<li>' + escC(u) + '</li>').join('') + '</ul>' + (cb.skipped.length ? '<p style="margin:8px 0 0;color:#5a6b80">No blocks yet for: ' + escC(cb.skipped.join(', ')) + ' — use C++ code for these.</p>' : '') : '';
+    const go = async () => {
+      const ch = await modal('Code your circuit in Verse', '<p style="margin:0 0 6px">Open <b>' + escC(name) + '</b> as:</p><p style="margin:0"><b>Robot Blocks</b> — ready blocks with your board and pins already set:</p>' + list + '<p style="margin:10px 0 0"><b>C++ code</b> — the exact code from Circuit Studio.</p>',
+        [['Cancel', null], ['C++ code', 'cpp'], ...(cb && cb.used.length ? [['Robot Blocks', 'blocks', 'pri']] : [])]);
+      if (!ch) return;
+      if (ch === 'cpp') { openCode({ code: d.code, board: d.board, title: name }); return; }
+      const has = APP.P && ((APP.P.sprites || []).some(s => s.blocks?.blocks?.blocks?.length) || APP.P.upload?.blocks?.blocks?.length || APP.P.python || APP.P.cpp);
+      if (has) { const c2 = await modal('Open in Verse', 'This opens your circuit as a new Robot Blocks project. Save your current project to your cloud first?', [['Cancel', null], ['Don\u2019t save', 'open'], ['Save & open', 'save', 'pri']]); if (!c2) return; if (c2 === 'save') await ACAD?.cloudSave?.(true); }
+      const P = boardProj(name, 'generic', cb.bd, cb.ws); P.circuit = { parts: d.parts, code: d.code };
+      loadProject(P); close(); $('#home') && ($('#home').hidden = true); setTimeout(() => { try { const w = Blockly.getMainWorkspace(); const t = w.getTopBlocks(true)[0]; if (t) w.centerOnBlock ? w.centerOnBlock(t.id) : w.scrollCenter(); } catch (e) { } }, 400);
+      toast('Opened “' + name + '” in Robot Blocks — ' + cb.used.length + ' part' + (cb.used.length === 1 ? '' : 's') + ' ready to code');
+      try { ACCT.event?.('circuit'); } catch (e) { }
+    };
+    go();
+  }
   window.addEventListener('message', e => {
     if (e.origin !== location.origin) return;
     const d = e.data || {};
     if (d.type === 'efl-close') { close(); try { showHome(); } catch (x) { } }
     else if (d.type === 'efl-open') openCode(d);
+    else if (d.type === 'efl-circuit') openCircuit(d);
     else if (d.type === 'efl-done') { try { ACCT.xp?.(10, 'Learn Lab: ' + String(d.title || '').slice(0, 60)); } catch (x) { } }
     else if (d.type === 'efl-ask') { try { VAI.open(); VAI.send(String(d.text || '').slice(0, 1500)); } catch (x) { } }
     else if (d.type === 'efl-academy') { close(); ACAD?.open?.('all'); }
@@ -22568,7 +22623,7 @@ const LAB = window.LAB = (() => {
   // standalone lab page → handoff through localStorage
   function handoff() {
     let d = null; try { d = JSON.parse(localStorage.getItem('efverse:handoff') || 'null'); localStorage.removeItem('efverse:handoff'); } catch (e) { }
-    if (d && Date.now() - (d.at || 0) < 120000) { if (d.type === 'efl-open') setTimeout(() => openCode(d), 600); if (d.type === 'efl-ask') setTimeout(() => { try { VAI.open(); VAI.send(String(d.text || '').slice(0, 1500)); } catch (x) { } }, 1200); }
+    if (d && Date.now() - (d.at || 0) < 120000) { if (d.type === 'efl-open') setTimeout(() => openCode(d), 600); if (d.type === 'efl-circuit') setTimeout(() => openCircuit(d), 900); if (d.type === 'efl-ask') setTimeout(() => { try { VAI.open(); VAI.send(String(d.text || '').slice(0, 1500)); } catch (x) { } }, 1200); }
     if (/[?&]academy(=|&|$)/.test(location.search)) setTimeout(() => ACAD?.open?.('all'), 700);
     if (/[?&]lab(=|&|$)/.test(location.search)) setTimeout(() => open((location.search.match(/lab=([\w-]+)/) || [])[1] || 'home'), 500);
   }
