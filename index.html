@@ -994,7 +994,7 @@ body.has-bar .fab{bottom:86px}@media (min-width:961px){.cart-bar{display:none!im
       
       <li><a href="#shop">Shop</a></li>
       <li><a href="#print">3D printing</a></li>
-      <li><a href="/verse/" target="_blank" rel="noopener" class="nav-verse" title="Electrofly Verse – code, control and explore">Verse</a></li>
+      <li><a href="/verse/" target="_blank" rel="noopener" class="nav-verse" title="Electrofly Verse – code, control and explore">Verse</a></li><li><a href="/learn/" target="_blank" rel="noopener" class="nav-verse" title="Electrofly Learn Lab – lessons, parts and Circuit Studio">Learn Lab</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -1019,7 +1019,7 @@ body.has-bar .fab{bottom:86px}@media (min-width:961px){.cart-bar{display:none!im
   </div>
 </header>
 <nav class="mnav" id="mnav" aria-label="Mobile">
-  <a href="#home">Home</a><a href="#programs">Programs</a><a href="#labs">School labs</a><a href="#projects">School & college projects</a><a href="#shop">Shop — kits & components</a><a href="#print">3D printing</a><a href="/verse/" target="_blank" rel="noopener">Electrofly Verse – coding app ↗</a><a href="#about">About</a><a href="#contact">Contact</a>
+  <a href="#home">Home</a><a href="#programs">Programs</a><a href="#labs">School labs</a><a href="#projects">School & college projects</a><a href="#shop">Shop — kits & components</a><a href="#print">3D printing</a><a href="/verse/" target="_blank" rel="noopener">Electrofly Verse – coding app ↗</a><a href="/learn/" target="_blank" rel="noopener">Learn Lab – lessons &amp; Circuit Studio ↗</a><a href="#about">About</a><a href="#contact">Contact</a>
   <a class="btn btn-acc" href="#programs" data-scroll="finder" data-fallback="#contact|Contact us">Find your program</a>
 </nav>
 
@@ -1998,7 +1998,7 @@ body.has-bar .fab{bottom:86px}@media (min-width:961px){.cart-bar{display:none!im
           <a href="https://wa.me/918511259399" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg></a>
         </div>
       </div>
-      <div><h4>Explore</h4><ul><li><a href="#home">Home</a></li><li><a href="#programs">Programs</a></li><li><a href="#labs">School labs</a></li><li><a href="#projects">School & college projects</a></li><li><a href="#shop">Shop — kits & components</a></li><li><a href="#print">3D printing</a></li><li><a href="/verse/" target="_blank" rel="noopener">Electrofly Verse – coding app</a></li><li><a href="#about">About</a></li><li><a href="#account">My account &amp; orders</a></li><li><a href="#track">Track your order</a></li></ul></div>
+      <div><h4>Explore</h4><ul><li><a href="#home">Home</a></li><li><a href="#programs">Programs</a></li><li><a href="#labs">School labs</a></li><li><a href="#projects">School & college projects</a></li><li><a href="#shop">Shop — kits & components</a></li><li><a href="#print">3D printing</a></li><li><a href="/verse/" target="_blank" rel="noopener">Electrofly Verse – coding app</a></li><li><a href="/learn/" target="_blank" rel="noopener">Learn Lab – lessons &amp; Circuit Studio</a></li><li><a href="#about">About</a></li><li><a href="#account">My account &amp; orders</a></li><li><a href="#track">Track your order</a></li></ul></div>
       <div><h4>Programs</h4><ul><li><a href="#programs" data-filter="students">For students</a></li><li><a href="#programs" data-filter="schools">For schools</a></li><li><a href="#programs" data-filter="companies">For companies</a></li><li><a href="#programs" data-filter="drones">Drone training</a></li></ul></div>
       <div><h4>Get in touch</h4><ul><li><a href="tel:+918511259399">+91 85112 59399</a></li><li><a href="tel:+918511029399">+91 85110 29399</a></li><li><a href="mailto:info@electroflytechstudio.in">info@electroflytechstudio.in</a></li><li><a href="mailto:founder@electroflytechstudio.in">founder@electroflytechstudio.in</a></li><li><a href="#contact">Send an enquiry</a></li></ul></div>
     </div>
@@ -2635,7 +2635,7 @@ body.has-bar .fab{bottom:86px}@media (min-width:961px){.cart-bar{display:none!im
       ['contact.channels','contact.main','.channels','li','b'],
       ['contact.form','contact.main','#enq','','']
     ];
-    var GLOBAL=[['global.topbar','.topbar','Top announcement bar'],['global.whatsapp','.fab','Floating WhatsApp button'],['global.themes','#themeBtn','Theme switcher'],['global.footerSocial','.fsoc','Footer social icons'],['global.cursor',null,'Robot mouse pointer + following drone'],['global.flybys',null,'Random flying robots & drones'],['global.waOptions',null,'WhatsApp options on orders, enquiries & 3D quotes (turn off once online payments are live)']];
+    var GLOBAL=[['global.topbar','.topbar','Top announcement bar'],['global.whatsapp','.fab','Floating WhatsApp button'],['global.themes','#themeBtn','Theme switcher'],['global.footerSocial','.fsoc','Footer social icons'],['global.cursor',null,'Robot mouse pointer + following drone'],['global.flybys',null,'Random flying robots & drones'],['global.waOptions',null,'WhatsApp options on orders, enquiries & 3D quotes (turn off once online payments are live)'],['global.verse',null,'Electrofly Verse (coding app) – menu links + app'],['global.learn',null,'Learn Lab (lessons, parts, Circuit Studio) – menu links + app']];
     var TEXTS=[
       ['global.topbar.text','.topbar .tb-l','Top bar text','global'],
       ['home.hero.lede','#v-home .hero .lede','Hero paragraph','home'],
@@ -2695,7 +2695,7 @@ body.has-bar .fab{bottom:86px}@media (min-width:961px){.cart-bar{display:none!im
       if(!tagged)tag();
       [].forEach.call(document.querySelectorAll('[data-k]'),function(el){el.classList.toggle('is-off',isOff(el.getAttribute('data-k')))});
       [].forEach.call(document.querySelectorAll('[data-t]'),function(el){if(el.dataset.orig===undefined)return;var v=cfg.text[el.getAttribute('data-t')];setT(el,v!==undefined&&v!==''?v:el.dataset.orig)});
-      document.documentElement.classList.toggle('no-cursor',isOff('global.cursor'));document.documentElement.classList.toggle('no-flybys',isOff('global.flybys'));document.documentElement.classList.toggle('no-wa',isOff('global.waOptions'));
+      document.documentElement.classList.toggle('no-cursor',isOff('global.cursor'));document.documentElement.classList.toggle('no-flybys',isOff('global.flybys'));document.documentElement.classList.toggle('no-wa',isOff('global.waOptions'));[['/verse','global.verse'],['/learn','global.learn']].forEach(function(z){[].forEach.call(document.querySelectorAll('a[href^="'+z[0]+'"]'),function(a){(a.parentNode.tagName==='LI'?a.parentNode:a).classList.toggle('is-off',isOff(z[1]))})});
       fix();
     }
     function fix(){
