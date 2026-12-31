@@ -17887,7 +17887,11 @@ const BLOCK_DEFS = [
   stmt('a_lcd_print', 'LCD print %1 at column %2 row %3', [any('T'), num('C'), num('R')], COL.parts),
   stmt('a_lcd_clear', 'LCD clear', [], COL.parts),
   stmt('a_oled_print', 'OLED print %1 at x %2 y %3 size %4', [any('T'), num('X'), num('Y'), num('S')], COL.parts),
-  stmt('a_oled_clear', 'OLED clear', [], COL.parts)
+  stmt('a_oled_clear', 'OLED clear', [], COL.parts),
+  rep('a_keypad_key', 'keypad key pressed · rows %1 cols %2', [{ type: 'field_input', name: 'R', text: '9,8,7,6' }, { type: 'field_input', name: 'C', text: '5,4,3,2' }], COL.parts, 'String'),
+  stmt('a_seg7_digit', '7-segment show %1 · pins a–g %2 %3', [num('N'), { type: 'field_input', name: 'P', text: '2,3,4,5,6,7,8' }, dd('T', [['common cathode', 'CC'], ['common anode', 'CA']])], COL.parts),
+  rep('a_mpu', 'MPU6050 %1', [dd('W', [['tilt X (°)', 'X'], ['tilt Y (°)', 'Y'], ['tilt Z (°)', 'Z'], ['temperature (°C)', 'T']])], COL.parts, 'Number'),
+  stmt('a_stepper', 'stepper on pins %1 move %2 steps at %3 rpm', [{ type: 'field_input', name: 'P', text: '8,9,10,11' }, num('N'), num('S')], COL.parts)
 ];
 
 /* Electrofly Verse — Virtual Robot blocks */
@@ -17940,6 +17944,8 @@ function defineDynamicBlocks() {
     b.setInputsInline(true); b.setPreviousStatement(true); b.setNextStatement(true); b.setColour(COL.parts); });
   dynBlock('a_dht', b => { b.appendDummyInput().appendField(new Blockly.FieldDropdown([['DHT11', 'DHT11'], ['DHT22', 'DHT22']]), 'K').appendField('on pin').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'P')
     .appendField(new Blockly.FieldDropdown([['temperature (°C)', 'T'], ['humidity (%)', 'H']]), 'W'); b.setOutput(true, 'Number'); b.setColour(COL.parts); });
+  dynBlock('a_ir_code', b => { b.appendDummyInput().appendField('IR remote code on pin').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'P'); b.setOutput(true, 'Number'); b.setColour(COL.parts); });
+  dynBlock('a_hx711', b => { b.appendDummyInput().appendField('HX711 weight (g) DT').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'D').appendField('SCK').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'K'); b.setOutput(true, 'Number'); b.setColour(COL.parts); });
   dynBlock('a_neo_setup', b => { b.appendValueInput('N').setCheck('Number').appendField('NeoPixel strip on pin').appendField(new Blockly.FieldDropdown(pinOpts('digital')), 'P').appendField('with LEDs');
     b.setInputsInline(true); b.setPreviousStatement(true); b.setNextStatement(true); b.setColour(COL.parts); });
   dynBlock('s_touching', b => { b.appendDummyInput().appendField('touching').appendField(new Blockly.FieldDropdown(() => [['edge', '_edge'], ['mouse-pointer', '_mouse'],
@@ -18016,7 +18022,7 @@ function uploadToolbox() {
     cat('Pins', COL.pins, [blk('a_dwrite'), blk('a_awrite', { V: N(128) }), blk('a_dread'), blk('a_aread')]),
     cat('Parts', COL.parts, [blk('a_servo', { A: N(90) }), blk('a_us'), blk('a_tone', { F: N(1000), MS: N(200) }), blk('a_notone'),
       blk('a_motor_pins', { S: N(150) }), blk('a_dht'), blk('a_neo_setup', { N: N(8) }), blk('a_neo_set', { I: N(0), R: N(255), G: N(0), B: N(0) }),
-      blk('a_neo_show'), blk('a_neo_clear'), blk('a_lcd_print', { T: T('Hello'), C: N(0), R: N(0) }), blk('a_lcd_clear'), blk('a_oled_print', { T: T('Hello'), X: N(0), Y: N(0), S: N(2) }), blk('a_oled_clear')]),
+      blk('a_neo_show'), blk('a_neo_clear'), blk('a_lcd_print', { T: T('Hello'), C: N(0), R: N(0) }), blk('a_lcd_clear'), blk('a_oled_print', { T: T('Hello'), X: N(0), Y: N(0), S: N(2) }), blk('a_oled_clear'), blk('a_seg7_digit', { N: N(5) }), blk('a_keypad_key'), blk('a_ir_code'), blk('a_mpu'), blk('a_hx711'), blk('a_stepper', { N: N(200), S: N(30) })]),
     cat('Serial / BT', COL.serial, [blk('a_serial_begin'), blk('a_println', { T: T('Hello') }), blk('a_print', { T: T('Value: ') }),
       blk('a_available'), blk('a_read'), blk('a_char')]),
     cat('Operators', COL.ops, opBlocks(true)),
@@ -18194,6 +18200,22 @@ const oled = () => { A.inc.add('Wire.h'); A.inc.add('Adafruit_GFX.h'); A.inc.add
   A.setup.set('oled', 'oled.begin(SSD1306_SWITCHCAPVCC, 0x3C);\n  oled.clearDisplay();\n  oled.display();'); };
 F.a_oled_print = b => { oled(); return `oled.setTextSize(constrain((int)(${v(b, 'S')}), 1, 4));\noled.setTextColor(SSD1306_WHITE);\noled.setCursor(${v(b, 'X')}, ${v(b, 'Y')});\noled.print(${v(b, 'T', AO.NONE, '""')});\noled.display();\n`; };
 F.a_oled_clear = () => { oled(); return 'oled.clearDisplay();\noled.display();\n'; };
+const pinList = s => String(s || '').split(/[\s,;]+/).filter(Boolean);
+F.a_keypad_key = b => { const r = pinList(b.getFieldValue('R')).slice(0, 4), c = pinList(b.getFieldValue('C')).slice(0, 4); A.inc.add('Keypad.h');
+  A.glob.set('keypad', `char kpKeys[4][4] = {{'1','2','3','A'},{'4','5','6','B'},{'7','8','9','C'},{'*','0','#','D'}};\nbyte kpRows[4] = {${r.join(', ')}};\nbyte kpCols[4] = {${c.join(', ')}};\nKeypad keypad = Keypad(makeKeymap(kpKeys), kpRows, kpCols, 4, 4);`);
+  A.funcs.set('kpKey', `// last key pressed (empty if none)\nString kpKey() {\n  char k = keypad.getKey();\n  return k ? String(k) : String("");\n}`); return ['kpKey()', AO.ATOMIC]; };
+F.a_seg7_digit = b => { const ps = pinList(b.getFieldValue('P')).slice(0, 7), n = 'seg7_' + ps.join('_').replace(/\W/g, '');
+  A.glob.set('seg7digits', 'const byte SEG7_DIGITS[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};'); A.glob.set(n, `const int ${n}[7] = {${ps.join(', ')}};   // a b c d e f g`);
+  A.funcs.set('seg7Show', `// show one digit 0-9 on a 7-segment display\nvoid seg7Show(const int *pins, int n, bool anode) {\n  byte b = SEG7_DIGITS[constrain(n, 0, 9)];\n  for (int i = 0; i < 7; i++) {\n    pinMode(pins[i], OUTPUT);\n    bool on = b & (1 << i);\n    digitalWrite(pins[i], (anode ? !on : on) ? HIGH : LOW);\n  }\n}`);
+  return `seg7Show(${n}, (int)(${v(b, 'N')}), ${b.getFieldValue('T') === 'CA' ? 'true' : 'false'});\n`; };
+F.a_ir_code = b => { const p = b.getFieldValue('P'); A.inc.add('IRremote.h'); A.setup.set('irrecv', `IrReceiver.begin(${p}, ENABLE_LED_FEEDBACK);`);
+  A.funcs.set('irCode', `// NEC command of the last IR button pressed (-1 if none)\nint irCode() {\n  if (IrReceiver.decode()) {\n    int c = IrReceiver.decodedIRData.command;\n    IrReceiver.resume();\n    return c;\n  }\n  return -1;\n}`); return ['irCode()', AO.ATOMIC]; };
+F.a_mpu = b => { A.inc.add('Wire.h'); A.inc.add('MPU6050_light.h'); A.glob.set('mpu', 'MPU6050 mpu(Wire);'); A.setup.set('mpu', 'Wire.begin();\n  mpu.begin();\n  mpu.calcOffsets();   // keep the sensor still while it starts');
+  const w = b.getFieldValue('W'); return [`(mpu.update(), mpu.${w === 'T' ? 'getTemp' : 'getAngle' + w}())`, AO.ATOMIC]; };
+F.a_hx711 = b => { const d = b.getFieldValue('D'), k = b.getFieldValue('K'); A.inc.add('HX711.h'); A.glob.set('hx711', 'HX711 scale;');
+  A.setup.set('hx711', `scale.begin(${d}, ${k});\n  scale.set_scale(420.0);   // calibration factor: change it to match your load cell\n  scale.tare();`); return ['scale.get_units(1)', AO.ATOMIC]; };
+F.a_stepper = b => { const ps = pinList(b.getFieldValue('P')).slice(0, 4), n = 'stepper_' + ps.join('_').replace(/\W/g, ''); A.inc.add('Stepper.h'); A.glob.set(n, `Stepper ${n}(200, ${ps.join(', ')});   // 200 steps per turn`);
+  return `${n}.setSpeed(${v(b, 'S')});\n${n}.step(${v(b, 'N')});\n`; };
 // serial
 const printHelper = () => A.funcs.set('kfPrint', `// prints whole numbers without ".00"
 void kfPrint(float x, bool newline) {
@@ -21017,7 +21039,7 @@ function updateCode() {
   $('#code').innerHTML = hl(out.code);
   $('#loose').hidden = !out.loose;
   const b = APP.board(), libs = [...out.code.matchAll(/#include <(\w+)\.h>/g)].map(m => m[1]).filter(l => !['Wire', 'Servo'].includes(l) || (l === 'Servo' && b.arch !== 'avr'));
-  $('#libs').innerHTML = libs.length ? `Libraries needed: ${libs.map(l => `<b>${{ ESP32Servo: 'ESP32Servo', DHT: 'DHT sensor library (Adafruit)', Adafruit_NeoPixel: 'Adafruit NeoPixel', LiquidCrystal_I2C: 'LiquidCrystal I2C', Adafruit_SSD1306: 'Adafruit SSD1306', Adafruit_GFX: 'Adafruit GFX Library' }[l] || l}</b>`).join(', ')}` : '';
+  $('#libs').innerHTML = libs.length ? `Libraries needed: ${libs.map(l => `<b>${{ ESP32Servo: 'ESP32Servo', DHT: 'DHT sensor library (Adafruit)', Adafruit_NeoPixel: 'Adafruit NeoPixel', LiquidCrystal_I2C: 'LiquidCrystal I2C', Adafruit_SSD1306: 'Adafruit SSD1306', Adafruit_GFX: 'Adafruit GFX Library', Keypad: 'Keypad (Mark Stanley)', IRremote: 'IRremote', MPU6050_light: 'MPU6050_light', HX711: 'HX711 Arduino Library', Stepper: 'Stepper (built-in)' }[l] || l}</b>`).join(', ')}` : '';
   $('#cli').textContent = `arduino-cli compile --upload -b ${b.fqbn} -p <PORT> sketch`;
 }
 function hl(code) {
@@ -22588,6 +22610,12 @@ const LAB = window.LAB = (() => {
       else if (t === 'ring' || t === 'pixel') { x = ok('digital', pick(P, /DIN/i) || first(P)); if (x) { setup.push(B('a_neo_setup', { P: x }, { N: nm(Number(p.a && p.a.pixels) || (t === 'pixel' ? 1 : 12)) })); loop.push(B('a_neo_set', {}, { I: nm(0), R: nm(255), G: nm(0), B: nm(0) }), B('a_neo_show')); used.push(n + ' → pin ' + x); continue; } }
       else if (t === 'lcd') { if (P.SDA || P.SCL) { loop.push(B('a_lcd_print', {}, { T: tx('Hello!'), C: nm(0), R: nm(0) })); used.push(/I2C/.test(n) ? n : n + ' (I2C)'); continue; } }
       else if (t === 'oled') { if (P.SDA || P.SCL) { loop.push(B('a_oled_clear'), B('a_oled_print', {}, { T: tx('Hello!'), X: nm(0), Y: nm(0), S: nm(2) })); used.push(/I2C/.test(n) ? n : n + ' (I2C)'); continue; } }
+      else if (t === 'keypad') { const rs = ['R1', 'R2', 'R3', 'R4'].map(k => ok('digital', P[k])), cs = ['C1', 'C2', 'C3', 'C4'].map(k => ok('digital', P[k])); if (rs.every(Boolean) && cs.every(Boolean)) { loop.push(println(R(B('a_keypad_key', { R: rs.join(','), C: cs.join(',') })))); used.push(n + ' → rows ' + rs.join(',') + ', cols ' + cs.join(',')); continue; } }
+      else if (t === 'seg7') { const ps = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(k => ok('digital', P[k])); if (ps.every(Boolean)) { loop.push(B('a_seg7_digit', { P: ps.join(','), T: /anode/.test((p.a && p.a.common) || '') ? 'CA' : 'CC' }, { N: nm(8) }), ms(500)); used.push(n + ' → pins ' + ps.join(',')); continue; } }
+      else if (t === 'irrecv') { x = ok('digital', pick(P, /DAT|OUT|SIG/i) || first(P)); if (x) { loop.push(println(R(B('a_ir_code', { P: x })))); used.push(n + ' → pin ' + x); continue; } }
+      else if (t === 'mpu') { if (P.SDA || P.SCL) { loop.push(println(R(B('a_mpu', { W: 'X' })))); used.push(n + ' (I2C)'); continue; } }
+      else if (t === 'hx711') { const dt = ok('digital', P.DT), sk = ok('digital', P.SCK); if (dt && sk) { loop.push(println(R(B('a_hx711', { D: dt, K: sk })))); used.push(n + ' → DT ' + dt + ', SCK ' + sk); continue; } }
+      else if (t === 'stepper') { const ps = ['A+', 'A-', 'B+', 'B-'].map(k => ok('digital', P[k])); if (ps.every(Boolean)) { loop.push(B('a_stepper', { P: ps.join(',') }, { N: nm(200), S: nm(30) }), ms(500)); used.push(n + ' → pins ' + ps.join(',')); continue; } }
       else if (t === 'l298n') { const a = ok('digital', P.IN1), b = ok('digital', P.IN2), e = ok('pwm', P.ENA); if (a && b && e) { loop.push(B('a_motor_pins', { A: a, B: b, E: e }, { S: nm(150) }), ms(1000), B('a_motor_pins', { A: a, B: b, E: e }, { S: nm(0) }), ms(500)); used.push(n + ' → IN1 ' + a + ', IN2 ' + b + ', ENA ' + e); continue; } }
       else if (t === 'relay' || t === 'motor') { x = ok('digital', pick(P, /IN|SIG|\+/i) || first(P)); if (x) { loop.push(B('a_dwrite', { P: x, V: 'HIGH' }), ms(1000), B('a_dwrite', { P: x, V: 'LOW' }), ms(1000)); used.push(n + ' → pin ' + x); continue; } }
       else if (ANALOG.includes(t)) { const raw = pick(P, /^AO$|SIG|OUT|VERT|HORZ|^A$/i) || first(P); x = ok('analog', raw);
