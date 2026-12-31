@@ -195,12 +195,13 @@ footer{background:var(--navy);color:#dfeaff}footer a{color:#7fdcff}
 <a class="btn" id="toVerse" href="../verse/" title="Back to Electrofly Verse" style="min-height:40px;padding:6px 12px;flex:none" hidden>← Verse</a>
 <a class="logo" href="#home" aria-label="Electrofly Tech Studio — Learn Lab home"><img class="lgL" src="logo-light.webp" alt="Electrofly Tech Studio" width="117" height="42"><img class="lgD" src="logo-dark.webp" alt="Electrofly Tech Studio" width="117" height="42"><small style="display:block;font-weight:800;color:var(--cy);font-size:13px;border-left:2px solid var(--line);padding-left:8px">Learn<br>Lab</small></a>
 <nav class="tabs" id="tabs">
-<a href="#home">Home</a><a href="#learn">Learn</a><a href="#parts">Parts</a><a href="#robots">Robots</a><a href="#studio">Circuit Studio</a><a href="#tools">Tools</a>
+<a href="#home">Home</a><a href="#learn">Learn</a><a href="#parts">Parts</a><a href="#robots">Robots</a><a href="#tools">Tools</a>
 </nav>
 <div class="search"><input id="q" placeholder="Search boards, sensors…" aria-label="Search everything"><div class="drop res-list" id="drop"></div></div>
 </div></header>
 <style id="llsimple">
 .ll-go{margin-top:14px}.mini3d.bvm{position:relative;min-height:340px}.mini3d.bvm .bv{border-radius:18px}img.rph[data-bv]:not([src]){visibility:hidden}.btn.enq{background:transparent!important;border:1.5px solid #0DA9D1!important;color:#0DA9D1!important}.wsw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid #0005}.thumb.ph{background:#fff!important}.thumb img.rph{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box;opacity:1!important;transform:none!important}a.card,a.card h3,a.card p{text-decoration:none!important}.hero .stage.photo{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#ffffff 0,#e9f5fb 60%,#d6ebf6 100%)}.hero .stage.photo img{position:relative;max-width:88%;max-height:84%;border-radius:18px;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(11,37,89,.28));transition:opacity .3s}.hero .stage.photo .hph{position:absolute;left:16px;bottom:14px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#0b2559}.hero .stage.photo .hph a{color:#0b7fb0;font-weight:700;text-decoration:none}
+body.cs-mode #tabs,body.cs-mode .search{display:none!important}body.cs-mode .logo small{font-size:0!important}body.cs-mode .logo small::after{content:"Circuit Studio";font-size:13px}
 .subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}#stats[hidden],#homeBots[hidden],#toVerse[hidden]{display:none!important}#homeCats>a[href^="#learn"],#homeCats>a[href^="#robots"],#homeCats>a[href^="#studio"],#homeCats>a[href^="#circuits"],#homeCats>a[href^="#sim"],#homeCats>a[href^="#build"]{display:none!important}
 .subnav a{padding:8px 16px;border-radius:30px;border:1.5px solid var(--line,#E3EAF3);text-decoration:none;color:inherit;font-weight:700;font-size:14px}
 .subnav a.on{background:#0B2A55;color:#fff;border-color:#0B2A55}
@@ -213,7 +214,7 @@ footer{background:var(--navy);color:#dfeaff}footer a{color:#7fdcff}
 <div>
 <h1>Learn. Build. <em>Innovate.</em></h1>
 <p class="lead">Every board, sensor, motor, display and robot in one place — with 3D models, wiring, ready-to-upload code, a virtual robot to drive and calculators for the bench.</p>
-<div class="row" style="margin:18px 0"><a class="btn p" href="#learn">Start learning</a><a class="btn" href="#studio">Open Circuit Studio</a></div>
+<div class="row" style="margin:18px 0"><a class="btn p" href="#learn">Start learning</a><a class="btn" href="#studio">Try Circuit Studio — free till 31/03/2027</a></div>
 <div class="row" id="heroPick" style="gap:6px"></div>
 </div>
 <div class="stage" id="heroStage"><div class="ring"></div><span class="hint">Drag to turn · pinch or scroll to zoom</span></div>
@@ -1291,9 +1292,9 @@ new MutationObserver(()=>hydrate()).observe(document.body,{childList:true,subtre
 let hero=null,heroB='esp32';
 function home(){
   $('#stats').innerHTML=[[B.length,'boards'],[P.length-B.length,'sensors, modules & parts'],[L.length,'lessons with code'],[R.length,'robot builds']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
-  {const g=document.querySelector('.ll-go');if(g)g.innerHTML=[['#learn',IC.book,'Learn','Step-by-step lessons with code you can run'],['#parts',IC.sensor,'Parts','Every board, sensor and motor with wiring'],['#robots',IC.robot,'Robots','Build a car, line follower or rover in 3D'],['#studio',IC.board,'Circuit Studio','Wire circuits, write code and simulate · free & unlimited till 31/03/2027'],['#tools',IC.tool,'Tools',"Ohm's law, resistor colours and more"]].map(([h,i,t,d])=>`<a class="card" href="${h}"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></a>`).join('')}
+  {const g=document.querySelector('.ll-go');if(g)g.innerHTML=[['#learn',IC.book,'Learn','Step-by-step lessons with code you can run'],['#parts',IC.sensor,'Parts','Every board, sensor and motor with wiring'],['#robots',IC.robot,'Robots','Build a car, line follower or rover in 3D'],['#tools',IC.tool,'Tools',"Ohm's law, resistor colours and more"]].map(([h,i,t,d])=>`<a class="card" href="${h}"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></a>`).join('')}
 $('#homeCats').innerHTML=CATS.map(([k,n])=>`<a class="card" href="#parts" data-cat="${k}"><div class="ic">${IC[k]}</div><h3>${n}</h3><p>${P.filter(p=>p.c===k).length} items</p></a>`).join('')+
-   `<a class="card" href="#learn"><div class="ic">${IC.book}</div><h3>Lessons</h3><p>${L.length} step-by-step lessons</p></a><a class="card" href="#robots"><div class="ic">${IC.robot}</div><h3>Robots</h3><p>${R.length} complete builds</p></a><a class="card" href="#studio"><div class="ic">${IC.board}</div><h3>Circuit Studio</h3><p>Build, wire, code and simulate your own circuits<br><b style="color:#0b6f8a">Free &amp; unlimited till 31/03/2027</b></p></a><a class="card" href="#circuits"><div class="ic">${IC.board}</div><h3>Circuit projects</h3><p>${TKP.length} real circuits with wiring & code</p></a>`;
+   `<a class="card" href="#learn"><div class="ic">${IC.book}</div><h3>Lessons</h3><p>${L.length} step-by-step lessons</p></a><a class="card" href="#robots"><div class="ic">${IC.robot}</div><h3>Robots</h3><p>${R.length} complete builds</p></a><a class="card" href="#circuits"><div class="ic">${IC.board}</div><h3>Circuit projects</h3><p>${TKP.length} real circuits with wiring & code</p></a>`;
   $('#homeBots').innerHTML=R.slice(0,4).map(botCard).join('');
   {const PH={uno:['UNO R3','1MbWmRlfSmRzIJH06fUi6AbGT4LIjtAY4'],nano:['Nano','1gl6MGS3r6halPJwqKQC8mNSPOP0eQ2i3'],mega:['Mega 2560','1IkO1c8qYpGK2_NbNSaOJSOzB_3cwWhob'],esp32:['ESP32 DevKit V1','1hKIMBNusYBiuAQ5mcR3RDd-yFrE3a00Y'],pico:['R.Pi Pico','1q9xdMSdeIfhPWzK4SvheXObtA6xQ5LvN']};
   if(!PH[heroB])heroB='uno';
@@ -1614,7 +1615,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('#drop')
 /* ---------- ROUTER ---------- */
 window.EFL={L,esc,codeBox};
 const views={home,learn,parts,robots,build,sim,studio,circuits,tools(){}};
-function route(){const h=(location.hash||'#home').slice(1).split('=')[0],v=views[h]?h:'home';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));const G={sim:'learn',circuits:'learn',build:'robots'}[v]||v;$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+G));$$('.subnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));closeSheet();views[v]();if(v!=='learn')clearInterval(serT);if(v!=='sim'&&window.EFSIM&&window.EFSIM.hide)window.EFSIM.hide();if(v!=='studio'&&window.EFSTUDIO&&window.EFSTUDIO.hide)window.EFSTUDIO.hide();scrollTo(0,0)}
+function route(){const h=(location.hash||'#home').slice(1).split('=')[0],v=views[h]?h:'home';$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.body.classList.toggle('cs-mode',v==='studio');const G={sim:'learn',circuits:'learn',build:'robots'}[v]||v;$$('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+G));$$('.subnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));closeSheet();views[v]();if(v!=='learn')clearInterval(serT);if(v!=='sim'&&window.EFSIM&&window.EFSIM.hide)window.EFSIM.hide();if(v!=='studio'&&window.EFSTUDIO&&window.EFSTUDIO.hide)window.EFSTUDIO.hide();scrollTo(0,0)}
 addEventListener('hashchange',route);addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 route();
 }
