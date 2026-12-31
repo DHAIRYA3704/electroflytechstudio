@@ -856,4 +856,35 @@ window.EFSTUDIO_API={CAT,CK,BRDS,isBoard,boardPart,boardId,BINFO,init,loadProjec
   get view(){return view},closeModal};
 window.EFSTUDIO={ready:true,show(){const h=location.hash;if(h.startsWith('#studio=')){openShared(h.slice(8));return}init();requestAnimationFrame(()=>{renderAll()})},hide(){if(mode==='sim')stop()},
   dbg:{get proj(){return proj},scr(ref){const q=pinPos(ref);const r=$('#stCanvas').getBoundingClientRect();return q?[r.left+view.x+q[0]*view.z,r.top+view.y+q[1]*view.z]:null},get S(){return S},get mode(){return mode}}};
+
+/* ================= Code in Verse: send this circuit to Electrofly Verse ================= */
+function circuitMap(){
+  const N=buildNets(),bp=boardPart(),bid=boardId(),brd=BRDS[bid],lab={};
+  if(bp&&brd)for(const pp of pinsOf(bp)){const n=pp.name;if(/^GND|^AGND/.test(n))continue;const g=brd.pin(n);if(g<0)continue;
+    let l=n.replace(/\.\d+$/,'');if(bid==='esp32')l=String(g);if(bid==='pico')l=(g>=26&&g<=28)?'A'+(g-26):String(g);
+    const r=N.net(bp.id+':'+n);if(!lab[r])lab[r]=l}
+  const res=proj.parts.filter(p=>p.type==='res');
+  const via=k=>{const r=N.net(k);if(lab[r])return lab[r];
+    for(const rp of res){const ps=pinsOf(rp).map(q=>rp.id+':'+q.name);const i=ps.findIndex(x=>N.net(x)===r);if(i>-1){const o=ps[1-i];if(o&&lab[N.net(o)])return lab[N.net(o)]}}
+    return null};
+  const parts=proj.parts.filter(p=>!isBoard(p.type)&&!['bb','res','bat9','bat4'].includes(p.type)).map(p=>{const pins={};
+    for(const q of pinsOf(p)){const l=via(p.id+':'+q.name);if(l)pins[q.name]=l}
+    return{type:p.type,name:(CK[p.type]&&CK[p.type].n)||p.type,a:p.a||{},pins}});
+  return{board:bid,parts,code:($('#stCode')||{}).value||proj.code||'',title:proj.name||'My circuit'}}
+function toVerse(){
+  if(!boardPart()){toast('Add a board (Arduino, ESP32 or Pico) to your circuit first.',1);return}
+  try{saveNow()}catch(e){}
+  const d=Object.assign({type:'efl-circuit',at:Date.now()},circuitMap());
+  try{if(window.parent!==window&&window.parent.LAB){window.parent.postMessage(d,location.origin);return}}catch(e){}
+  try{localStorage.setItem('efverse:handoff',JSON.stringify(d))}catch(e){}
+  const url=/(^|\.)verse\./.test(location.hostname)?location.origin+'/':location.origin+'/verse/';
+  const w=window.open(url,'_blank');if(!w)location.href=url;
+  toast('Opening your circuit in Electrofly Verse…')}
+(function addVerseBtn(){const s=document.getElementById('stShare');if(!s){setTimeout(addVerseBtn,600);return}
+  if(document.getElementById('stVerse'))return;
+  const b=document.createElement('button');b.className='wbb';b.id='stVerse';b.type='button';b.textContent='Code in Verse';
+  b.title='Open this circuit in Electrofly Verse with ready blocks for every part';b.style.cssText='border-color:#16A34A;color:#15803d;font-weight:800';
+  b.addEventListener('click',toVerse);s.parentNode.insertBefore(b,s)})();
+try{window.EFSTUDIO_API.circuitMap=circuitMap;window.EFSTUDIO_API.toVerse=toVerse}catch(e){}
+
 })();
