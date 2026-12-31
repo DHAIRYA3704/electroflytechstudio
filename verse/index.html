@@ -21552,7 +21552,7 @@ XT.header = () => {
   nav.append(
     mk('File', [['New project', () => showHome()], ['Open from computer…', clk('bopen')], ['Save to computer', clk('bsave')], ['-'], ['Save to my cloud', () => ACAD.cloudSave()], ['My cloud projects', () => ACAD.cloudView()], ['Project history', () => ACCT.historyPage?.()], ['My student details (+100 XP)', () => (ACCT.user && ACCT.user.efAccount) ? STUD.form() : ACCT.authScreen()]]),
     mk('Edit', [['Undo', () => APP.ws?.undo(false)], ['Redo', () => APP.ws?.undo(true)], ['Tidy up blocks', () => APP.ws?.cleanUp()], ['-'], ['Paint a sprite', () => XT.paint()], ['Screen recorder', () => XT.rec()]]),
-    mk('Learn', [['Electrofly Academy (courses)', () => ACAD.open()], ['Learn Lab – lessons, parts & simulator', () => LAB.open('learn')], ['Circuit simulator', () => LAB.open('sim')], ['-'], ['Samples & games', clk('bex')], ['Game Lab', () => ACCT.gameLab?.()], ['Progress & quizzes', () => ACCT.progressPage?.()], ['Community', clk('bcomm')], ['-'], ['About Electrofly Verse', clk('babout')]]),
+    mk('Learn', [['Verse Courses', () => ACAD.open()], ['Learn Lab – lessons, parts & simulator', () => LAB.open('learn')], ['Circuit simulator', () => LAB.open('sim')], ['-'], ['Samples & games', clk('bex')], ['Game Lab', () => ACCT.gameLab?.()], ['Progress & quizzes', () => ACCT.progressPage?.()], ['Community', clk('bcomm')], ['-'], ['About Electrofly Verse', clk('babout')]]),
     boardBtn,
     mk('Connect', [['USB (serial)', () => { toUpload(); LIVE.connect('usb'); }], ['Bluetooth', () => { toUpload(); LIVE.connect('bt'); }], ['Upload firmware (Verse Runtime)', () => { toUpload(); $('#lvinstall')?.click(); }],
       ['-'], ['Robot Arm (Wi-Fi)', () => XT.arm()], ['Robot control (no coding)', clk('bctrl')], ['Disconnect', clk('lvdis')]])
@@ -22239,7 +22239,7 @@ const ACAD = window.ACAD = (() => {
   function shell() {
     if (A.el) return A.el;
     A.el = h(`<div id="acad" hidden><div class="ac-top"><button class="hb ac-x" title="Back to Verse">${ic('arrow', 20)}</button>
-      <div class="ac-brand"><b>Electrofly Academy</b><i>Learn · Build · Innovate</i></div>
+      <div class="ac-brand"><b>Electrofly Verse · Courses</b><i>Learn · Build · Innovate</i></div>
       <nav class="ac-tabs"><button data-v="mine">My courses</button><button data-v="all">All courses</button><button data-v="cloud">My projects</button></nav></div>
       <div class="ac-body"></div></div>`);
     document.body.append(A.el);
@@ -22334,7 +22334,7 @@ const ACAD = window.ACAD = (() => {
     else doneBox(box, it);
   }
   async function award(r, it) {
-    if (r.xpGained) { let shown = false; try { if (ACCT.xp) { ACCT.xp(r.xpGained, 'Academy: ' + it.title); shown = true; } } catch (e) { } if (!shown) toast(`+${r.xpGained} XP`); }
+    if (r.xpGained) { let shown = false; try { if (ACCT.xp) { ACCT.xp(r.xpGained, 'Course: ' + it.title); shown = true; } } catch (e) { } if (!shown) toast(`+${r.xpGained} XP`); }
     if (r.courseDone) { toast('🏆 Course completed!'); }
   }
   function doneBox(box, it) {
@@ -22468,7 +22468,7 @@ const ACAD = window.ACAD = (() => {
   function init() {
     // launcher banner
     const lx = document.querySelector('#home .lx, #home .lxs, #home section');
-    const card = h(`<button class="ac-launch"><span class="ac-lic">🎓</span><span><b>Electrofly Academy</b><i>Courses, quizzes & coding projects – learn step by step and earn certificates</i></span><span class="ac-lgo">Open →</span></button>`);
+    const card = h(`<button class="ac-launch"><span class="ac-lic">🎓</span><span><b>Verse Courses</b><i>Courses, quizzes & coding projects – learn step by step and earn certificates</i></span><span class="ac-lgo">Open →</span></button>`);
     card.onclick = () => open(signedIn() ? 'mine' : 'all');
     if (lx) lx.parentNode.insertBefore(card, lx); else $('#home')?.prepend(card);
     if (store.get('acadTask')) setTimeout(banner, 800);
