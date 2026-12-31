@@ -7333,5 +7333,34 @@ html.aiw-open .aiw-fab{display:none}
 })();
 </script>
 
+<script>
+/* customer activity: what a signed-in customer does on the site (pages, products, cart, checkout, orders).
+   Events before sign-in in this visit are kept and sent once they sign in. */
+(function(){
+  var API=window.EF_API||'',Q='ef_actq',q=[];try{q=JSON.parse(sessionStorage.getItem(Q)||'[]')}catch(e){}
+  function tok(){return window.efAuth?efAuth.token():''}
+  function save(){try{sessionStorage.setItem(Q,JSON.stringify(q.slice(-60)))}catch(e){}}
+  function add(t,d){var last=q[q.length-1];if(last&&last.t===t&&last.d===d&&Date.now()-last.at<5000)return;q.push({t:t,d:String(d||'').slice(0,160),at:Date.now()});save()}
+  function flush(beacon){var tk=tok();if(!tk||!q.length||!API)return;var b=JSON.stringify({action:'activity',token:tk,events:q.slice(0,40)});q=q.slice(40);save();
+    try{if(beacon&&navigator.sendBeacon){navigator.sendBeacon(API,new Blob([b],{type:'text/plain'}));return}}catch(e){}
+    try{fetch(API,{method:'POST',body:b,keepalive:true}).catch(function(){})}catch(e){}}
+  function pname(el){var a=el&&el.closest('[data-id]');if(!a)return '';var n=a.querySelector('h3,h4,.pname,.pd-name');return (n?n.textContent.trim():'')||a.getAttribute('data-id')}
+  function page(){var h=(location.hash||'#home').slice(1)||'home';
+    if(h.indexOf('item-')===0){var t=document.querySelector('#pModal h2,#pModal h3,.pd-name');add('Viewed product',(t&&t.textContent.trim())||h.slice(5));return}
+    add('Opened page',h)}
+  addEventListener('hashchange',function(){setTimeout(page,400)});setTimeout(page,1500);
+  document.addEventListener('click',function(e){var t=e.target;
+    if(t.closest('[data-add]')){add('Added to cart',pname(t)||((document.querySelector('#pModal h2,#pModal h3')||{}).textContent||''));return}
+    if(t.closest('[data-checkout]')){add('Started checkout','');return}
+    var a=t.closest('a[href]');if(a){var h=a.getAttribute('href')||'';
+      if(/\/verse/.test(h))add('Opened Verse','');else if(/\/learn/.test(h))add('Opened Learn Lab','');
+      else if(/wa\.me|whatsapp/.test(h))add('Clicked WhatsApp','');else if(/^tel:/.test(h))add('Clicked call','')}
+  },true);
+  var so=window.efSaveOrder;if(so)window.efSaveOrder=function(o){try{add('Placed order',(o.id||'')+(o.total?' · ₹'+o.total:''))}catch(e){}flush();return so.apply(this,arguments)};
+  var as=window.efAuth&&efAuth.set;if(as)efAuth.set=function(){var r=as.apply(this,arguments);add('Signed in','');setTimeout(flush,800);return r};
+  setInterval(function(){flush()},20000);
+  addEventListener('pagehide',function(){flush(true)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush(true)});
+})();
+</script>
 </body>
 </html>
