@@ -37,7 +37,7 @@
   }
 
   function badgeText() {
-    if (offer()) return 'Unlimited & free till 31/03/2027';
+    if (offer()) return auth() ? 'Unlimited & free till 31/03/2027' : 'Sign in free · unlimited till 31/03/2027';
     if (!st) return 'Checking plan…';
     if (st.signedOut) return 'Sign in to use';
     if (st.offline) return 'Circuit Studio';
@@ -62,7 +62,7 @@
 
   /* called at the start of every simulation run; returns true to let it run now */
   function gate(retry) {
-    if (offer()) { var a0 = auth(); if (a0) post({ action: 'studioUse', token: a0.token }).catch(function () {}); return true; }   // count for stats only, never block
+    if (offer()) { var a0 = auth(); if (!a0) { show(); return false; } post({ action: 'studioUse', token: a0.token }).catch(function () {}); return true; }   // launch offer: free & unlimited, sign-in required
     if (!st || loading) { load().then(function (s) { if (s && (s.canRun || s.offline)) retry(); else show(); }); return false; }
     if (st.offline) { load(true); return true; }            // never block students because of a network hiccup
     if (st.signedOut || !st.canRun) { show(); return false; }
@@ -106,7 +106,8 @@
   }
   function show(msg) {
     if (offer()) { modal('<div style="display:flex;justify-content:space-between;gap:10px"><b style="font-size:20px">⚡ Circuit Studio — launch offer</b><button data-efpx aria-label="Close" style="border:0;background:#eef2f6;border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer">×</button></div>' +
-      '<div style="margin:14px 0;padding:14px;border-radius:12px;background:#eaf7fb"><b>Free and truly unlimited for everyone till 31/03/2027.</b><div style="color:#33475e;margin-top:4px">No sign-in needed, no limits on simulation runs. Build and simulate as much as you like.</div></div>' +
+      (auth() ? '<div style="margin:14px 0;padding:14px;border-radius:12px;background:#eaf7fb"><b>You are signed in — free and unlimited till 31/03/2027.</b><div style="color:#33475e;margin-top:4px">No limits on simulation runs. Build and simulate as much as you like.</div></div>'
+        : '<div style="margin:14px 0;padding:14px;border-radius:12px;background:#eaf7fb"><b>Sign in free to use Circuit Studio — unlimited till 31/03/2027.</b><div style="color:#33475e;margin-top:4px">Use your Electrofly account (same as the website). It takes a few seconds with your email.</div><a href="' + signInUrl() + '" target="_top" style="display:inline-block;margin-top:10px;background:#0DA9D1;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:11px 18px">Sign in free</a></div>') +
       '<div style="color:#33475e;font-size:14px">From 01/04/2027 Circuit Studio stays free with 10 runs a day, with optional plans for more:</div>' + (st && st.plans ? planCards() : '<div style="margin:10px 0;color:#33475e;font-size:14px">Starter ₹29/month · Plus ₹49/month · Unlimited ₹99/month</div>') +
       '<div style="color:#5a6b80;font-size:12.5px">Lessons, Verse coding and everything else in Electrofly Verse stay free for life.</div>'); return; }
     var head = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:20px">⚡ Circuit Studio plans</b><div style="color:#5a6b80;font-size:14px;margin-top:2px">Everything else in Electrofly Verse and Learn Lab stays free for life. 1 token = 1 simulation run.</div></div><button data-efpx aria-label="Close" style="border:0;background:#eef2f6;border-radius:10px;width:34px;height:34px;font-size:18px;cursor:pointer">×</button></div>';
