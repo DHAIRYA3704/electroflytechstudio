@@ -809,7 +809,7 @@ main{flex:1;min-height:0;height:auto}
 .au-u span{font-weight:800;font-size:13px;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.au-u i{font-style:normal;font-size:11px;color:var(--muted)}.au-u:hover{border-color:var(--blue)}
 .au-avs{display:flex;flex-wrap:wrap;gap:6px}.au-avs>button{border:2px solid transparent;background:none;border-radius:50%;padding:2px;cursor:pointer}.au-avs>button.on{border-color:var(--navy)}
 .au-cols{display:flex;gap:6px;width:100%;margin-top:4px}.au-cols .cc{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #ddd;cursor:pointer}.au-cols .cc.on{box-shadow:0 0 0 2px var(--navy)}
-.au-guest{display:block;margin:14px auto 0;border:0;background:none;color:var(--navy);font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
+.au-guest{display:none!important;margin:14px auto 0;border:0;background:none;color:var(--navy);font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
 .au-foot{text-align:center;font-size:12px;color:var(--muted);margin-top:14px}.au-foot b{color:var(--navy)}
 .ck{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important;font-weight:700!important}
 /* user menu */
@@ -1055,7 +1055,7 @@ body.pbdrag,body.pbdrag *{cursor:col-resize!important;user-select:none!important
 .efa-f label{display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:13px;color:#36475e}.efa-f .inp{font-size:16px;padding:12px}
 .efa-f .btn{width:100%;margin-top:12px;padding:13px;font-size:15px;justify-content:center}.efa-code{letter-spacing:.5em;text-align:center;font-size:22px!important}
 .efa-to{font-size:13.5px;color:#36475e;text-align:center}.efa-links{text-align:center;margin-top:10px;font-size:13px}.efa-links a{color:#0B6E8C;font-weight:700}
-.efa-err{color:#b42318;font-size:13px;min-height:16px;margin:8px 0 0;text-align:center}.efa-guest{display:block;margin:6px auto 0;background:none;border:0;color:#36475e;font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
+.efa-err{color:#b42318;font-size:13px;min-height:16px;margin:8px 0 0;text-align:center}.efa-guest{display:none!important;margin:6px auto 0;background:none;border:0;color:#36475e;font-weight:800;text-decoration:underline;cursor:pointer;font-size:14px}
 #stunudge{position:fixed;right:18px;bottom:18px;z-index:9950;display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #0DA9D1;border-radius:16px;padding:12px 14px;box-shadow:0 14px 40px rgba(5,26,55,.25);max-width:min(440px,calc(100vw - 36px));animation:pgIn .3s ease}
 #stunudge .sn-i{font-size:28px}#stunudge b{display:block;color:#051A37;font-size:16px}#stunudge span{font-size:13px;color:#5b6070}#stunudge .btn{white-space:nowrap}
 #stunudge .sn-x{border:0;background:none;font-size:22px;color:#9aa3b5;cursor:pointer;padding:0 4px}
@@ -20166,7 +20166,7 @@ const ACCT = (() => {
     async login(u) { A.user = u; A.data = S_.data(u.id); store.set('session', u.id); u.last = now(); if (u.id !== 'guest') { const us = S_.users(); us[u.id] = u; S_.saveUsers(us); }
       A.badges(); A.chip(); $('#auth')?.remove(); if (typeof showHome === 'function' && !$('#home').hidden) showHome(); },
     logout() { A.snapshot('Logged out'); store.set('session', null); SRV.setTok(null); A.user = null; A.data = null; A.authScreen(); },
-    restore() { SRV.tok = store.get('srvTok') || null; SRV.content(); const id = store.get('session'); if (id === 'guest' && SRV.on()) { store.set('session', null); return false; } if (id === 'guest') return A.login({ id: 'guest', name: 'Guest', color: '#9aa3c7', icon: 'robot' });
+    restore() { SRV.tok = store.get('srvTok') || null; SRV.content(); const id = store.get('session'); if (id === 'guest' && SRV.on()) { store.set('session', null); return false; } if (id === 'guest') { store.set('session', null); return false; }   // sign-in required: no guest mode
       const u = id && S_.users()[id]; if (u && SRV.on() && !(u.server && SRV.tok)) { store.set('session', null); return false; } if (u) { A.login(u); SRV.afterLogin(); return true; } return false; },
     /* ----- history & saved projects ----- */
     snapshot(why = 'Autosave') { if (!A.data || !APP.P) return; try { syncWs(); } catch (e) { }
@@ -20402,7 +20402,7 @@ const ACCT = (() => {
       } };
     el.querySelectorAll('.au-tabs button').forEach(b => b.onclick = () => show(b.dataset.t)); show(tab || (users.length ? 'login' : 'signup'));
     $('.au-srv', el).onclick = () => A.serverDialog();
-    $('.au-guest', el).onclick = () => A.login({ id: 'guest', name: 'Guest', color: '#9aa3c7', icon: 'robot' });
+    $('.au-guest', el).onclick = () => { };   // guest mode removed
   };
 
   /* ---------------- user menu ---------------- */
@@ -21700,7 +21700,7 @@ const EFSYNC = {
     f.onsubmit = e => { e.preventDefault(); step === 1 ? send() : verify(); };
     $('.efa-back', el).onclick = e => { e.preventDefault(); step = 1; $('.efa-s1', el).hidden = false; $('.efa-s2', el).hidden = true; err.textContent = ''; };
     $('.efa-re', el).onclick = e => { e.preventDefault(); step = 1; send(); };
-    $('.efa-guest', el).onclick = () => { el.remove(); ACCT.login({ id: 'guest', name: 'Guest', color: '#9aa3c7', icon: 'robot' }); };
+    $('.efa-guest', el).onclick = () => { };   // guest mode removed: sign-in required
   };
   // another tab signs in / out on the website -> follow it here
   window.addEventListener('storage', e => { if (e.key !== 'ef_auth') return; const a = EFSYNC.get();
