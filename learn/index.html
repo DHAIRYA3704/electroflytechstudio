@@ -304,7 +304,7 @@ footer{background:var(--navy);color:#dfeaff}footer a{color:#7fdcff}
 
 <!-- CIRCUIT STUDIO -->
 <section class="view" id="v-studio"><div class="band" style="padding-top:22px"><div class="wrap st-wrap" id="stView">
-<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:12px;gap:10px"><div><h2 style="margin:0">Circuit Studio</h2><p class="note" style="margin:4px 0 0">Build your own circuit: add parts, click pin to pin to wire them, write Arduino code and press Start Simulation.</p></div></div>
+<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:12px;gap:10px"><div><h2 style="margin:0">Circuit Studio <span style="display:inline-block;vertical-align:middle;background:#0DA9D1;color:#fff;font-size:12px;font-weight:800;border-radius:20px;padding:3px 10px;margin-left:6px">Free &amp; unlimited till 31/03/2027</span></h2><p class="note" style="margin:4px 0 0">Build your own circuit: add parts, click pin to pin to wire them, write Arduino code and press Start Simulation.</p></div></div>
 <div class="wb st" id="stWB">
  <div class="wbbar">
   <div class="wbl"><button class="wbb st-palbtn" id="stPalBtn" aria-label="Show parts">+ Parts</button><img src="logo-light.webp" alt="Electrofly" width="84" height="30" class="st-logo"><input id="stName" class="st-name" aria-label="Project name" maxlength="60"></div>
@@ -392,7 +392,6 @@ footer{background:var(--navy);color:#dfeaff}footer a{color:#7fdcff}
 <script src="lib/projects.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/boardview.js"></script>
-<script src="lib/plan.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1292,9 +1291,9 @@ new MutationObserver(()=>hydrate()).observe(document.body,{childList:true,subtre
 let hero=null,heroB='esp32';
 function home(){
   $('#stats').innerHTML=[[B.length,'boards'],[P.length-B.length,'sensors, modules & parts'],[L.length,'lessons with code'],[R.length,'robot builds']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
-  {const g=document.querySelector('.ll-go');if(g)g.innerHTML=[['#learn',IC.book,'Learn','Step-by-step lessons with code you can run'],['#parts',IC.sensor,'Parts','Every board, sensor and motor with wiring'],['#robots',IC.robot,'Robots','Build a car, line follower or rover in 3D'],['#studio',IC.board,'Circuit Studio','Wire circuits, write code and simulate'],['#tools',IC.tool,'Tools',"Ohm's law, resistor colours and more"]].map(([h,i,t,d])=>`<a class="card" href="${h}"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></a>`).join('')}
+  {const g=document.querySelector('.ll-go');if(g)g.innerHTML=[['#learn',IC.book,'Learn','Step-by-step lessons with code you can run'],['#parts',IC.sensor,'Parts','Every board, sensor and motor with wiring'],['#robots',IC.robot,'Robots','Build a car, line follower or rover in 3D'],['#studio',IC.board,'Circuit Studio','Wire circuits, write code and simulate · free & unlimited till 31/03/2027'],['#tools',IC.tool,'Tools',"Ohm's law, resistor colours and more"]].map(([h,i,t,d])=>`<a class="card" href="${h}"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></a>`).join('')}
 $('#homeCats').innerHTML=CATS.map(([k,n])=>`<a class="card" href="#parts" data-cat="${k}"><div class="ic">${IC[k]}</div><h3>${n}</h3><p>${P.filter(p=>p.c===k).length} items</p></a>`).join('')+
-   `<a class="card" href="#learn"><div class="ic">${IC.book}</div><h3>Lessons</h3><p>${L.length} step-by-step lessons</p></a><a class="card" href="#robots"><div class="ic">${IC.robot}</div><h3>Robots</h3><p>${R.length} complete builds</p></a><a class="card" href="#studio"><div class="ic">${IC.board}</div><h3>Circuit Studio</h3><p>Build, wire, code and simulate your own circuits</p></a><a class="card" href="#circuits"><div class="ic">${IC.board}</div><h3>Circuit projects</h3><p>${TKP.length} real circuits with wiring & code</p></a>`;
+   `<a class="card" href="#learn"><div class="ic">${IC.book}</div><h3>Lessons</h3><p>${L.length} step-by-step lessons</p></a><a class="card" href="#robots"><div class="ic">${IC.robot}</div><h3>Robots</h3><p>${R.length} complete builds</p></a><a class="card" href="#studio"><div class="ic">${IC.board}</div><h3>Circuit Studio</h3><p>Build, wire, code and simulate your own circuits<br><b style="color:#0b6f8a">Free &amp; unlimited till 31/03/2027</b></p></a><a class="card" href="#circuits"><div class="ic">${IC.board}</div><h3>Circuit projects</h3><p>${TKP.length} real circuits with wiring & code</p></a>`;
   $('#homeBots').innerHTML=R.slice(0,4).map(botCard).join('');
   {const PH={uno:['UNO R3','1MbWmRlfSmRzIJH06fUi6AbGT4LIjtAY4'],nano:['Nano','1gl6MGS3r6halPJwqKQC8mNSPOP0eQ2i3'],mega:['Mega 2560','1IkO1c8qYpGK2_NbNSaOJSOzB_3cwWhob'],esp32:['ESP32 DevKit V1','1hKIMBNusYBiuAQ5mcR3RDd-yFrE3a00Y'],pico:['R.Pi Pico','1q9xdMSdeIfhPWzK4SvheXObtA6xQ5LvN']};
   if(!PH[heroB])heroB='uno';
