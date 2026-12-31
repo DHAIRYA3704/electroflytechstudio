@@ -200,7 +200,7 @@ footer{background:var(--navy);color:#dfeaff}footer a{color:#7fdcff}
 <div class="search"><input id="q" placeholder="Search boards, sensors…" aria-label="Search everything"><div class="drop res-list" id="drop"></div></div>
 </div></header>
 <style id="llsimple">
-.ll-go{margin-top:14px}.wsw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid #0005}.thumb.ph{background:#fff!important}.thumb img.rph{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box;opacity:1!important;transform:none!important}a.card,a.card h3,a.card p{text-decoration:none!important}.hero .stage.photo{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#ffffff 0,#e9f5fb 60%,#d6ebf6 100%)}.hero .stage.photo img{position:relative;max-width:88%;max-height:84%;border-radius:18px;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(11,37,89,.28));transition:opacity .3s}.hero .stage.photo .hph{position:absolute;left:16px;bottom:14px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#0b2559}.hero .stage.photo .hph a{color:#0b7fb0;font-weight:700;text-decoration:none}
+.ll-go{margin-top:14px}.mini3d.bvm{position:relative;min-height:340px}.mini3d.bvm .bv{border-radius:18px}img.rph[data-bv]:not([src]){visibility:hidden}.btn.enq{background:transparent!important;border:1.5px solid #0DA9D1!important;color:#0DA9D1!important}.wsw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;border:1px solid #0005}.thumb.ph{background:#fff!important}.thumb img.rph{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box;opacity:1!important;transform:none!important}a.card,a.card h3,a.card p{text-decoration:none!important}.hero .stage.photo{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#ffffff 0,#e9f5fb 60%,#d6ebf6 100%)}.hero .stage.photo img{position:relative;max-width:88%;max-height:84%;border-radius:18px;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(11,37,89,.28));transition:opacity .3s}.hero .stage.photo .hph{position:absolute;left:16px;bottom:14px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#0b2559}.hero .stage.photo .hph a{color:#0b7fb0;font-weight:700;text-decoration:none}
 .subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}#stats[hidden],#homeBots[hidden],#toVerse[hidden]{display:none!important}#homeCats>a[href^="#learn"],#homeCats>a[href^="#robots"],#homeCats>a[href^="#studio"],#homeCats>a[href^="#circuits"],#homeCats>a[href^="#sim"],#homeCats>a[href^="#build"]{display:none!important}
 .subnav a{padding:8px 16px;border-radius:30px;border:1.5px solid var(--line,#E3EAF3);text-decoration:none;color:inherit;font-weight:700;font-size:14px}
 .subnav a.on{background:#0B2A55;color:#fff;border-color:#0B2A55}
@@ -391,6 +391,7 @@ footer{background:var(--navy);color:#dfeaff}footer a{color:#7fdcff}
 
 <script src="lib/projects.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="lib/boardview.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1294,11 +1295,12 @@ function home(){
 $('#homeCats').innerHTML=CATS.map(([k,n])=>`<a class="card" href="#parts" data-cat="${k}"><div class="ic">${IC[k]}</div><h3>${n}</h3><p>${P.filter(p=>p.c===k).length} items</p></a>`).join('')+
    `<a class="card" href="#learn"><div class="ic">${IC.book}</div><h3>Lessons</h3><p>${L.length} step-by-step lessons</p></a><a class="card" href="#robots"><div class="ic">${IC.robot}</div><h3>Robots</h3><p>${R.length} complete builds</p></a><a class="card" href="#studio"><div class="ic">${IC.board}</div><h3>Circuit Studio</h3><p>Build, wire, code and simulate your own circuits</p></a><a class="card" href="#circuits"><div class="ic">${IC.board}</div><h3>Circuit projects</h3><p>${TKP.length} real circuits with wiring & code</p></a>`;
   $('#homeBots').innerHTML=R.slice(0,4).map(botCard).join('');
-  {const PH={uno:['Arduino UNO R3','1MbWmRlfSmRzIJH06fUi6AbGT4LIjtAY4'],nano:['Arduino Nano','1gl6MGS3r6halPJwqKQC8mNSPOP0eQ2i3'],mega:['Arduino Mega 2560','1IkO1c8qYpGK2_NbNSaOJSOzB_3cwWhob'],esp32:['ESP32 DevKit V1','1hKIMBNusYBiuAQ5mcR3RDd-yFrE3a00Y'],pico:['Raspberry Pi Pico','1q9xdMSdeIfhPWzK4SvheXObtA6xQ5LvN'],esp32cam:['ESP32-CAM','1F3HgJa2OhoMNeyJ2EwP-Xv2fEw5elXbl'],car:['4WD robot car','1q1AbEymFoiDIC0AhnUGP9zpJjk0ZXdRJ']};
+  {const PH={uno:['UNO R3','1MbWmRlfSmRzIJH06fUi6AbGT4LIjtAY4'],nano:['Nano','1gl6MGS3r6halPJwqKQC8mNSPOP0eQ2i3'],mega:['Mega 2560','1IkO1c8qYpGK2_NbNSaOJSOzB_3cwWhob'],esp32:['ESP32 DevKit V1','1hKIMBNusYBiuAQ5mcR3RDd-yFrE3a00Y'],pico:['R.Pi Pico','1q9xdMSdeIfhPWzK4SvheXObtA6xQ5LvN']};
   if(!PH[heroB])heroB='uno';
-  $('#heroPick').innerHTML='<span class="note">Boards:</span>'+Object.entries(PH).map(([id,[n]])=>`<button class="btn ${id===heroB?'on':''}" style="min-height:38px;padding:4px 12px;font-size:14px" data-hb="${id}">${n.replace('Arduino ','').replace('Raspberry ','R.')}</button>`).join('');
-  const st=$('#heroStage');st.classList.add('photo');const [nm,id]=PH[heroB],bb=B.find(b=>b.id===heroB);
-  st.innerHTML=`<div class="ring"></div><img alt="${esc(nm)}" src="https://lh3.googleusercontent.com/d/${id}=w900" loading="eager"><div class="hph"><b>${esc(nm)}</b>${bb?`<a href="#parts" data-part="${bb.id}">Pins, wiring &amp; 3D view →</a>`:''}</div>`;}
+  $('#heroPick').innerHTML='<span class="note">Explore in 360°:</span>'+Object.entries(PH).map(([id,[n]])=>`<button class="btn ${id===heroB?'on':''}" style="min-height:38px;padding:4px 12px;font-size:14px" data-hb="${id}">${n}</button>`).join('');
+  const st=$('#heroStage');
+  const photo=()=>{const [nm,id]=PH[heroB];st.classList.add('photo');st.innerHTML=`<div class="ring"></div><img alt="${esc(nm)}" src="https://lh3.googleusercontent.com/d/${id}=w900"><div class="hph"><b>${esc(nm)}</b></div>`};
+  (window.EFBoardView?Promise.resolve():loadScript('lib/boardview.js')).then(()=>{st.classList.remove('photo');st.querySelectorAll(':scope>:not(.bv)').forEach(n=>n.remove());return EFBoardView.mount(st,heroB)}).catch(e=>{console.warn('360 view',e);photo()});}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest&&e.target.closest('.card[data-part]');if(c)openPart(c.dataset.part)}});
 document.addEventListener('click',e=>{if(e.target.closest('a.buy'))return;const h=e.target.closest('[data-hb]');if(h){heroB=h.dataset.hb;home()}
@@ -1312,8 +1314,9 @@ document.addEventListener('click',e=>{if(e.target.closest('a.buy'))return;const 
 /* ---------- PARTS ---------- */
 let cat='all';
 const pinHtml=ps=>`<div class="pins">${ps.map(s=>{const[a,b]=s.split(':');return`<span class="pin ${b}">${esc(a)}</span>`}).join('')}</div>`;
-const buyBtn=(id,cls='')=>NOBUY.has(id)?'':`<a class="btn buy ${cls}" href="${buyUrl(id)}" target="_blank" rel="noopener">Buy on Electrofly</a>`;
-const partCard=p=>`<div class="card" role="button" tabindex="0" data-part="${p.id}"><div class="thumb${PHOTO[p.id]?' ph':''}">${PHOTO[p.id]?`<img class="rph" src="${photoUrl(p.id)}" alt="${esc(p.n)}" loading="lazy">`:HAS3D?`<img data-th="${p.id}" alt="${esc(p.n)}">`:`<div class="ic">${IC[p.c]}</div>`}</div><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">${esc(p.v.split(' ·')[0])}</span><span class="chip s">${esc(p.i||'—')}</span></div>${buyBtn(p.id)}</div>`;
+const enqUrl=id=>{const p=PI[id];return 'https://wa.me/918511259399?text='+encodeURIComponent('Hi Electrofly Tech Studio, I want to enquire about '+(p?p.n:id)+' (from Learn Lab).')};
+const buyBtn=(id,cls='')=>NOBUY.has(id)?'':BUY[id]?`<a class="btn buy ${cls}" href="${buyUrl(id)}" target="_blank" rel="noopener">Buy on Electrofly</a>`:`<a class="btn enq ${cls}" href="${enqUrl(id)}" target="_blank" rel="noopener">Enquire on Electrofly Tech Studio</a>`;
+const partCard=p=>`<div class="card" role="button" tabindex="0" data-part="${p.id}"><div class="thumb${PHOTO[p.id]||(window.EFBoardView&&EFBoardView.has(p.id))?' ph':''}">${PHOTO[p.id]?`<img class="rph" src="${photoUrl(p.id)}" alt="${esc(p.n)}" loading="lazy">`:window.EFBoardView&&EFBoardView.has(p.id)?`<img class="rph" data-bv="${p.id}" alt="${esc(p.n)}">`:HAS3D?`<img data-th="${p.id}" alt="${esc(p.n)}">`:`<div class="ic">${IC[p.c]}</div>`}</div><h3>${esc(p.n)}</h3><p>${esc(p.d)}</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">${esc(p.v.split(' ·')[0])}</span><span class="chip s">${esc(p.i||'—')}</span></div>${buyBtn(p.id)}</div>`;
 function parts(){
   $('#partsLead').textContent=`${P.length} parts across ${CATS.length} bins — tap any card for specs, pinout, wiring and code.`;
   $('#catF').innerHTML=[['all','All'],...CATS].map(([k,n])=>`<button class="btn ${k===cat?'on':''}" data-cf="${k}">${n} <span class="note">${k==='all'?P.length:P.filter(p=>p.c===k).length}</span></button>`).join('');
@@ -1341,7 +1344,8 @@ function openPart(id){
   ${code?`<h3 style="margin-top:18px">Starter code</h3>${codeBox(code)}`:`<p class="note">No code needed — this is a ${p.c==='power'?'power':'tool'} part. Always check polarity and voltage with a multimeter first.</p>`}
   ${usedIn.length?`<h3 style="margin-top:18px">Lessons using it</h3><div class="row">${usedIn.map(l=>`<a class="btn" href="#learn" data-les="${l.id}">${l.id}. ${esc(l.t)}</a>`).join('')}</div>`:''}
   ${bots.length?`<h3 style="margin-top:18px">Robots using it</h3><div class="row">${bots.map(r=>`<button class="btn" data-bot="${r.id}">${esc(r.n)}</button>`).join('')}</div>`:''}`);
-  if(HAS3D){const g=modelFor(id),bs=new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());g.position.sub(bs.center);mini=Viewer($('#mini3d'),{d:bs.radius*3.6,ph:.95});mini&&mini.set(g)}
+  const old3d=()=>{const g=modelFor(id),bs=new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());g.position.sub(bs.center);mini=Viewer($('#mini3d'),{d:bs.radius*3.6,ph:.95});mini&&mini.set(g)};
+  if(HAS3D){if(window.EFBoardView&&EFBoardView.has(id)){const m3=$('#mini3d');m3.classList.add('bvm');m3.querySelector('.hint')&&m3.querySelector('.hint').remove();EFBoardView.mount(m3,id).catch(e=>{console.warn(e);old3d()})}else old3d()}
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-les]');if(a){curL=+a.dataset.les;closeSheet();if(location.hash==='#learn')learn()}});
 
@@ -1350,7 +1354,7 @@ let botLv=-1;
 function botCard(r){return`<button class="card" data-bot="${r.id}"><div class="row" style="justify-content:space-between"><div class="ic">${IC.robot}</div><span class="chip ${r.l>2?'s':r.l<1?'g':''}">${LV[r.l]}</span></div><h3>${esc(r.n)}</h3><p>${esc(r.how)}</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">${esc(PI[r.b].n.split(' ')[0]==='Arduino'?PI[r.b].n.replace('Arduino ',''):PI[r.b].n.split(' ')[0])}</span><span class="chip">${r.parts.length} part types</span></div></button>`}
 function robots(){
   $('#botF').innerHTML=['All',...LV].map((n,i)=>`<button class="btn ${i-1===botLv?'on':''}" data-bl="${i-1}">${n}</button>`).join('');
-  $('#botsGrid').innerHTML=(botLv<0||botLv===1?`<a class="card" href="#build" style="text-decoration:none;color:inherit;border-color:#0DA9D1;box-shadow:0 0 0 2px #0DA9D133"><div class="thumb ph" style="margin-bottom:10px"><img class="rph" src="${photoUrl('chassis',500)}" alt="4WD rover" loading="lazy"></div><div class="row" style="justify-content:space-between"><h3 style="margin:0">4WD smart rover</h3><span class="chip g">Build in 3D</span></div><p>Build it step by step in 3D — parts list, wiring and obstacle-avoider code for UNO or ESP32.</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">10 steps</span><span class="chip">UNO / ESP32</span></div></a>`:'')+R.filter(r=>botLv<0||r.l===botLv).map(botCard).join('');
+  $('#botsGrid').innerHTML=(botLv<0||botLv===1?`<a class="card" href="#build" style="text-decoration:none;color:inherit;border-color:#0DA9D1;box-shadow:0 0 0 2px #0DA9D133"><div class="row" style="justify-content:space-between"><div class="ic">${IC.robot}</div><span class="chip g">Build in 3D</span></div><h3>4WD smart rover</h3><p>Build it step by step in 3D — parts list, wiring and obstacle-avoider code for UNO or ESP32.</p><div class="row" style="gap:4px;margin-top:auto"><span class="chip">10 steps</span><span class="chip">UNO / ESP32</span></div></a>`:'')+R.filter(r=>botLv<0||r.l===botLv).map(botCard).join('');
 }
 $('#botF').addEventListener('click',e=>{const b=e.target.closest('[data-bl]');if(b){botLv=+b.dataset.bl;robots()}});
 function openBot(id){
@@ -1623,6 +1627,13 @@ const v=(location.hash||'#home').slice(1).split('=')[0];document.querySelectorAl
 <script>
 (function(){let inv=false;try{inv=window.parent!==window&&window.parent.location.origin===location.origin}catch(e){}
 window.EFL_INV=inv;const b=document.getElementById('toVerse');if(b&&inv){b.hidden=false;b.onclick=e=>{e.preventDefault();parent.postMessage({type:'efl-close'},location.origin)}}})();
+</script>
+<script>
+(function(){if(!window.EFBoardView)return;const fill=()=>document.querySelectorAll('img[data-bv]:not([src])').forEach(im=>{im.setAttribute('src','data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==');EFBoardView.thumb(im.dataset.bv).then(u=>{im.src=u}).catch(()=>{})});
+new MutationObserver(fill).observe(document.body,{childList:true,subtree:true});fill();})();
+</script>
+<script>
+(function(){try{fetch('https://script.google.com/macros/s/AKfycbwQ5PQUr76AbfPhTxpdsPtf8Y3CahD3mHRK0Q4iKJMWcy_eqM6Kce9dt3xb7spPx_xf/exec?action=site').then(function(r){return r.json()}).then(function(j){if(!j||!j.flags||j.flags['global.learn']!==false)return;var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:radial-gradient(120% 90% at 50% 10%,#12406b,#051A37 70%);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Nunito,system-ui,sans-serif;padding:24px';d.innerHTML='<div style="max-width:460px"><h1 style="font-size:28px;margin:0 0 10px">Electrofly Learn Lab is taking a short break</h1><p style="opacity:.8;margin:0 0 24px;line-height:1.5">We are updating it right now. Please check back soon.</p><a href="https://electroflytechstudio.in/" style="background:#0DA9D1;color:#fff;padding:13px 24px;border-radius:999px;text-decoration:none;font-weight:800">Visit Electrofly Tech Studio</a></div>';document.body.appendChild(d)}).catch(function(){})}catch(e){}})();
 </script>
 </body>
 </html>
