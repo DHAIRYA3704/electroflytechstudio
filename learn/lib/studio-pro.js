@@ -214,18 +214,23 @@ function md(t){let s=esc(t);s=s.replace(/```[a-z+]*\n?([\s\S]*?)```/g,(m,c)=>`<p
 function renderChat(){const l=$('#spAIl');if(!l)return;const c=chat();
   if(!c.length){l.innerHTML=`<div class="sp-sug"><div class="sp-bot">🤖</div><h4>What should we build?</h4><p>Electro reads this circuit and its code. Try one of these:</p>
    ${['Make the LED blink twice as fast','Explain this circuit for a Class 8 student','Add a push button to the circuit','Why is my code not working?'].map(t=>`<button data-aq="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;return}
-  l.innerHTML=c.map((m,i)=>`<div class="sp-m ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.text):md(m.text)}${m.spec?`<div class="sp-act"><button class="c" data-aapply="${i}">${m.applied?'Rebuild this circuit':'Build this circuit'}</button>${m.applied&&m.prev?`<button data-aundo="${i}">Undo</button>`:''}</div>`:''}${m.code&&!m.spec?`<div class="sp-act"><button class="c" data-acode="${i}">${m.applied?'Insert again':'Use this code'}</button>${m.applied&&m.prevCode!=null?`<button data-aucode="${i}">Undo</button>`:''}</div>`:''}</div>`).join('')+(busy?'<div class="sp-m a"><span class="sp-typing"><i></i><i></i><i></i></span></div>':'');
+  l.innerHTML=c.map((m,i)=>`<div class="sp-m ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.text):md(m.text)}${m.spec?`<div class="sp-act"><button class="c" data-aapply="${i}">${m.applied?'Rebuild this circuit':'Build this circuit'}</button>${m.applied&&m.prev?`<button data-aundo="${i}">Undo</button>`:''}</div>`:''}${m.retry?`<div class="sp-act"><button class="c" data-aretry="${i}">↻ Try again</button></div>`:''}${m.code&&!m.spec?`<div class="sp-act"><button class="c" data-acode="${i}">${m.applied?'Insert again':'Use this code'}</button>${m.applied&&m.prevCode!=null?`<button data-aucode="${i}">Undo</button>`:''}</div>`:''}</div>`).join('')+(busy?'<div class="sp-m a"><span class="sp-typing"><i></i><i></i><i></i></span></div>':'');
   l.scrollTop=1e9}
 function openAI(on){const p=aiPanel();p.classList.toggle('on',on!==false);renderChat();if(on!==false)setTimeout(()=>$('#spAIin')&&$('#spAIin').focus(),50)}
+const HWRX=/\b(led|leds|button|buttons|buzzer|sensor|motor|motors|servo|lcd|oled|display|resistor|relay|ultrasonic|ldr|potentiometer|keypad|neopixel|dht|dht11|dht22|stepper|ir|mpu6050|hx711|speaker|switch|battery|joystick|rgb|board|esp32|nano|mega|pico|wire|wires)\b/i;
+const CHGRX=/\b(add|change|make|remove|delete|fix|update|increase|decrease|set|use|put|show|replace|turn|create|implement|continue|convert|modify|improve|stop|count|score|points?|game|level|lives?|reset|restart|faster|slower|blink|beep)\b/i;
+function pickMode(text,opts){let m=opts.mode||mode2;if(opts.mode)return m;const hasCircuit=A.proj&&A.proj.parts&&A.proj.parts.filter(x=>!A.isBoard(x.type)).length>0;const change=CHGRX.test(text);
+  if(!hasCircuit||!change)return m;if(m==='learn'||m==='chat')return HWRX.test(text)?'build':'code';if(m==='build'&&!HWRX.test(text))return 'code';return m}
 async function askAI(text,opts={}){if(busy||!text.trim())return;const c=chat();c.push({role:'user',text:text.trim()});saveChat(c);busy=true;renderChat();$('#spAIgo').disabled=true;
+  const useMode=pickMode(text,opts),change=CHGRX.test(text);
   try{const msgs=c.map(m=>({role:m.role,text:m.role==='assistant'&&m.spec?(m.text+'\n[built circuit: '+(m.spec.parts||[]).length+' parts]'):m.text})).slice(-12);
-    const j=await post({action:'studioAi',mode:opts.mode||mode2,sid:SID,messages:msgs,ctx:Object.assign(ctxNow(),{want:opts.board||''})});
+    const j=await Promise.race([post({action:'studioAi',mode:useMode,sid:SID,messages:msgs,ctx:Object.assign(ctxNow(),{want:opts.board||''})}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Electro took too long. Please press Try again.')),95000))]);
     if(!j||!j.ok)throw new Error((j&&j.error)||'Electro could not answer right now.');
     const m={role:'assistant',text:j.reply||'Done.'};
     if(j.project&&j.project.parts&&j.project.parts.length)m.spec=j.project;else if(j.code)m.code=j.code;
     c.push(m);saveChat(c);busy=false;renderChat();
-    if(m.spec&&(opts.auto||mode2==='build'))applySpec(c.length-1,true);else if(m.code&&(mode2==='code'||opts.auto))applyCode(c.length-1)}
-  catch(e){busy=false;c.push({role:'assistant',text:'⚠ '+e.message});saveChat(c);renderChat()}
+    if(m.spec&&(opts.auto||useMode==='build'||change))applySpec(c.length-1,true);else if(m.code&&(useMode==='code'||opts.auto||change))applyCode(c.length-1)}
+  catch(e){busy=false;c.push({role:'assistant',text:'⚠ '+(e.message==='Failed to fetch'?'No internet connection — check your network.':e.message),retry:text.trim()});saveChat(c);renderChat()}
   finally{busy=false;const b=$('#spAIgo');if(b)b.disabled=false}}
 function applySpec(i,autoRun){const c=chat();const m=c[i];if(!m||!m.spec)return;const prev=JSON.stringify(A.proj);const s=m.spec;
   const bt=s.board&&A.CK[s.board]?s.board:(A.boardPart()?A.boardPart().type:'uno');
@@ -351,6 +356,7 @@ function wire(){
     const sx=t.closest('[data-sdel2]');if(sx){const id=sx.dataset.sdel2;if(sx.dataset.sure){A.LS.del('efs_p_'+id);A.LS.set('efs_list',JSON.stringify(A.listProjects().filter(x=>x.id!==id)));if(A.proj.id===id)A.loadProject(A.newProject());renderView()}else{sx.dataset.sure=1;sx.textContent='Tap again to delete'}return}
     // AI
     const am=t.closest('[data-aim]');if(am){mode2=am.dataset.aim;$$('[data-aim]').forEach(b=>b.classList.toggle('on',b===am));$('#spAIin').placeholder={learn:'Ask Electro to explain anything about this circuit…',chat:'Chat about electronics and code…',code:'Tell Electro how to change the code…',build:'Describe the circuit to build or what to change…'}[mode2];return}
+    const ar=t.closest('[data-aretry]');if(ar){const c=chat(),k=+ar.dataset.aretry,q=c[k]&&c[k].retry;if(q){c.splice(Math.max(0,k-1),2);saveChat(c);askAI(q)}return}
     const ai=t.closest('[data-ai]');if(ai){if(ai.dataset.ai==='close')openAI(false);if(ai.dataset.ai==='new'){saveChat([]);renderChat()}return}
     if(t.closest('#spAIgo')){const i=$('#spAIin');const v=i.value;i.value='';askAI(v);return}
     const aq=t.closest('[data-aq]');if(aq){const q=aq.dataset.aq;if(/^Add|^Make/.test(q)){mode2=/^Make/.test(q)?'code':'build';$$('[data-aim]').forEach(b=>b.classList.toggle('on',b.dataset.aim===mode2))}else{mode2='learn';$$('[data-aim]').forEach(b=>b.classList.toggle('on',b.dataset.aim==='learn'))}askAI(q);return}
