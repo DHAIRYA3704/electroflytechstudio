@@ -1,3 +1,4 @@
+function efTok(){var L=[localStorage];try{L.push(window.top.localStorage)}catch(e){}for(var i=0;i<L.length;i++){try{var a=L[i]&&JSON.parse(L[i].getItem('ef_auth')||'null');if(a&&a.token)return a.token}catch(e){}}return ''}
 /* Electrofly Circuit Studio — Studio home, AI Build (Electro AI), template library, projects, classroom, schematic and project document. */
 (function(){
 'use strict';
@@ -224,7 +225,7 @@ function pickMode(text,opts){let m=opts.mode||mode2;if(opts.mode)return m;const 
 async function askAI(text,opts={}){if(busy||!text.trim())return;const c=chat();c.push({role:'user',text:text.trim()});saveChat(c);busy=true;renderChat();$('#spAIgo').disabled=true;
   const useMode=pickMode(text,opts),change=CHGRX.test(text);
   try{const msgs=c.map(m=>({role:m.role,text:m.role==='assistant'&&m.spec?(m.text+'\n[built circuit: '+(m.spec.parts||[]).length+' parts]'):m.text})).slice(-12);
-    const j=await Promise.race([post({action:'studioAi',mode:useMode,sid:SID,messages:msgs,ctx:Object.assign(ctxNow(),{want:opts.board||''})}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Electro took too long. Please press Try again.')),95000))]);
+    const j=await Promise.race([post({action:'studioAi',mode:useMode,sid:SID,token:efTok(),messages:msgs,ctx:Object.assign(ctxNow(),{want:opts.board||''})}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Electro took too long. Please press Try again.')),95000))]);
     if(!j||!j.ok)throw new Error((j&&j.error)||'Electro could not answer right now.');
     const m={role:'assistant',text:j.reply||'Done.'};
     if(j.project&&j.project.parts&&j.project.parts.length)m.spec=j.project;else if(j.code)m.code=j.code;
