@@ -3702,5 +3702,6 @@ html.aiw-open .aiw-fab{display:none}
   addEventListener('pagehide',function(){flush(true)});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush(true)});
 })();
 </script>
+<script id="extnewtab">/* open links to other websites (Instagram, LinkedIn, YouTube, maps…) in a new tab */document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";if(!/^https?:\/\//i.test(h))return;try{var u=new URL(h,location.href);if(u.host===location.host)return}catch(x){return}a.target="_blank";a.rel="noopener"},true);</script>
 </body>
 </html>
